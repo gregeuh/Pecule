@@ -10,6 +10,14 @@
 - Les prévisualisations ont des paramètres d’authentification et des tables distincts. Pour publier une version validée, utiliser `vercel redeploy <url-du-deploiement-valide> --environment production --scope gregeuhs-projects`, puis contrôler l’état Ready et l’alias `pecule-budget.vercel.app`. Une simple promotion de preview ne remplace pas cette reconstruction avec les paramètres de production.
 - Le parcours connecté peut être vérifié par `npm run test:e2e:connected` selon `tests/e2e/README.md`. Il crée/réutilise uniquement des comptes fictifs avec opt-in explicite ; les identifiants générés ne doivent jamais être affichés ou versionnés. Le consentement Google réel reste distinct de l’ouverture de son fournisseur.
 
+## Travailler avec la personne qui possède Pécule
+
+- Elle n’est pas développeuse et écrit en français : répondre en français simple, sans jargon, et expliquer l’effet visible de chaque changement.
+- Toujours des maquettes avant de construire (« c’est plus visuel ») : un canevas Design cliquable, écrans iPhone 390 × 844, dans le thème Pêche de l’appli. Puis lui demander lesquelles construire.
+- Pour chaque changement : branche dédiée, build, tests (`npm test`, typecheck, lint, e2e concernés), captures d’écran, PR, attente de la CI, puis compte rendu en français.
+- Ne fusionner une PR que sur un « oui, fusionne la PR N » explicite. Après la fusion : vérifier le statut Vercel du commit, relancer les e2e concernés sur le site en ligne (`PECULE_E2E_BASE_URL=https://pecule-budget.vercel.app`), puis le dire.
+- Avant de reprendre un travail en cours, lire `docs/suivi.md` et le mettre à jour en fin de travail.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
