@@ -91,6 +91,9 @@ for (const p of ["peche", "lavande", "menthe", "ocean", "nuit"]) {
         assert(contrast(t[ink], onWash) >= 4.5, `${p} ${ink} on ${k}: ${contrast(t[ink], onWash).toFixed(2)}`);
     }
     assert(contrast(t["--on-action"], t["--action-bg"]) >= 4.5, `${p} action text`);
+    // Primary buttons are a gradient: the label must read on both ends and on hover.
+    for (const end of ["--action-from", "--action-to", "--action-hover"])
+      assert(contrast(t["--on-action"], t[end]) >= 4.5, `${p} action text on ${end}`);
     assert(contrast(t["--blue"], t["--bg"]) >= 4.5, `${p} text accent`);
     assert(contrast(t["--blue"], t["--card"]) >= 4.5, `${p} text accent on cards`);
   });

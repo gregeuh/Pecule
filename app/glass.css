@@ -823,3 +823,78 @@
 :root .statement-after-import strong { font-size: 14px; font-weight: 900; }
 :root .statement-after-import small { font-size: 12px; font-weight: 600; }
 @media (forced-colors: active) { :root .origin-badge, :root .statement-banner, :root .past-recurrences-choice { border: 1px solid CanvasText; } }
+
+/* Pécule plus lisible (docs/DESIGN.md) — Opérations: one opaque plate for the whole list, days as separators. */
+:root .app-shell .transactions-card .date-blocks { padding: 2px 14px 6px; overflow: hidden; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); --card: var(--glass-solid); }
+:root .app-shell .transactions-card .date-blocks .date-block { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:root .app-shell .transactions-card .transaction-groups > .date-blocks > .date-block + .date-block { margin-top: 0; border-top: 1px solid var(--line); }
+:root .app-shell .transactions-card .date-blocks .date-group { padding: 14px 2px 4px; align-items: baseline; }
+:root .app-shell .transactions-card .date-blocks .date-group > strong { font-size: 13px; font-weight: 800; color: var(--muted); }
+:root .app-shell .transactions-card .date-blocks .day-summary { flex-direction: row; align-items: baseline; gap: 8px; max-width: none; }
+:root .app-shell .transactions-card .date-blocks .day-summary small { font-size: 12px; color: var(--muted); }
+:root .app-shell .transactions-card .date-blocks .day-summary b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+:root .app-shell .transactions-card .date-blocks .transaction-row { border-color: color-mix(in srgb, var(--muted) 12%, transparent); }
+:root .origin-filter button { min-height: 44px; }
+:root .transaction-amount strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  :root .transaction-title > small .transaction-account { display: none; }
+  :root .app-shell .transactions-card .date-blocks .transaction-row.full { min-height: 60px; padding-block: 10px; }
+}
+@media (min-width: 761px) { :root .transaction-title > small .transaction-mobile-category { display: none; } }
+
+/* Récurrences: one opaque list per section, one line per recurrence; its actions open in a sheet. */
+:root .rule-list { list-style: none; margin: 0; padding: 0 14px; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
+:root .rule-list > .rule-card.rule-row { all: unset; display: block; }
+:root .rule-list > .rule-row + .rule-row { border-top: 1px solid color-mix(in srgb, var(--muted) 12%, transparent); }
+:root .rule-row > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+:root .rule-row > button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+:root .rule-row-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
+:root .rule-row-text > strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+:root .rule-row-text > small { font-size: 12px; font-weight: 600; color: var(--muted); }
+:root .rule-row > button > b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root .rule-row > button > b.positive { color: var(--green); }
+:root .rule-row > button > svg { flex: none; color: var(--muted); }
+:root .rule-row[data-rule-state="paused"] > button, :root .rule-row[data-rule-state="ended"] > button { color: var(--muted); }
+:root .rule-actions-sheet { display: grid; gap: 10px; }
+:root .rule-actions-summary { display: grid; gap: 2px; margin: 0 0 4px; }
+:root .rule-actions-summary > b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .rule-actions-summary > b.positive { color: var(--green); }
+:root .rule-actions-summary > small { font-size: 13px; font-weight: 600; color: var(--muted); }
+:root .rule-actions-sheet > button { min-height: 48px; }
+:root .rule-actions-sheet > .rule-actions-delete { justify-self: center; min-height: 44px; margin-top: 4px; }
+@media (forced-colors: active) { :root .rule-list { border: 1px solid CanvasText; } }
+
+/* Accueil: account names in full, nothing under 12 px, goals visible on the savings tile. */
+:root .home-tile-account small { font-size: 12px; white-space: normal; overflow: visible; line-height: 1.25; overflow-wrap: anywhere; }
+:root .home-tile-list > span > small, :root .home-tile-figure small, :root .home-tile-goal-text small { font-size: 12px; }
+:root .home-tile-figure b.home-tile-date { font-size: 16px; white-space: normal; }
+:root .home-tile-goal-line { display: grid; gap: 4px; }
+:root .home-tile-goal-line > small { font-size: 12px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .home-tile-goal-line > .home-tile-track { height: 6px; }
+
+/* Épargne: one line per goal, a ring, « Mettre de côté » at hand; the rest in the goal's detail sheet. */
+:root .goal-list { list-style: none; margin: 0 0 12px; padding: 0 14px; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
+:root .goal-list > .goal-card.goal-row { all: unset; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 0; }
+:root .goal-list > .goal-row + .goal-row { border-top: 1px solid color-mix(in srgb, var(--muted) 12%, transparent); }
+:root .goal-ring { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--action-to) var(--share), color-mix(in srgb, var(--muted) 18%, transparent) 0); }
+:root .goal-ring > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--glass-solid); font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .goal-row-open { display: grid; flex: 1; min-width: 0; min-height: 44px; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+:root .goal-row-open > strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+:root .goal-row-open > small { font-size: 12px; font-weight: 600; color: var(--muted); }
+:root .goal-row-open:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+:root .goal-row-give { flex: none; min-height: 44px; white-space: nowrap; }
+:root .goal-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-bottom: 12px; border: 2px dashed color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 22px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+:root .rule-actions-summary .goal-remaining { color: var(--ink); }
+:root .origin-filter { gap: 6px; }
+:root .origin-filter button { padding: 0 13px; font-size: 13px; }
+:root .home-tile-goal-line > small { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+:root .home-tile-goal-line > small > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .home-tile-goal-line > small > b { color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .goal-row-give { padding-inline: 14px; }
+:root .app-shell .transactions-card .origin-filter { margin: 12px 0 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+:root .app-shell .transactions-card .origin-filter > button { flex: none; }
+:root .goal-row-open > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  :root .goal-row-give { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  :root .goal-row-give-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

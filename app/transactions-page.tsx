@@ -71,7 +71,16 @@ export default function TransactionsPage({
   importDraft,
   exportCSV,
 }: TransactionsPageProps) {
-  const [addedOnly, setAddedOnly] = useState(false);
+  /** Quick filters above the list: everything, big spends, subscriptions, or what Pécule added itself. */
+  const [quick, setQuick] = useState<"all" | "big" | "subs" | "added">("all");
+  const quickMatch = (t: Transaction) =>
+    quick === "big"
+      ? t.amount <= -2000
+      : quick === "subs"
+        ? t.category === "Abonnements"
+        : quick === "added"
+          ? addedByPecule(t) && t.date <= today
+          : true;
   const missing = useMemo(() => new Set(notOnStatement(b).map((f) => f.transaction.id)), [b]);
   const thisMonth = today.slice(0, 7);
   const filterCount = Number(typeFilter !== "all") + Number(accountFilter !== "all") + Number(month !== thisMonth);
@@ -100,8 +109,8 @@ export default function TransactionsPage({
       <span className="transaction-title">
         <strong>{t.label}</strong>
         <small>
-          <span className="transaction-mobile-category">{t.category} · </span>
-          {accountName(t.accountId)}
+          <span className="transaction-mobile-category">{t.category}</span>
+          <span className="transaction-account">{accountName(t.accountId)}</span>
           {t.ruleId && <Repeat2 size={11} />}
         </small>
         {addedByPecule(t) && t.date <= today && (
@@ -276,37 +285,35 @@ export default function TransactionsPage({
           </button>
         )}
         {(() => {
-          const monthRows = b.transactions.filter((t) => t.date.startsWith(month) && t.date <= today);
-          const added = monthRows.filter(addedByPecule).length;
-          return added > 0 || addedOnly ? (
+          const added = b.transactions.filter(
+            (t) => t.date.startsWith(month) && t.date <= today && addedByPecule(t),
+          ).length;
+          const chips: [typeof quick, string][] = [
+            ["all", "Tout"],
+            ["big", "Plus de 20 €"],
+            ["subs", "Abonnements"],
+            ...(added > 0 || quick === "added"
+              ? [["added", `Ajoutées par Pécule · ${added}`] as [typeof quick, string]]
+              : []),
+          ];
+          return (
             <div className="origin-filter" role="group" aria-label="Afficher">
-              <button
-                type="button"
-                className={addedOnly ? "" : "selected"}
-                aria-pressed={!addedOnly}
-                onClick={() => setAddedOnly(false)}
-              >
-                Toutes
-              </button>
-              <button
-                type="button"
-                className={addedOnly ? "selected" : ""}
-                aria-pressed={addedOnly}
-                onClick={() => setAddedOnly(true)}
-              >
-                <Sparkles size={14} aria-hidden="true" />
-                Ajoutées par Pécule · {added}
-              </button>
+              {chips.map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={quick === id} onClick={() => setQuick(id)}>
+                  {id === "added" && <Sparkles size={14} aria-hidden="true" />}
+                  {label}
+                </button>
+              ))}
             </div>
-          ) : null;
+          );
         })()}
         {(() => {
           const items = b.transactions
-            .filter((t) => (!addedOnly || (addedByPecule(t) && t.date <= today)) && matches(t))
+            .filter((t) => quickMatch(t) && matches(t))
             .sort((a, b) => b.date.localeCompare(a.date));
           return items.length ? (
             <TransactionSelection
-              key={JSON.stringify([query, typeFilter, accountFilter, month, transactionEpoch, addedOnly])}
+              key={JSON.stringify([query, typeFilter, accountFilter, month, transactionEpoch, quick])}
               items={items}
               renderRow={transactionRow}
               formatAmount={(n) => m(n, true, true)}

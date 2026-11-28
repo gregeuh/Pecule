@@ -45,6 +45,8 @@ export type Modal =
   | { type: "home-layout" }
   | { type: "not-on-statement" }
   | { type: "past-recurrences" }
+  | { type: "rule-actions"; ruleId: string }
+  | { type: "goal-actions"; goalId: string }
   | { type: "import"; accountId?: string; returnTo?: "balance" | "reconcile" }
   | { type: "start" }
   | { type: "calculation" }
