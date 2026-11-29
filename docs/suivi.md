@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 28 novembre 2026.
+Dernière mise à jour : 29 novembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -18,11 +18,16 @@ Dernière mise à jour : 28 novembre 2026.
 - PR 44 : cette fiche et la façon de travailler dans `AGENTS.md`.
 
 - PR 45 : « Pécule plus lisible » (une liste d’opérations, récurrences et objectifs compacts, tuiles parlantes, boutons lisibles, `docs/DESIGN.md`).
+- PR 46 : « Premium chaleureux » (maquettes « D » de https://claude.ai/artifact/7pLfkqRZoFdrv6UVZzGpub) : fond gris chaud, surfaces blanches, police de l’iPhone, accent cuivre, icônes colorées, plus de verre ni de flou ni de slogans. `app/premium.css` est chargé en dernier.
+- PR 47 et 48 : barre du bas plus basse (`--dock-bottom`) et mieux fondue dans l’appli.
 
 ## En cours
 
-- PR « Premium chaleureux » (branche `premium-chaleureux`), maquettes « D » de https://claude.ai/artifact/7pLfkqRZoFdrv6UVZzGpub : fond gris chaud, surfaces blanches, police de l’iPhone, accent cuivre, icônes de catégorie colorées, plus de verre ni de flou ni de slogans. Palettes Lavande/Menthe/Océan = accents.
-- Pas encore construit dans ce style : Réglages en listes groupées façon iPhone (maquette « D · Réglages »), anneau « J−2 » à côté du disponible.
+- PR « Finitions » (branche `finitions-premium`) : tour complet de l’appli (toutes les pages en haut, au milieu et en bas, 13 fenêtres, iPhone clair et sombre, ordinateur). Corrigé : fenêtres du bas et barre du haut transparentes depuis le retrait du flou, textes sous 12 px, champ de recherche de marque trop petit, police du pied des Réglages. Outil de tour : refaire un script Playwright qui parcourt les pages et les fenêtres (voir la PR).
+
+## Pas encore construit
+
+- Réglages en listes groupées façon iPhone (maquette « D · Réglages »), anneau « J−2 » à côté du disponible, images de lancement encore aux anciennes couleurs (pêche).
 
 ## À faire ensuite (proposé, pas encore validé)
 

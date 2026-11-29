@@ -45,3 +45,18 @@
   :root .app-shell .mobile-dock .mobile-nav.floating-nav { box-shadow: 0 0 0 .5px rgba(60, 50, 40, .14), 0 6px 20px rgba(30, 20, 10, .08); }
   :root[data-theme="dark"] .app-shell .mobile-dock .mobile-nav.floating-nav { box-shadow: 0 0 0 .5px rgba(255, 245, 235, .12), 0 6px 20px rgba(0, 0, 0, .4); }
 }
+
+/* Finishing pass (audit of every screen, sheet and scroll position). The blur that used to hide what passes
+   underneath is gone, so the surfaces that float over content must be opaque. */
+:root .modal-backdrop .modal { background: var(--card); box-shadow: 0 -10px 40px rgba(30, 20, 10, .12); }
+:root[data-theme="dark"] .modal-backdrop .modal { box-shadow: 0 -10px 40px rgba(0, 0, 0, .5); }
+@media (max-width: 760px) {
+  :root .app-shell .topbar { background: var(--bg); box-shadow: 0 .5px 0 var(--line); }
+}
+/* Nothing under 12 px. */
+:root :is(.nav-count, .file-drop > span, .import-journey-copy li, .recurrence-week-days small, .sync-state > span, .clarte-transaction small, .clarte-account small, .clarte-recent small, .account-activity-row small) { font-size: 12px !important; }
+:root .nav-count { min-width: 20px; height: 20px; }
+/* Brand search: a full-size field. */
+:root input[aria-label="Rechercher une marque"] { min-height: 44px; }
+/* The settings footer: only the word mark keeps the logo font. */
+:root .settings-brand small { font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif); }
