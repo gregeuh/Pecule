@@ -3,7 +3,9 @@
 .clarte-upcoming-empty { color: var(--apricot-muted); font-size: 13px; line-height: 1.6; }
 
 @media (max-width: 760px) {
-  html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  /* The dock sits just above the iPhone's home indicator, like Apple's own tab bars; 8 px on phones without one. */
+  :root { --dock-bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px)); }
+  html { scroll-padding-bottom: calc(88px + var(--dock-bottom)); }
   .mobile-dock {
     --dock-layout-collapse: var(--dock-collapse, 0);
     --dock-height: calc(64px - 12px * var(--dock-layout-collapse));
@@ -20,7 +22,7 @@
     z-index: 45;
     left: 16px;
     right: 16px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: var(--dock-bottom);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -72,8 +74,8 @@
     transition: background-color var(--motion-feedback) ease;
   }
   .mobile-add:hover { background: var(--action-hover); }
-  main { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(94px + env(safe-area-inset-bottom)); }
+  main { padding-bottom: calc(96px + var(--dock-bottom)); }
+  .toast { bottom: calc(82px + var(--dock-bottom)); }
   .clarte-header { margin-bottom: 18px; }
   .clarte-dashboard .clarte-budget { padding: 20px; }
   .clarte-dashboard .clarte-formula,
