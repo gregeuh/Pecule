@@ -47,6 +47,14 @@ export default function HomeTiles(p: Props) {
   const { share, percent } = goal ? goalProgress(goal.saved, goal.target) : { share: 0, percent: 0 };
   const spentShare = p.spent + p.income > 0 ? Math.min(100, (p.spent / Math.max(p.income, p.spent)) * 100) : 0;
   const until = p.untilPayday ? "avant la paie" : "d’ici la fin du mois";
+  // Nothing received yet this month: say when the pay arrives rather than show « 0,00 € ».
+  const salary =
+    p.income === 0
+      ? recurrencesBetween(b, shiftDate(p.today, 1), shiftDate(p.today, 45)).find(
+          (t) => t.amount > 0 && t.category === "Salaire",
+        )
+      : undefined;
+  const goals = b.goals.filter((g) => g.target > 0).slice(0, 2);
   return (
     <div className="home-tiles">
       <button
@@ -107,10 +115,19 @@ export default function HomeTiles(p: Props) {
         <span className="home-tile-track" aria-hidden="true">
           <i style={{ width: p.hidden ? "0%" : `${spentShare}%` }} />
         </span>
-        <span className="home-tile-figure">
-          <small>Revenus</small>
-          <b className="positive">{p.m(p.income)}</b>
-        </span>
+        {salary ? (
+          <span className="home-tile-figure">
+            <small>Salaire attendu</small>
+            <b className="home-tile-date">
+              {parseDate(salary.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" })}
+            </b>
+          </span>
+        ) : (
+          <span className="home-tile-figure">
+            <small>Revenus</small>
+            <b className={p.income > 0 ? "positive" : undefined}>{p.m(p.income)}</b>
+          </span>
+        )}
       </button>
 
       {livret ? (
@@ -129,7 +146,22 @@ export default function HomeTiles(p: Props) {
               {change > 0 ? `${p.m(change, false, true)} en ${month}` : `${p.m(change, false, true)} en ${month}`}
             </span>
           )}
-          {!p.hidden && history.length > 1 && (
+          {!p.hidden &&
+            goals.map((g) => {
+              const { share, percent } = goalProgress(g.saved, g.target);
+              return (
+                <span key={g.id} className="home-tile-goal-line">
+                  <small>
+                    <span>{g.name}</span>
+                    <b>{percent} %</b>
+                  </small>
+                  <span className="home-tile-track" aria-hidden="true">
+                    <i style={{ width: `${share}%` }} />
+                  </span>
+                </span>
+              );
+            })}
+          {!p.hidden && !goals.length && history.length > 1 && (
             <svg className="home-tile-spark" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">
               <polyline points={points} />
             </svg>

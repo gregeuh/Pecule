@@ -1,12 +1,11 @@
 "use client";
 import InfoNote from "./info-note";
 import type { CSSProperties } from "react";
-import { Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
-import { shortDate, type Budget } from "../lib/budget";
+import { Plus, Sparkles } from "lucide-react";
+import type { Budget } from "../lib/budget";
 import { walletColor } from "../lib/wallet-presentation";
 import { goalProgress } from "../lib/budget-presentation";
 import type { Modal } from "./budget-modal";
-import { GoalIllustration } from "./signature-interactions";
 import SavingsOverview from "./savings-overview";
 import { looseGoals, savingsAccounts } from "../lib/savings";
 
@@ -17,11 +16,10 @@ export type GoalsPageProps = {
   /** Amount formatter that honours the privacy mode. */
   m: (n: number, decimals?: boolean, signed?: boolean) => string;
   open: (modal: Modal) => void;
-  onRemoveGoal: (goalId: string) => void;
 };
 
 /** Mon épargne: savings goals, progress and monthly reserves. */
-export default function GoalsPage({ budget: b, today, hidden, m, open, onRemoveGoal }: GoalsPageProps) {
+export default function GoalsPage({ budget: b, today, hidden, m, open }: GoalsPageProps) {
   const withSavings = savingsAccounts(b).length > 0;
   const goals = withSavings ? looseGoals(b) : b.goals;
   return (
@@ -50,105 +48,49 @@ export default function GoalsPage({ budget: b, today, hidden, m, open, onRemoveG
           </div>
         </div>
       )}
-      {(!withSavings || goals.length > 0) && (
-        <div className="goal-grid">
+      {goals.length > 0 && (
+        <ul className="goal-list">
           {goals.map((g) => {
-            const { share: progress, percent } = goalProgress(g.saved, g.target);
+            const { share, percent } = goalProgress(g.saved, g.target);
             return (
-              <article className="card goal-card" key={g.id}>
-                <div className="goal-card-top">
-                  <span className="goal-icon" style={{ "--item-color": walletColor(g.color) } as CSSProperties}>
-                    <GoalIllustration icon={g.icon} progress={hidden ? 0 : progress} />
-                  </span>
-                  <div className="card-actions">
-                    <button
-                      type="button"
-                      className="secondary compact record-edit"
-                      aria-label={`Modifier ${g.name}`}
-                      onClick={() => open({ type: "goal", item: g })}
-                    >
-                      <Pencil size={15} />
-                      Modifier
-                    </button>
-                  </div>
-                </div>
-                <h3>{g.name}</h3>
-                <p>
-                  {g.deadline
-                    ? `À votre rythme, jusqu’au ${shortDate(g.deadline)} ${g.deadline.slice(0, 4)}`
-                    : "Un projet qui avance à votre rythme"}
-                </p>
-                <div className="goal-amount">
-                  <strong>{m(g.saved, false)}</strong>
-                  <span>sur {m(g.target, false)}</span>
-                </div>
-                <div
-                  className="progress-track"
-                  role="progressbar"
-                  aria-label={`Progression de ${g.name}`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={hidden ? undefined : percent}
-                  aria-valuetext={hidden ? "Progression masquée" : undefined}
+              <li className="goal-card goal-row" key={g.id}>
+                <span
+                  className="goal-ring"
+                  aria-hidden="true"
+                  style={{ "--share": `${hidden ? 0 : share}%`, "--item-color": walletColor(g.color) } as CSSProperties}
                 >
-                  <span
-                    style={
-                      {
-                        width: hidden ? "0%" : progress + "%",
-                        "--item-color": walletColor(g.color),
-                      } as CSSProperties
-                    }
-                  />
-                </div>
-                <p className="goal-remaining">
-                  {!hidden && g.saved >= g.target ? (
-                    "Objectif atteint"
-                  ) : (
-                    <>
-                      <strong>{m(Math.max(0, g.target - g.saved), false)}</strong> restent à mettre de côté
-                    </>
-                  )}
-                </p>
-                <div className="goal-progress-label">
-                  <span>{hidden ? "Progression masquée" : `${percent} % du chemin`}</span>
-                  <strong>{m(g.monthly, false)} / mois réservés</strong>
-                </div>
+                  <span>{hidden ? "•" : `${percent} %`}</span>
+                </span>
                 <button
                   type="button"
-                  className="secondary full-width"
+                  className="goal-row-open"
+                  aria-haspopup="dialog"
+                  onClick={() => open({ type: "goal-actions", goalId: g.id })}
+                >
+                  <strong>{g.name}</strong>
+                  <small>
+                    {m(g.saved, false)} sur {m(g.target, false)}
+                  </small>
+                </button>
+                <button
+                  type="button"
+                  className="secondary compact goal-row-give"
+                  aria-label={`Mettre de côté pour ${g.name}`}
                   onClick={() => open({ type: "contribution", goal: g })}
                 >
-                  <Plus size={15} />
-                  Enregistrer un versement
+                  <Plus size={18} aria-hidden="true" />
+                  <span className="goal-row-give-label">Mettre de côté</span>
                 </button>
-                <div className="record-danger">
-                  <button
-                    type="button"
-                    className="destructive-action"
-                    aria-label={`Supprimer ${g.name}`}
-                    onClick={() => onRemoveGoal(g.id)}
-                  >
-                    <Trash2 size={15} />
-                    Supprimer cet objectif
-                  </button>
-                </div>
-              </article>
+              </li>
             );
           })}
-          {!withSavings && (
-            <button className="add-tile" type="button" onClick={() => open({ type: "goal" })}>
-              <span>
-                <Plus size={23} />
-              </span>
-              <strong>Et votre prochain projet ?</strong>
-              <small>
-                Une envie, un voyage ou
-                <br />
-                simplement l’esprit tranquille.
-              </small>
-            </button>
-          )}
-        </div>
+        </ul>
+      )}
+      {!withSavings && (
+        <button className="goal-add" type="button" onClick={() => open({ type: "goal" })}>
+          <Plus size={18} aria-hidden="true" />
+          Nouvel objectif
+        </button>
       )}
       {!withSavings && (
         <InfoNote title="Votre épargne reste un choix.">

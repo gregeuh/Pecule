@@ -103,40 +103,45 @@ export default function TransactionSelection({ items, renderRow, dateLabel, onBu
           </>
         )}
       </div>
-      {[...new Set(visible.map((t) => t.date))].map((date) => (
-        <div key={date} className="date-block">
-          <div className="date-group">
-            <strong>{dateLabel(date)}</strong>
-            <span className="day-summary">
-              <small>
-                {items.filter((t) => t.date === date).length} opération
-                {items.filter((t) => t.date === date).length > 1 ? "s" : ""} · net
-              </small>
-              <b title="Total net des opérations de cette journée correspondant aux filtres">
-                {formatAmount(items.filter((t) => t.date === date).reduce((sum, t) => sum + t.amount, 0))}
-              </b>
-            </span>
-          </div>
-          {visible
-            .filter((t) => t.date === date)
-            .map((t) => (
-              <div className={mode ? "transaction-select-row" : ""} key={t.id}>
-                {mode && (
-                  <label className="transaction-select-toggle">
-                    <input
-                      type="checkbox"
-                      aria-label={`Sélectionner ${t.label} du ${t.date}`}
-                      disabled={!bulkEditable(t)}
-                      checked={selected.has(t.id) && bulkEditable(t)}
-                      onChange={(e) => toggle(t.id, e.target.checked)}
-                    />
-                  </label>
+      <div className="date-blocks">
+        {[...new Set(visible.map((t) => t.date))].map((date) => {
+          const day = items.filter((t) => t.date === date);
+          return (
+            <div key={date} className="date-block">
+              <div className="date-group">
+                <strong>{dateLabel(date)}</strong>
+                {/* One operation shows its own amount: a day total only helps when there are several. */}
+                {day.length > 1 && (
+                  <span className="day-summary">
+                    <small>{day.length} opérations</small>
+                    <b title="Total net des opérations de cette journée correspondant aux filtres">
+                      {formatAmount(day.reduce((sum, t) => sum + t.amount, 0))}
+                    </b>
+                  </span>
                 )}
-                <div className="transaction-select-content">{renderRow(t)}</div>
               </div>
-            ))}
-        </div>
-      ))}
+              {visible
+                .filter((t) => t.date === date)
+                .map((t) => (
+                  <div className={mode ? "transaction-select-row" : ""} key={t.id}>
+                    {mode && (
+                      <label className="transaction-select-toggle">
+                        <input
+                          type="checkbox"
+                          aria-label={`Sélectionner ${t.label} du ${t.date}`}
+                          disabled={!bulkEditable(t)}
+                          checked={selected.has(t.id) && bulkEditable(t)}
+                          onChange={(e) => toggle(t.id, e.target.checked)}
+                        />
+                      </label>
+                    )}
+                    <div className="transaction-select-content">{renderRow(t)}</div>
+                  </div>
+                ))}
+            </div>
+          );
+        })}
+      </div>
       {items.length > pageSize ? (
         <div className="bank-tools-pages">
           <button type="button" className="secondary compact" disabled={!safePage} onClick={() => move(safePage - 1)}>

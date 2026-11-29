@@ -62,6 +62,7 @@ import {
   parseDate,
   todayISO,
   type Account,
+  type Goal,
   type Budget,
   type Rule,
   type Transaction,
@@ -84,6 +85,8 @@ import { rememberCategory } from "../lib/category-rules";
 import ReadableNamesSheet from "./readable-names-sheet";
 import HomeLayoutEditor from "./home-layout-editor";
 import NotOnStatementSheet from "./not-on-statement-sheet";
+import RuleActions from "./rule-actions";
+import GoalActions from "./goal-actions";
 import PastRecurrencesSetting from "./past-recurrences-setting";
 import CalculationSheet from "./calculation-sheet";
 import BudgetChecks from "./budget-checks";
@@ -157,7 +160,16 @@ const nav: { id: Page; label: string; short: string; icon: LucideIcon }[] = [
 const modalTitles: Record<
   Exclude<
     Modal["type"],
-    "wallet-account" | "reconcile" | "favorite" | "transaction" | "account" | "rule" | "goal" | "confirm"
+    | "wallet-account"
+    | "reconcile"
+    | "favorite"
+    | "transaction"
+    | "account"
+    | "rule"
+    | "goal"
+    | "confirm"
+    | "rule-actions"
+    | "goal-actions"
   >,
   string
 > = {
@@ -185,7 +197,7 @@ const modalTitles: Record<
   calculation: "Pourquoi ce montant ?",
   install: "Pécule, à portée de main.",
 };
-function windowTitle(modal: Modal, accounts: Account[]) {
+function windowTitle(modal: Modal, accounts: Account[], rules: Rule[], goals: Goal[]) {
   const name = (id: string) => accounts.find((a) => a.id === id)?.name;
   switch (modal.type) {
     case "wallet-account":
@@ -207,6 +219,10 @@ function windowTitle(modal: Modal, accounts: Account[]) {
     case "goal":
       if (modal.item) return modal.item.accountId ? "Modifier l’enveloppe" : "Modifier votre objectif";
       return modal.accountId ? "Nouvelle enveloppe" : "Un projet à concrétiser";
+    case "goal-actions":
+      return goals.find((g) => g.id === modal.goalId)?.name ?? "L’objectif";
+    case "rule-actions":
+      return rules.find((r) => r.id === modal.ruleId)?.label ?? "La récurrence";
     case "confirm":
       return modal.title;
     default:
@@ -251,7 +267,6 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const [today, setToday] = useState(todayISO);
   const pendingCapture = useRef<Extract<Modal, { type: "transaction" }> | null>(null);
   const [merchantDirection, setMerchantDirection] = useState("expense");
-  const [ruleFilter, setRuleFilter] = useState("all");
   const [budget, setBudget] = useState<Budget>(() => demoBudget(todayISO()));
   const [demo, setDemoState] = useState(true),
     [hasBudget, setHasBudget] = useState(false),
@@ -576,7 +591,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     activeNavTap.current = { page: target, time: now };
   };
   const operationMotion = useViewMotion<HTMLElement>(`${month}:${typeFilter}:${accountFilter}`);
-  const recurrenceMotion = useViewMotion<HTMLDivElement>(ruleFilter);
+  const recurrenceMotion = useViewMotion<HTMLUListElement>("rules");
   const navigate = (p: Page) => {
     setPage(p);
     setQuery("");
@@ -1049,9 +1064,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         kind === "transaction"
           ? "Supprimer cette opération ?"
           : kind === "rule"
-            ? "Supprimer cette récurrence ?"
+            ? `Supprimer « ${b.rules.find((r) => r.id === id)?.label ?? "cette récurrence"} » ?`
             : kind === "goal"
-              ? "Supprimer cet objectif ?"
+              ? `Supprimer « ${b.goals.find((g) => g.id === id)?.name ?? "cet objectif"} » ?`
               : "Supprimer ce compte ?",
       message:
         kind === "rule"
@@ -1123,7 +1138,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const transferTarget =
     b.accounts.find((a) => a.type === "savings" && a.id !== transferSource)?.id ??
     b.accounts.find((a) => a.id !== transferSource)?.id;
-  const modalTitle = modal ? windowTitle(modal, b.accounts) : "";
+  const modalTitle = modal ? windowTitle(modal, b.accounts, b.rules, b.goals) : "";
+  const actionGoal = modal?.type === "goal-actions" ? b.goals.find((g) => g.id === modal.goalId) : undefined;
+  const actionRule = modal?.type === "rule-actions" ? b.rules.find((r) => r.id === modal.ruleId) : undefined;
   const batches = modal?.type === "imports" ? importBatches(b, today) : [];
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -1886,10 +1903,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 open={open}
                 save={save}
                 setToast={setToast}
-                ruleFilter={ruleFilter}
-                setRuleFilter={setRuleFilter}
                 recurrenceMotion={recurrenceMotion}
-                onRemoveRule={(ruleId) => remove("rule", ruleId)}
               />
             )}
             {page === "accounts" && (
@@ -1911,16 +1925,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 onRemoveAccount={(accountId) => remove("account", accountId)}
               />
             )}
-            {page === "goals" && (
-              <GoalsPage
-                budget={b}
-                today={today}
-                hidden={hidden}
-                m={m}
-                open={open}
-                onRemoveGoal={(goalId) => remove("goal", goalId)}
-              />
-            )}
+            {page === "goals" && <GoalsPage budget={b} today={today} hidden={hidden} m={m} open={open} />}
             {page === "settings" && (
               <SettingsPage
                 key={demo ? "demo-settings" : "personal-settings"}
@@ -2439,6 +2444,35 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                     m={m}
                     save={save}
                     onReview={() => open({ type: "not-on-statement" })}
+                  />
+                )}
+                {modal.type === "goal-actions" && actionGoal && (
+                  <GoalActions
+                    goal={actionGoal}
+                    hidden={hidden}
+                    m={m}
+                    onGive={() => open({ type: "contribution", goal: actionGoal })}
+                    onEdit={() => open({ type: "goal", item: actionGoal })}
+                    onDelete={() => remove("goal", actionGoal.id)}
+                  />
+                )}
+                {modal.type === "rule-actions" && actionRule && (
+                  <RuleActions
+                    budget={b}
+                    rule={actionRule}
+                    today={today}
+                    busy={busy}
+                    m={m}
+                    onEdit={() => open({ type: "rule", item: actionRule })}
+                    onToggle={async () => {
+                      const next = {
+                        ...b,
+                        rules: b.rules.map((x) => (x.id === actionRule.id ? { ...x, active: !x.active } : x)),
+                      };
+                      if (await save(next, actionRule.active ? "Récurrence mise en pause." : "Récurrence réactivée."))
+                        setModal(null);
+                    }}
+                    onDelete={() => remove("rule", actionRule.id)}
                   />
                 )}
                 {modal.type === "home-layout" && (
