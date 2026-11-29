@@ -146,7 +146,6 @@ import { confirmationKind, type ConfirmationKind } from "../lib/confirmation-kin
 import { MerchantIcon } from "./merchant-fields";
 import { revealFormControl } from "./validated-form";
 import { csvCell, parseAmount } from "../lib/csv";
-import { useTopbarAutohide } from "./topbar-autohide";
 
 type Page = "plan" | "overview" | "transactions" | "recurring" | "accounts" | "goals" | "settings";
 
@@ -576,8 +575,6 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const o = useMemo(() => overview(b, today), [b, today]);
   const m = (n: number, decimals = true, signed = false) => (hidden ? "•••• €" : money(n, decimals, signed));
   const depthSurface = useRef<HTMLDivElement>(null);
-  const topbar = useRef<HTMLElement>(null);
-  useTopbarAutohide(topbar);
   const previewOpen = modal?.type === "operation-actions" || modal?.type === "account-actions";
   usePreviewDepth(previewOpen, depthSurface);
   const viewMotion = useViewMotion(page);
@@ -1550,7 +1547,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
           </div>
         </aside>
         <div className="main-wrap" ref={depthSurface} inert={!!modal}>
-          <header className="topbar" ref={topbar}>
+          <header className="topbar">
             <div className="breadcrumb">
               <span>Mon espace</span>
               <ChevronRight size={12} />
