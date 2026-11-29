@@ -9,7 +9,7 @@
 @media (max-width:760px) {
  .app-shell #main-content { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
  .mobile-dock { isolation: isolate; }
- .mobile-dock::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(88px + env(safe-area-inset-bottom)); background: var(--bg); z-index: -1; pointer-events: none; }
+ .mobile-dock::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(76px + var(--dock-bottom)); background: var(--bg); z-index: -1; pointer-events: none; }
 }
 
 /* P2 — one visual vocabulary for ledger dates, labels and checkboxes. */
