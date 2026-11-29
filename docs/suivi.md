@@ -27,7 +27,7 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 ## En cours
 
-- PR « Barre du haut masquable » (branche `barre-haut-masquable`) : sur iPhone, la barre « pécule. » glisse vers le haut quand on descend et revient dès qu’on remonte (`app/topbar-autohide.ts`, règles en fin de `app/premium.css`). La bande sous l’horloge reste couverte. Vérifié dans `tests/e2e/reglages.mjs`.
+- PR « pécule. comme sur l’accueil » (branche `pecule-comme-accueil`) : sur iPhone, la barre « pécule. » des autres pages se comporte comme l’en-tête de l’accueil : pas de bande ni de trait, elle part avec la page et ne revient pas (règle `.topbar` dans `app/premium.css`). Remplace la barre masquable de la PR 51, retirée.
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit

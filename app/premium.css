@@ -51,7 +51,12 @@
 :root .modal-backdrop .modal { background: var(--card); box-shadow: 0 -10px 40px rgba(30, 20, 10, .12); }
 :root[data-theme="dark"] .modal-backdrop .modal { box-shadow: 0 -10px 40px rgba(0, 0, 0, .5); }
 @media (max-width: 760px) {
-  :root .app-shell .topbar { background: var(--bg); box-shadow: 0 .5px 0 var(--line); }
+  /* « pécule. » sits in the page like on the home screen: no band, no line, it leaves with the content. */
+  :root .app-shell .topbar { position: relative; top: auto; height: auto; min-height: 0; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: transparent; box-shadow: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root .app-shell .topbar .mobile-brand { font-size: 27px; }
+  :root .app-shell .topbar .topbar-actions { gap: 2px; }
+  /* Like the home screen: no cloud while everything is in sync (it shows when offline or saving). */
+  :root .app-shell .topbar .sync-state[data-quiet="true"] { display: none; }
 }
 /* Nothing under 12 px. */
 :root :is(.nav-count, .file-drop > span, .import-journey-copy li, .recurrence-week-days small, .sync-state > span, .clarte-transaction small, .clarte-account small, .clarte-recent small, .account-activity-row small) { font-size: 12px !important; }
@@ -61,12 +66,3 @@
 /* The settings footer: only the word mark keeps the logo font. */
 :root .settings-brand small { font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif); }
 
-/* iPhone top bar: slides away while scrolling down, back on the way up (app/topbar-autohide.ts).
-   Only the bar's content leaves: the status-bar strip under the clock stays covered. */
-@media (max-width: 760px) {
-  :root .app-shell .topbar { transition: transform .28s cubic-bezier(.2, .8, .2, 1), box-shadow .28s; will-change: transform; }
-  :root .app-shell .topbar[data-hidden] { transform: translateY(calc(-100% + env(safe-area-inset-top))); box-shadow: none; }
-}
-@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-  :root .app-shell .topbar { transition: none; }
-}

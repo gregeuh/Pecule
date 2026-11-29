@@ -50,21 +50,16 @@ try {
     assert.deepEqual(await axe(page), [], `${width} ${theme} list: accessibility`);
     await page.screenshot({ path: `${output}/${width}-${theme}-liste.png`, fullPage: true });
 
-    // On a phone the top bar slides away while scrolling down and comes back on the way up.
+    // On a phone « pécule. » sits in the page, like on the home screen: it leaves with the content and stays away.
     if (mobile) {
       const bar = page.locator(".topbar");
       const barBottom = () => bar.evaluate((e) => e.getBoundingClientRect().bottom);
-      for (const y of [150, 300, 450, 600]) {
-        await page.mouse.wheel(0, 150);
-        await page.waitForTimeout(80);
-      }
-      await page.waitForFunction(() => document.querySelector(".topbar")?.hasAttribute("data-hidden"));
-      await page.waitForTimeout(400);
-      assert(await barBottom() <= 1, "the top bar is out of sight while scrolling down");
-      await page.mouse.wheel(0, -120);
-      await page.waitForFunction(() => !document.querySelector(".topbar")?.hasAttribute("data-hidden"));
-      await page.waitForTimeout(400);
-      assert((await barBottom()) > 40, "the top bar is back on the way up");
+      assert.equal(await bar.evaluate((e) => getComputedStyle(e).position), "relative", "not pinned to the top");
+      assert.equal(await bar.evaluate((e) => getComputedStyle(e).backgroundColor), "rgba(0, 0, 0, 0)", "no band");
+      await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+      await page.mouse.wheel(0, -80);
+      await page.waitForTimeout(300);
+      assert(await barBottom() <= 1, "the top bar scrolled away with the page");
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     }
 
