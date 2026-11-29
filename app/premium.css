@@ -1,0 +1,38 @@
+/* Premium chaleureux (docs/DESIGN.md): the iPhone's own type, white grouped surfaces on a warm grey ground,
+   no glass, no blur, no drop shadows; colour only where it means something. Loaded last. */
+:root body { font-family: var(--font-body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+:root :is(.app-shell, .modal, .auth-shell) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root :is(b, strong, .transaction-amount, .rule-row, .goal-row, .home-tile, .home-hero) { font-variant-numeric: tabular-nums; }
+
+/* Large titles, with the date above, like the iPhone's own apps. */
+:root .app-shell .page-heading { align-items: flex-end; margin: 8px 0 20px; }
+:root .app-shell .page-heading h1 { font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
+:root .app-shell .page-heading .page-date { order: -1; margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+:root .app-shell .page-heading > div { display: flex; flex-direction: column; }
+
+/* Surfaces: white, 14px corners, no shadow; a hairline only where two greys would otherwise meet. */
+:root :is(.date-blocks, .rule-list, .goal-list, .home-tile, .home-hero, .budget-check, .card, .metric-strip, .ledger-tools, .settings-card, .recurrence-calendar, .wallet-capture) { box-shadow: none !important; }
+:root .app-shell :is(.date-blocks, .rule-list, .goal-list) { border-radius: 14px; }
+:root .app-shell :is(.home-tile, .home-hero) { border-radius: 16px; }
+
+/* Category icons: a white glyph on its colour, in a rounded square. */
+:root .category-icon { border-radius: 8px; background: var(--category-background); color: var(--category-color); }
+
+/* Titles start at the left with their date, on every width. */
+:root .app-shell .page-heading, :root .app-shell .page-heading > div { text-align: left; align-items: flex-start; }
+:root .app-shell .page-heading > div { width: 100%; }
+:root .app-shell .page-heading .page-date { display: block !important; }
+@media (max-width: 760px) { :root .app-shell .page-heading h1 { font-size: 34px; } :root .app-shell .page-heading { margin-block: 4px 16px; } }
+
+/* « Ce qu’il vous reste »: the figure speaks; no mascot, a quiet pill. */
+:root .home-hero .piggy { display: none; }
+:root .home-hero .home-hero-pill { background: var(--surface-inset); }
+:root[data-theme="dark"] .category-icon { background: var(--category-background); color: var(--category-color); }
+/* The demo notice is information, not decoration: a plain white strip. */
+:root .app-shell .demo-banner { background: var(--card); box-shadow: none; }
+
+/* Grey controls carry dark text: muted grey or copper on grey would fall under 4.5:1. */
+:root :is(.app-shell, .modal) :is(button.secondary, a.secondary) { background: var(--surface-inset); color: var(--ink); }
+:root .app-shell :is(.budget-switch, .recurrence-filters) { background: var(--surface-inset); box-shadow: none; }
+:root .app-shell :is(.budget-switch > button, .recurrence-filters > button) { color: var(--ink); }
+:root .app-shell .budget-switch > button[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }

@@ -7,9 +7,8 @@ try {
   const theme = localStorage.getItem("pecule-theme");
   if (theme === "light" || (theme !== "dark" && matchMedia("(prefers-color-scheme:light)").matches))
     document.documentElement.classList.add("theme-light");
-  const ground =
-    { lavande: "#efeaff", menthe: "#e8f5ef", ocean: "#dbe7f3" }[localStorage.getItem("pecule-palette") ?? ""] ??
-    "#fbeee3";
+  // Every light palette shares the warm grey ground; only the accent changes.
+  const ground = "#f4f2ee";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ground);
 } catch {}
 import {

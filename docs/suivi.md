@@ -17,10 +17,12 @@ Dernière mise à jour : 28 novembre 2026.
 - PR 43 : test de bout en bout du rapprochement réparé et lancé par la CI.
 - PR 44 : cette fiche et la façon de travailler dans `AGENTS.md`.
 
+- PR 45 : « Pécule plus lisible » (une liste d’opérations, récurrences et objectifs compacts, tuiles parlantes, boutons lisibles, `docs/DESIGN.md`).
+
 ## En cours
 
-- PR « Pécule plus lisible » (branche `pecule-plus-lisible`), maquettes https://claude.ai/artifact/VTHj54EPecBQFeLW7pbP7i :
-  Opérations en une seule liste avec filtres rapides, Récurrences compactes avec fenêtre d’actions et suppression nommée, tuiles d’accueil (noms entiers, « Salaire attendu », jauges d’objectifs), objectifs d’épargne compacts avec fenêtre de détail, contraste des boutons orange corrigé, `docs/DESIGN.md`. Test `tests/e2e/lisible.mjs`.
+- PR « Premium chaleureux » (branche `premium-chaleureux`), maquettes « D » de https://claude.ai/artifact/7pLfkqRZoFdrv6UVZzGpub : fond gris chaud, surfaces blanches, police de l’iPhone, accent cuivre, icônes de catégorie colorées, plus de verre ni de flou ni de slogans. Palettes Lavande/Menthe/Océan = accents.
+- Pas encore construit dans ce style : Réglages en listes groupées façon iPhone (maquette « D · Réglages »), anneau « J−2 » à côté du disponible.
 
 ## À faire ensuite (proposé, pas encore validé)
 

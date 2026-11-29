@@ -1,38 +1,41 @@
-# DESIGN.md — Pécule, thème Pêche
+# DESIGN.md — Pécule, « Premium chaleureux »
 
-La référence visuelle de Pécule. Les valeurs vivent dans `app/theme.css` (jetons) et `app/glass.css` (surfaces) : ce fichier dit lesquelles utiliser et pourquoi. Pécule est d’abord une appli iPhone personnelle : on la lit d’une main, au pouce.
+La référence visuelle de Pécule : la rigueur d’une appli Apple, réchauffée par une touche cuivrée. Les valeurs vivent dans `app/theme.css` (jetons) ; `app/premium.css`, chargé en dernier, retire le verre, le flou et les ombres hérités. Pécule est d’abord une appli iPhone personnelle : on la lit d’une main, au pouce.
 
-## Couleurs (Pêche clair)
+## Couleurs (clair)
 
 | Rôle | Jeton | Valeur |
 |---|---|---|
-| Fond | `--bg` | `#fbeee3` |
-| Carte opaque | `--glass-solid` | `#fdf5ee` |
-| Texte principal | `--ink` | `#2b2320` |
-| Texte secondaire | `--muted` | `#5f4c44` |
-| Filet | `--line` | `#ecd9cb` |
-| Action (dégradé) | `--action-from` → `--action-to` | `#c2552f` → `#a8441f` |
+| Fond | `--bg` | `#f4f2ee` (gris chaud) |
+| Surface (listes, cartes) | `--card`, `--glass-solid` | `#ffffff` |
+| Contrôle gris (segments, boutons secondaires) | `--surface-inset`, `--glass-tint` | `#ece8e2` |
+| Texte principal | `--ink` | `#1d1b19` |
+| Texte secondaire | `--muted` | `#655f59` |
+| Filet | `--line` | `#e6e1da` |
+| Action, lien, jauge | `--action-*`, `--blue` | Cuivre `#9a5126` (Lavande `#5a3bbf`, Menthe `#1a6b5f`, Océan `#2a55c9`) |
 | Texte sur action | `--on-action` | `#ffffff` |
-| Revenu, réussite | `--green` | `#08734e` |
-| Attention | `--caution-ink` sur `--caution-bg` | `#714818` sur `#fff0dc` |
-| Danger | `--danger`, `--error-ink` sur `--error-bg` | `#aa394e`, `#8e263b` sur `#fff0f2` |
+| Argent qui rentre | `--green` | `#1f7a4d` |
+| Attention / danger | `--caution-*`, `--danger`, `--error-*` | inchangés |
 
-Les palettes Lavande, Menthe, Océan et le thème Nuit redéfinissent les mêmes jetons. Ne jamais écrire une couleur en dur dans un composant : passer par un jeton.
+Sombre (Nuit) : fond `#121110`, surfaces `#1e1c1a`, contrôles `#2c2926`, texte `#f4f1ec` / `#a39d96`, accent `#e0a57a` avec texte `#1d1b19`, vert `#5fc48d`.
 
-Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs`) : 4,5:1 pour tout texte, y compris le libellé blanc aux deux extrémités du dégradé d’action et au survol. 3:1 pour les jauges et contours qui portent une information.
+Les palettes ne changent que l’accent : le fond gris chaud et les surfaces blanches restent les mêmes. Les dépenses s’affichent en noir, pas en rouge. La couleur n’apparaît que là où elle informe : icône de catégorie (glyphe blanc sur sa couleur), cartes de comptes pleines, couleur propre à chaque objectif.
+
+Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans les e2e) : 4,5:1 pour tout texte, y compris sur les contrôles gris. 3:1 pour les jauges.
 
 ## Typographie
 
-- Une seule famille : Nunito (`--font-body`), poids 600 à 900.
-- Échelle à respecter pour tout nouvel écran : 12 (mentions), 13 (libellés), 15 (texte et lignes de liste), 20 (montants de carte), 24 (titres de page), 38 (« Ce qu’il vous reste »). Rien sous 12 px.
+- La police de l’iPhone (`-apple-system`, SF Pro) pour tout le texte ; le logo garde Nunito.
+- Échelle : 12 (mentions), 13 (libellés), 15–17 (texte et lignes de liste), 20–22 (montants de carte), 34 (grand titre de page, date au-dessus), 40+ (« Ce qu’il vous reste »). Rien sous 12 px.
+- Titres de page simples (« Opérations », « Récurrences ») : pas de slogan.
 - Montants : `font-variant-numeric: tabular-nums`, signe moins typographique « − ».
 - Pas de libellés en majuscules ; phrases en casse normale.
 
 ## Formes et espacement
 
-- Arrondis : 99px (boutons, pastilles), 22px (cartes et listes), 14px (blocs internes), 28px (haut des fenêtres du bas).
+- Arrondis : 99px (boutons, pastilles), 14px (listes groupées), 16px (tuiles et cartes de comptes), 8px (icônes de catégorie), 28px (fenêtres du bas).
 - Grille de 4 px ; marges latérales de 16 px sur iPhone.
-- Profondeur : verre chaud (`--glass-*`) pour les surfaces principales, carte opaque `--glass-solid` pour les listes à lire. Filets fins plutôt qu’ombres lourdes à l’intérieur d’une liste.
+- Profondeur : aucune ombre, aucun flou, aucune tache de couleur en fond. Des surfaces blanches sur le gris chaud, et des filets fins à l’intérieur des listes.
 
 ## Composants
 

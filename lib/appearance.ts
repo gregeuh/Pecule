@@ -8,14 +8,14 @@ export const TRANSPARENCY_KEY = "pecule-transparency";
 
 const lightPalettes: LightPalette[] = ["peche", "lavande", "menthe", "ocean"];
 
-/** Swatches are each palette's three colour washes (see app/theme.css). */
+/** Swatches show each choice's accent on the shared warm grey ground (see app/theme.css). */
 export const appearanceChoices: { id: AppearanceChoice; label: string; swatch: [string, string, string] }[] = [
-  { id: "peche", label: "Pêche", swatch: ["#ff9d7e", "#ffd0a6", "#d6c4ff"] },
-  { id: "lavande", label: "Lavande", swatch: ["#b8a4ff", "#ffc0a4", "#a9d6ff"] },
-  { id: "menthe", label: "Menthe", swatch: ["#8fdcc0", "#a9d6ff", "#ffe1a8"] },
-  { id: "ocean", label: "Océan", swatch: ["#7db9ea", "#9be8df", "#93abe9"] },
-  { id: "nuit", label: "Nuit", swatch: ["#8a3423", "#4a2f78", "#a0561f"] },
-  { id: "auto", label: "Automatique", swatch: ["#ff9d7e", "#4a2f78", "#ffd0a6"] },
+  { id: "peche", label: "Cuivre", swatch: ["#9a5126", "#f4f2ee", "#ffffff"] },
+  { id: "lavande", label: "Lavande", swatch: ["#5a3bbf", "#f4f2ee", "#ffffff"] },
+  { id: "menthe", label: "Menthe", swatch: ["#1a6b5f", "#f4f2ee", "#ffffff"] },
+  { id: "ocean", label: "Océan", swatch: ["#2a55c9", "#f4f2ee", "#ffffff"] },
+  { id: "nuit", label: "Nuit", swatch: ["#e0a57a", "#121110", "#1e1c1a"] },
+  { id: "auto", label: "Automatique", swatch: ["#9a5126", "#f4f2ee", "#121110"] },
 ];
 
 export function readPalette(value: string | null): LightPalette {
@@ -38,10 +38,10 @@ export function storageToChoice(mode: string | null, palette: string | null): Ap
 }
 
 const themeColors: Record<LightPalette, string> = {
-  peche: "#fbeee3",
-  lavande: "#efeaff",
-  menthe: "#e8f5ef",
-  ocean: "#dbe7f3",
+  peche: "#f4f2ee",
+  lavande: "#f4f2ee",
+  menthe: "#f4f2ee",
+  ocean: "#f4f2ee",
 };
 /** The iPhone status bar colour of a light palette (its --bg). Nuit keeps the dark meta tag. */
 export function paletteThemeColor(palette: string | null): string {
