@@ -21,6 +21,7 @@ import "./launch.css";
 import "./save-continuity.css";
 import "./glass.css";
 import "./premium.css";
+import "./settings.css";
 import { launchBootstrap } from "../lib/launch-bootstrap";
 import { paletteBootstrap } from "../lib/appearance";
 import { launchImages } from "../lib/launch-images";

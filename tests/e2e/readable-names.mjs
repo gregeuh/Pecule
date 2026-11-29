@@ -91,8 +91,8 @@ try {
     await page.getByRole("dialog").waitFor({ state: "hidden" });
 
     // Réglages: the label left as is at import can be renamed later.
-    await page.getByRole("button", { name: "Réglages" }).first().click();
-    const offer = page.getByRole("button", { name: "Rendre lisible 1 libellé" });
+    await page.getByRole("button", { name: "Réglages", exact: true }).locator("visible=true").first().click();
+    const offer = page.locator(".ios-settings").getByRole("button", { name: /^Noms lisibles\s*1 en attente/ });
     await offer.scrollIntoViewIfNeeded();
     await offer.click();
     const sheet = page.locator(".readable-names-sheet");
@@ -105,7 +105,7 @@ try {
     await page.screenshot({ path: `${output}/${width}-${theme}-settings.png` });
     await sheet.getByRole("button", { name: "Renommer 1 libellé" }).click();
     await sheet.waitFor({ state: "detached" });
-    await page.getByRole("button", { name: "Tous vos libellés sont lisibles" }).waitFor();
+    await page.locator(".ios-settings").getByRole("button", { name: /^Noms lisibles\s*Tous lisibles/ }).waitFor();
 
     // The same statement again: every line is recognised as already there, renamed or not.
     await openImport();

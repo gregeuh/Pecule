@@ -5,13 +5,10 @@ import { Check } from "lucide-react";
 import {
   applyPaletteThemeColor,
   appearanceChoices,
-  choiceToStorage,
   PALETTE_KEY,
-  TRANSPARENCY_KEY,
   readPalette,
-  storageToChoice,
-  type AppearanceChoice,
 } from "../lib/appearance";
+import { SettingsChoice, SettingsGroup } from "./settings-list";
 
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -34,74 +31,74 @@ const applyPalette = (palette: string) => {
   applyPaletteThemeColor(palette);
   listeners.forEach((listener) => listener());
 };
-const applyTransparency = (reduced: boolean) => {
-  try {
-    if (reduced) localStorage.setItem(TRANSPARENCY_KEY, "reduced");
-    else localStorage.removeItem(TRANSPARENCY_KEY);
-  } catch {}
-  if (reduced) document.documentElement.dataset.transparency = "reduced";
-  else delete document.documentElement.dataset.transparency;
-  listeners.forEach((listener) => listener());
-};
-const currentTransparency = () => document.documentElement.dataset.transparency === "reduced";
 const currentPalette = () => readPalette(document.documentElement.dataset.palette ?? null);
+/** The light palette chosen on this device, kept in sync with other windows. */
+export const usePalette = () => useSyncExternalStore(subscribe, currentPalette, () => "peche" as const);
 
-/** Thèmes Liquid Glass : quatre palettes claires, Nuit, et Automatique (palette claire le jour, Nuit le soir). */
+const modes = [
+  { id: "light", label: "Clair", preview: ["#f4f2ee", "#ffffff", "#1d1b19"] },
+  { id: "dark", label: "Sombre", preview: ["#121110", "#2a2725", "#f4f1ec"] },
+  { id: "system", label: "Automatique", preview: ["auto", "#c9c3bb", "#8a837c"] },
+] as const;
+
+/** Apparence: light, dark or following the iPhone, then the accent colour. Kept on this device, applied at once. */
 export default function ThemePicker({ onSaved }: { onSaved?: () => void }) {
   const { theme = "system", setTheme } = useTheme();
-  const palette = useSyncExternalStore(subscribe, currentPalette, () => "peche" as const);
-  const chosen = storageToChoice(theme, palette);
-  const reduced = useSyncExternalStore(subscribe, currentTransparency, () => false);
-  const choose = (choice: AppearanceChoice) => {
-    const next = choiceToStorage(choice, palette);
-    applyPalette(next.palette);
-    setTheme(next.mode);
-    onSaved?.();
-  };
+  const palette = usePalette();
+  const mode = theme === "light" || theme === "dark" ? theme : "system";
   return (
-    <section className="card settings-card theme-card">
-      <h3 id="theme-title">Thème</h3>
-      <div className="theme-choices" role="radiogroup" aria-labelledby="theme-title">
+    <>
+      <SettingsGroup
+        title="Thème"
+        label="Thème"
+        footer="« Automatique » suit l’iPhone : clair le jour, sombre le soir. Ce choix s’applique à cet appareil."
+      >
+        <div className="ios-modes">
+          {modes.map(({ id, label, preview: [bg, card, ink] }) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={mode === id}
+              className="ios-mode"
+              onClick={() => {
+                setTheme(id);
+                onSaved?.();
+              }}
+            >
+              <span className="ios-mode-phone" data-preview={id} style={bg === "auto" ? undefined : { background: bg }} aria-hidden="true">
+                <i style={{ background: ink, width: "60%" }} />
+                <i style={{ background: card, height: 24 }} />
+                <i style={{ background: card }} />
+                <i style={{ background: card }} />
+              </span>
+              <span>{label}</span>
+              <span className="ios-mode-dot" aria-hidden="true">
+                <Check size={13} strokeWidth={3} />
+              </span>
+            </button>
+          ))}
+        </div>
+      </SettingsGroup>
+      <SettingsGroup
+        title="Couleur"
+        label="Couleur"
+        footer="Seule la couleur des boutons et des jauges change. En sombre, l’accent reste cuivré."
+      >
         {appearanceChoices.map(({ id, label, swatch }) => (
-          <label key={id} className="theme-choice" data-choice={id}>
-            <input
-              type="radio"
-              name="theme"
-              value={id}
-              checked={chosen === id}
-              onChange={() => choose(id)}
-              className="theme-input"
-            />
-            <span className="theme-preview" aria-hidden="true" data-preview={id}>
-              {swatch.map((color, index) => (
-                <i key={index} style={{ background: color }} />
-              ))}
-              <b />
-            </span>
-            <span className="theme-name">
-              {chosen === id && <Check size={14} aria-hidden="true" />}
-              {label}
-            </span>
-          </label>
+          <SettingsChoice
+            key={id}
+            label={label}
+            checked={palette === id}
+            onChoose={() => {
+              applyPalette(id);
+              onSaved?.();
+            }}
+          >
+            <span className="ios-swatch" style={{ background: swatch[0] }} aria-hidden="true" />
+          </SettingsChoice>
         ))}
-      </div>
-      <p className="field-hint">
-        Automatique suit l’iPhone : votre dernier thème clair le jour, Nuit le soir. Ce choix s’applique à cet appareil.
-      </p>
-      <label className="transparency-switch">
-        <input
-          type="checkbox"
-          checked={reduced}
-          onChange={(event) => {
-            applyTransparency(event.currentTarget.checked);
-            onSaved?.();
-          }}
-        />
-        <span>
-          <strong>Réduire la transparence</strong>
-          <small>Des surfaces pleines à la place du verre, et un fond immobile. Utile sur un iPhone ancien.</small>
-        </span>
-      </label>
-    </section>
+      </SettingsGroup>
+    </>
   );
 }

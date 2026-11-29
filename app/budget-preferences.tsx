@@ -16,35 +16,11 @@ export default function BudgetPreferences({ budget, saving, hidden, save, confir
   const [error, setError] = useState(""),
     [shown, setShown] = useState(8),
     lock = useRef(false);
-  const daily = budget.settings.dailyComfortCents ?? 1000,
-    limits = budget.settings.categoryLimits ?? {},
+  const limits = budget.settings.categoryLimits ?? {},
     rules = budget.settings.categoryRules ?? [];
   const categoryOptions = [
     ...new Set([...categories, ...budget.transactions.map((t) => t.category), ...Object.keys(limits)]),
   ].sort((a, b) => a.localeCompare(b, "fr"));
-  async function threshold(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (lock.current) return;
-    const value = parseAmount(String(new FormData(event.currentTarget).get("dailyComfort")));
-    if (value === null || value <= 0 || value > 100000000) {
-      setError("Indiquez un seuil quotidien entre 0,01 € et 1 000 000 €.");
-      return;
-    }
-    lock.current = true;
-    setError("");
-    try {
-      if (
-        await save(
-          { ...budget, settings: { ...budget.settings, dailyComfortCents: value } },
-          "Seuil quotidien enregistré.",
-        )
-      )
-        drafts?.clear("settings:dailyComfort");
-      else setError("Le seuil n’a pas pu être enregistré. Votre saisie est conservée.");
-    } finally {
-      lock.current = false;
-    }
-  }
   async function limit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current) return;
@@ -79,32 +55,8 @@ export default function BudgetPreferences({ budget, saving, hidden, save, confir
   return (
     <>
       <section className="card settings-card">
-        <h3>Mes repères et alertes</h3>
-        <p>Des indications dans Pécule, sans e-mail ni notification. Le rouge reste réservé à un disponible négatif.</p>
-        <ValidatedForm draftKey="settings:dailyComfort" onSubmit={threshold}>
-          <FormField
-            label="Seuil de confort par jour"
-            hint="En dessous, le disponible passe en orange. À partir de ce montant, il passe en vert."
-          >
-            <span className="amount-input">
-              <input
-                name="dailyComfort"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                max="1000000"
-                step="0.01"
-                required
-                defaultValue={daily / 100}
-              />
-              <span>€</span>
-            </span>
-          </FormField>
-          <button type="submit" className="primary" disabled={saving}>
-            Enregistrer mon seuil quotidien
-          </button>
-        </ValidatedForm>
         <h3>Seuil mensuel par catégorie</h3>
+        <p>Pécule vous prévient quand une catégorie dépasse son montant du mois.</p>
         <ValidatedForm draftKey="settings:categoryLimit" onSubmit={limit}>
           <FormField label="Catégorie à suivre">
             <select name="limitCategory">

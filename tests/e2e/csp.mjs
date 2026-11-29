@@ -29,7 +29,8 @@ try {
     await page.getByRole("button", { name: "Rechercher dans Pécule" }).first().click();
     await page.getByRole("searchbox").fill("café");
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Réglages" }).first().click();
+    await page.getByRole("button", { name: "Réglages", exact: true }).locator("visible=true").first().click();
+    await page.locator(".ios-settings").getByRole("button", { name: /^Couleur/ }).click();
     await page.getByRole("radio", { name: "Lavande" }).check();
     await page.reload();
     await waitForWallet(page);

@@ -76,6 +76,7 @@ jobs:
           npm run test:e2e:statement
           npm run test:e2e:bank-tools
           npm run test:e2e:lisible
+          npm run test:e2e:reglages
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

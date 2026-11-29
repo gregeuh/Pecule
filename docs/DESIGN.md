@@ -43,6 +43,7 @@ Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans 
 - **Ligne** : icône 36 px, titre 15 px, détail 12 px, montant aligné à droite ; toute la ligne est un bouton (cible ≥ 44 px).
 - **Fenêtre du bas** (actions, confirmations) : les actions destructrices y vont, jamais en permanence dans une liste ; une suppression se confirme en nommant l’objet et ses conséquences.
 - **Pastilles de filtre** : 44 px de haut, la sélection en contour d’action.
+- **Réglages** : une liste groupée façon iPhone. Titre de groupe 13 px gris, lignes de 48 px avec une icône 30 px (glyphe blanc sur couleur), la valeur actuelle à droite et un chevron. Chaque ligne ouvre une sous-page (« ‹ Réglages », grand titre). Les choix sont des lignes cochées, les montants se tapent dans la ligne : tout s’enregistre seul, sans bouton.
 - **Jauges** : piste `--surface-inset`, remplissage coloré ≥ 3:1 sur la carte.
 
 ## Mobile
