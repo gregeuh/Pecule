@@ -14,26 +14,26 @@ import {
   type LucideIcon,
 } from "lucide-react";
 const categoryInfo: Record<string, { icon: LucideIcon; color: string; background: string }> = {
-  Alimentation: { icon: ShoppingBasket, color: "#9c7843", background: "#f8f2e8" },
-  Restaurants: { icon: Utensils, color: "#bb7b61", background: "#fbefe9" },
-  Transport: { icon: CarFront, color: "#6986b0", background: "#edf3fb" },
-  Logement: { icon: House, color: "#8f79b6", background: "#f2eef9" },
-  Abonnements: { icon: Repeat2, color: "#7f82b3", background: "#f0f0fa" },
-  Shopping: { icon: ShoppingBag, color: "#c27a9b", background: "#faedf3" },
-  Loisirs: { icon: Film, color: "#6c9a84", background: "#ebf5ef" },
-  Santé: { icon: Heart, color: "#be7880", background: "#faedef" },
-  Salaire: { icon: ArrowDownLeft, color: "#4b9278", background: "#eaf5ef" },
-  Virement: { icon: ArrowLeftRight, color: "#70809b", background: "#eef1f6" },
+  Alimentation: { icon: ShoppingBasket, color: "#ffffff", background: "#2e9e62" },
+  Restaurants: { icon: Utensils, color: "#ffffff", background: "#e0782f" },
+  Transport: { icon: CarFront, color: "#ffffff", background: "#3a7be0" },
+  Logement: { icon: House, color: "#ffffff", background: "#c9772a" },
+  Abonnements: { icon: Repeat2, color: "#ffffff", background: "#8a4fd8" },
+  Shopping: { icon: ShoppingBag, color: "#ffffff", background: "#d9467a" },
+  Loisirs: { icon: Film, color: "#ffffff", background: "#1f9aa8" },
+  Santé: { icon: Heart, color: "#ffffff", background: "#e0484a" },
+  Salaire: { icon: ArrowDownLeft, color: "#ffffff", background: "#2e9e62" },
+  Virement: { icon: ArrowLeftRight, color: "#ffffff", background: "#7a8290" },
 };
 export default function CategoryIcon({ category, size = 19 }: { category: string; size?: number }) {
-  const meta = categoryInfo[category] ?? { icon: Wallet, color: "#7e8ba0", background: "#f0f2f5" },
+  const meta = categoryInfo[category] ?? { icon: Wallet, color: "#ffffff", background: "#8a8178" },
     Icon = meta.icon;
   return (
     <span
       className="category-icon"
       style={{ "--category-color": meta.color, "--category-background": meta.background } as CSSProperties}
     >
-      <Icon size={size} strokeWidth={1.7} />
+      <Icon size={size} strokeWidth={2} />
     </span>
   );
 }

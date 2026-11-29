@@ -1,12 +1,12 @@
 ---
 version: "1.0"
 colors:
-  background: "#fbeee3"
-  surface: "#fffaf6"
-  ink: "#2b2320"
-  muted: "#5f4c44"
-  primary: "#bf4f2a"
-  text-accent: "#823416"
+  background: "#f4f2ee"
+  surface: "#ffffff"
+  ink: "#1d1b19"
+  muted: "#655f59"
+  primary: "#9a5126"
+  text-accent: "#9a5126"
 typography:
   body:
     fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
@@ -472,3 +472,14 @@ Plan : `docs/superpowers/plans/2026-11-26-liquid-glass-lot5-finitions.md`. Derni
 ## Accueil modulable — 27 novembre 2026
 - Encadrés repliables : les conseils du mois (paie arrivée, fin de période serrée) et les vérifications ont une flèche (`app/fold-button.tsx`). Replié, l’encadré tient en une ligne (titre et chiffre clé). Mémorisé sur l’appareil (`app/use-collapsed.ts`, clé `pecule-collapsed`) avec une signature du contenu : un nouveau conseil ou un autre doublon rouvre l’encadré une fois.
 - « Mon accueil » (`app/home-layout-editor.tsx`, `lib/home-layout.ts`) : monter, descendre, retirer, remettre les blocs de l’accueil iPhone (conseils, alertes, vérifications, tuiles, dernières opérations, prévisions, saisie), « Revenir à l’accueil par défaut », « Terminé » enregistre dans `settings.homeLayout` (suit le compte). Entrées : bouton « Modifier l’accueil » en bas, ou appui long sur un bloc (`app/home-block-frame.tsx`, le toucher qui le termine ne déclenche rien d’autre). « Ce qu’il vous reste » reste en haut ; si le reste passe sous zéro, les conseils reviennent même retirés. Sur ordinateur, les blocs retirés (conseils, vérifications, saisie) sont masqués aussi ; l’ordre reste celui des colonnes.
+
+## Premium chaleureux (29 novembre 2026)
+
+Demandée par la propriétaire : moins « IA », plus premium dans l’esprit Apple, professionnel, avec un peu de chaleur et de couleur. Maquettes « D » : https://claude.ai/artifact/7pLfkqRZoFdrv6UVZzGpub. Règles détaillées : `docs/DESIGN.md`.
+
+- Fond gris chaud `#f4f2ee`, surfaces blanches, contrôles gris opaques `#ece8e2`, texte `#1d1b19` / `#655f59`, accent cuivre `#9a5126` (plat). Nuit : `#121110`, surfaces `#1e1c1a`, accent `#e0a57a`.
+- Plus de verre, de flou, de taches de couleur ni d’ombres : `app/premium.css`, chargé après `glass.css`, les neutralise.
+- Police de l’iPhone (`-apple-system`) pour le texte ; le logo garde Nunito. Grands titres simples avec la date au-dessus ; slogans retirés.
+- Palettes Lavande, Menthe, Océan : accents seulement ; « Pêche » devient « Cuivre ».
+- Couleur porteuse de sens : icônes de catégorie (glyphe blanc sur sa couleur), cartes de comptes pleines, vert pour l’argent qui rentre.
+

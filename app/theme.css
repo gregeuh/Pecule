@@ -11,90 +11,91 @@
 @font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin.woff2)format("woff2")}
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format("woff2")}
 :root {
- --bg:#fbeee3;
- --card:#fffaf6;
- --ink:#2b2320;
- --muted:#5f4c44;
- --subtle:#5f4c44;
- --line:#ecd9cb;
- --blue:#823416;
- --blue-soft:#fbe0d4;
- --green:#08734e;
- --font-display:Nunito,var(--font-body);
+ --bg:#f4f2ee;
+ --card:#ffffff;
+ --ink:#1d1b19;
+ --muted:#655f59;
+ --subtle:#655f59;
+ --line:#e6e1da;
+ --blue:#9a5126;
+ --blue-soft:#f3e6dc;
+ --green:#1f7a4d;
+ --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
  --scroll-thumb:#a1a9ba;
  --scroll-hover:#68758e;
- --action-bg:#bf4f2a;
- --action-hover:#93391a;
- --soft-hover:#f6dccd;
+ --action-bg:#9a5126;
+ --action-hover:#84441f;
+ --soft-hover:#ece8e2;
  --on-action:#ffffff;
  --overlay:#11182780;
  --toast-bg:#15171d;
  --toast-ink:#ffffff;
  --surface-raised:#ffffff;
- --surface-inset:#f6e4d6;
+ --surface-inset:#ece8e2;
  --goal-surface:#ede6fb;
  --lavender-surface:#e5dbfa;
  --lavender-ink:#45316b;
  --lavender-muted:#614c84;
  --lavender-accent:#7141c6;
  --lavender-track:#d0bfea;
- --dock-bg:#fffaf6;
- --dock-shadow:0 8px 26px #14294c1c;
+ --dock-bg:#ffffff;
+ --dock-shadow:0 0 0 1px rgba(60,50,40,.08);
  --font-heading:var(--font-display);
  --font-brand:Nunito,var(--font-body);
- --type-title-weight:500;
- --type-number-weight:450;
- --type-label-weight:450;
- --type-action-weight:500;
+ --type-title-weight:700;
+ --type-number-weight:700;
+ --type-label-weight:500;
+ --type-action-weight:600;
  --type-body-weight:400;
  --wallet-violet:#8248f4;
  --wallet-gold:#f4ac36;
  --wallet-cobalt:#245af3;
-  --surface-shadow: 0 8px 26px #253c3009;
-  --forecast-surface: #fcf0e5;
+  --surface-shadow: none;
+  --forecast-surface: #ffffff;
   --apricot-surface: #f5c39e;
   --apricot-ink: #57341f;
   --apricot-muted: #70492e;
-  --apricot-hover: #edb78e;--font-body:Nunito,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light;--danger:#aa394e;--error-ink:#8e263b;--error-bg:#fff0f2;--caution-ink:#714818;--caution-bg:#fff0dc;--wash-1:#ff9d7e;--wash-2:#ffd0a6;--wash-3:#d6c4ff;--wash-opacity:.62;--glass-base:#ffffff;--glass-a:.62;--glass-b:.34;--glass-edge:rgba(255,255,255,.75);--glass-spec:rgba(255,255,255,.7);--glass-shadow:rgba(120,60,30,.14);--glass-tint:rgba(255,255,255,.5);--glass-solid:#fdf5ee;--action-from:#c2552f;--action-to:#a8441f;
+  --apricot-hover: #edb78e;--font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color-scheme:light;--danger:#aa394e;--error-ink:#8e263b;--error-bg:#fff0f2;--caution-ink:#714818;--caution-bg:#fff0dc;--wash-1:#ff9d7e;--wash-2:#ffd0a6;--wash-3:#d6c4ff;--wash-opacity:0;--glass-base:#ffffff;--glass-a:1;--glass-b:1;--glass-edge:transparent;--glass-spec:transparent;--glass-shadow:transparent;--glass-tint:#ece8e2;--glass-solid:#ffffff;--action-from:#9a5126;--action-to:#9a5126;
 }
 :root[data-theme="dark"] {
- --bg:#1a1216;
- --card:#2a1f24;
- --ink:#f6ece6;
- --muted:#d2c0b7;
- --subtle:#b9a49a;
- --line:#3b2d33;
- --blue:#ffb08f;
- --blue-soft:#3d2a26;
- --action-bg:#f0936f;
- --action-hover:#f6a587;
- --soft-hover:#3a2b30;
- --green:#72dab2;
+ --bg:#121110;
+ --card:#1e1c1a;
+ --ink:#f4f1ec;
+ --muted:#a39d96;
+ --subtle:#a39d96;
+ --line:#2c2926;
+ --blue:#e0a57a;
+ --blue-soft:#2c241e;
+ --action-bg:#e0a57a;
+ --action-hover:#ebb894;
+ --soft-hover:#2a2724;
+ --green:#5fc48d;
  --scroll-thumb:#59595f;
  --scroll-hover:#85858c;
  --overlay:#000000b8;
  --toast-bg:#f3f5fa;
  --toast-ink:#151515;
- --surface-raised:#202020;
- --surface-inset:#140d10;
+ --surface-raised:#1e1c1a;
+ --surface-inset:#171615;
  --goal-surface:#302541;
- --on-action:#2b130b;
+ --on-action:#1d1b19;
  --lavender-surface:#302541;
  --lavender-ink:#e6d6ff;
  --lavender-muted:#c6b1e4;
  --lavender-accent:#b895f4;
  --lavender-track:#584078;
- --dock-bg:#2a1f24;
- --dock-shadow:0 8px 26px #00000066;
-  --surface-shadow: 0 10px 28px #00000029;
-  --forecast-surface: #30251e;
+ --dock-bg:#1e1c1a;
+ --dock-shadow:0 0 0 1px rgba(255,245,235,.08);
+  --surface-shadow: none;
+  --forecast-surface: #1e1c1a;
   --apricot-surface: #3d2b21;
   --apricot-ink: #ffd7b8;
   --apricot-muted: #dfb99e;
-  --apricot-hover: #51382a;color-scheme:dark;--danger:#ff9cae;--error-ink:#ffc2ce;--error-bg:#472737;--caution-ink:#ffdcac;--caution-bg:#443622;--wash-1:#8a3423;--wash-2:#4a2f78;--wash-3:#a0561f;--wash-opacity:.45;--glass-base:#1a1216;--glass-a:.6;--glass-b:.48;--glass-edge:rgba(255,255,255,.22);--glass-spec:rgba(255,255,255,.18);--glass-shadow:rgba(0,0,0,.45);--glass-tint:rgba(255,255,255,.1);--glass-solid:#2c2126;--action-from:#f6a587;--action-to:#e9805f;
+  --apricot-hover: #51382a;color-scheme:dark;--danger:#ff9cae;--error-ink:#ffc2ce;--error-bg:#472737;--caution-ink:#ffdcac;--caution-bg:#443622;--wash-1:#8a3423;--wash-2:#4a2f78;--wash-3:#a0561f;--wash-opacity:0;--glass-base:#1e1c1a;--glass-a:1;--glass-b:1;--glass-edge:transparent;--glass-spec:transparent;--glass-shadow:transparent;--glass-tint:#2c2926;--glass-solid:#1e1c1a;--action-from:#e0a57a;--action-to:#e0a57a;
 }
 
-/* Light palettes chosen in Réglages (lib/appearance.ts). Pêche is :root; Nuit is the dark theme. */
-:root[data-palette="lavande"]:not([data-theme="dark"]) {--bg:#efeaff;--card:#fbf9ff;--ink:#231f33;--muted:#514968;--subtle:#514968;--blue:#863619;--line:#ddd5f3;--blue-soft:#ece4ff;--soft-hover:#e4dbfb;--surface-inset:#e6dff8;--dock-bg:#fbf9ff;--wash-1:#b8a4ff;--wash-2:#ffc0a4;--wash-3:#a9d6ff;--glass-shadow:rgba(70,50,140,.14);--glass-solid:#f7f4ff;}
-:root[data-palette="menthe"]:not([data-theme="dark"]) {--bg:#e8f5ef;--card:#f7fcfa;--ink:#17302a;--muted:#3f584f;--subtle:#3f584f;--blue:#8f391a;--line:#cfe6dc;--blue-soft:#d5ece2;--soft-hover:#d5ece2;--surface-inset:#dbeee5;--dock-bg:#f7fcfa;--wash-1:#8fdcc0;--wash-2:#a9d6ff;--wash-3:#ffe1a8;--glass-shadow:rgba(30,90,70,.14);--glass-solid:#f3faf7;}
-:root[data-palette="ocean"]:not([data-theme="dark"]) {--bg:#dbe7f3;--card:#f4f8fc;--ink:#0f2131;--muted:#2f4459;--subtle:#2f4459;--line:#c6d6e6;--blue:#6f2b13;--blue-soft:#cadbeb;--soft-hover:#cadbeb;--surface-inset:#cfdeec;--dock-bg:#f4f8fc;--wash-1:#7db9ea;--wash-2:#9be8df;--wash-3:#93abe9;--glass-shadow:rgba(20,50,90,.16);--glass-solid:#eef4fa;}
+/* Accent colours chosen in Réglages (lib/appearance.ts). The warm grey ground and white surfaces stay the same:
+   a palette only changes the colour of actions, links and gauges (docs/DESIGN.md). Nuit is the dark theme. */
+:root[data-palette="lavande"]:not([data-theme="dark"]) {--blue:#5a3bbf;--blue-soft:#ece7fb;--action-bg:#5a3bbf;--action-hover:#4a2fa3;--action-from:#5a3bbf;--action-to:#5a3bbf;}
+:root[data-palette="menthe"]:not([data-theme="dark"]) {--blue:#1a6b5f;--blue-soft:#dff1ed;--action-bg:#1a6b5f;--action-hover:#145a50;--action-from:#1a6b5f;--action-to:#1a6b5f;}
+:root[data-palette="ocean"]:not([data-theme="dark"]) {--blue:#2a55c9;--blue-soft:#e3eafb;--action-bg:#2a55c9;--action-hover:#2148ad;--action-from:#2a55c9;--action-to:#2a55c9;}

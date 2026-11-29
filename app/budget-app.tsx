@@ -230,16 +230,21 @@ function windowTitle(modal: Modal, accounts: Account[], rules: Rule[], goals: Go
   }
 }
 const pageTitles: Record<Page, string> = {
-  plan: "Votre équilibre, mois après mois.",
+  plan: "Équilibre",
   overview: "Vue d’ensemble",
-  transactions: "Vos opérations",
-  recurring: "Un quotidien bien anticipé.",
-  accounts: "Chaque compte à sa place.",
-  goals: "De la place pour vos projets.",
-  settings: "Pécule, à votre façon.",
+  transactions: "Opérations",
+  recurring: "Récurrences",
+  accounts: "Comptes",
+  goals: "Épargne",
+  settings: "Réglages",
 };
 nav.push({ id: "plan", label: "Mon équilibre 50/30/20", short: "Équilibre", icon: LayoutGrid });
 const uid = () => crypto.randomUUID();
+/** « Samedi 28 novembre », above each page title. */
+const longDate = (date: string) => {
+  const text = parseDate(date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 type BudgetAppProps = { user: { id?: string; name: string | null; email: string } | null };
 export default function BudgetApp(props: BudgetAppProps) {
@@ -1515,17 +1520,6 @@ function BudgetAppContent({ user }: BudgetAppProps) {
             ))}
           </nav>
           <div className="sidebar-bottom">
-            <div className="sidebar-note">
-              <span className="note-orbit">
-                <Sparkles size={18} />
-              </span>
-              <strong>
-                Les petits pas font
-                <br />
-                les grands projets.
-              </strong>
-              <p>Un peu de clarté, chaque jour.</p>
-            </div>
             <button
               type="button"
               className={`nav-item ${page === "settings" ? "active" : ""}`}
@@ -1695,22 +1689,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
             {page !== "overview" && (
               <div className="page-heading">
                 <div>
-                  <h1>{page === "goals" && livret ? "Votre épargne, mois après mois." : pageTitles[page]}</h1>
-                  <p>
-                    {page === "plan"
-                      ? "Vos besoins, vos envies et votre épargne, au même endroit."
-                      : page === "transactions"
-                        ? "Les petits achats comme les grandes étapes."
-                        : page === "recurring"
-                          ? "Les rentrées et les sorties d’argent, sans les surprises."
-                          : page === "accounts"
-                            ? "Une vision claire de votre argent, où qu’il soit."
-                            : page === "goals"
-                              ? livret
-                                ? "Le solde de votre livret, et à quoi sert chaque part."
-                                : "Chaque petit pas vous rapproche de ce qui compte."
-                              : "Un budget qui s’adapte à votre quotidien."}
-                  </p>
+                  <p className="page-date">{longDate(today)}</p>
+                  <h1>{pageTitles[page]}</h1>
                 </div>
                 {page !== "settings" && page !== "plan" && (
                   <button

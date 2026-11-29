@@ -60,7 +60,7 @@ try {
     await waitForWallet(page);
     assert.equal(await html(page, "data-palette"), "peche", "Pêche by default");
     await settings();
-    for (const [name, palette] of [["Lavande", "lavande"], ["Menthe", "menthe"], ["Océan", "ocean"], ["Pêche", "peche"]]) {
+    for (const [name, palette] of [["Lavande", "lavande"], ["Menthe", "menthe"], ["Océan", "ocean"], ["Cuivre", "peche"]]) {
       await page.getByRole("radio", { name }).check();
       assert.equal(await html(page, "data-palette"), palette, `${name} applied at once`);
       assert.equal(await html(page, "data-theme"), "light");
@@ -98,7 +98,7 @@ try {
     await settings();
     await page.getByRole("checkbox", { name: "Réduire la transparence" }).uncheck();
     assert.equal(await html(page, "data-transparency"), null);
-    // The status bar follows the palette, and another open window follows a change made here.
+    // Every palette shares the warm grey status bar; another open window follows a change made here.
     await page.getByRole("radio", { name: "Lavande" }).check();
     const other = await context.newPage();
     await other.goto(origin);
@@ -108,9 +108,9 @@ try {
     await settings();
     await page.getByRole("radio", { name: "Menthe" }).check();
     const meta = (p) => p.evaluate(() => document.querySelector('meta[name="theme-color"][media*="light"]')?.content);
-    assert.equal(await meta(page), "#e8f5ef", "status bar takes the Menthe ground");
+    assert.equal(await meta(page), "#f4f2ee", "the status bar keeps the shared warm grey");
     await other.waitForFunction(() => document.documentElement.dataset.palette === "menthe");
-    assert.equal(await meta(other), "#e8f5ef", "the other window follows");
+    assert.equal(await meta(other), "#f4f2ee", "the other window keeps it too");
     assert.equal(await other.getByRole("radio", { name: "Menthe" }).isChecked(), true, "the other window's picker follows");
     await other.close();
     assert.deepEqual(errors, []);

@@ -28,7 +28,7 @@ test("unknown palettes fall back to Pêche; choices are listed in order", () => 
   assert.equal(readPalette("ocean"), "ocean");
   assert.deepEqual(
     appearanceChoices.map((c) => c.label),
-    ["Pêche", "Lavande", "Menthe", "Océan", "Nuit", "Automatique"],
+    ["Cuivre", "Lavande", "Menthe", "Océan", "Nuit", "Automatique"],
   );
 });
 
@@ -41,18 +41,18 @@ test("the bootstrap sets the palette and never throws without storage", () => {
   assert.equal(doc2.documentElement.dataset.palette, "lavande");
 });
 
-test("each light palette has its status bar colour; the bootstrap applies it", async () => {
+test("light palettes share the warm grey status bar; the bootstrap applies it", async () => {
   const { paletteThemeColor } = await import("../lib/appearance.ts");
-  assert.equal(paletteThemeColor("lavande"), "#efeaff");
-  assert.equal(paletteThemeColor("ocean"), "#dbe7f3");
-  assert.equal(paletteThemeColor("rose"), "#fbeee3");
-  const meta = { content: "#fbeee3" };
+  assert.equal(paletteThemeColor("lavande"), "#f4f2ee");
+  assert.equal(paletteThemeColor("ocean"), "#f4f2ee");
+  assert.equal(paletteThemeColor("rose"), "#f4f2ee");
+  const meta = { content: "#000000" };
   const doc = {
     documentElement: { dataset: {} },
     querySelector: (s) => (/theme-color/.test(s) && /light/.test(s) ? meta : null),
   };
   new Function("document", "localStorage", paletteBootstrap)(doc, { getItem: () => "menthe" });
-  assert.equal(meta.content, "#e8f5ef");
+  assert.equal(meta.content, "#f4f2ee");
 });
 
 test("reduced transparency is remembered per device and applied before the first paint", async () => {
