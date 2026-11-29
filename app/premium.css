@@ -36,3 +36,12 @@
 :root .app-shell :is(.budget-switch, .recurrence-filters) { background: var(--surface-inset); box-shadow: none; }
 :root .app-shell :is(.budget-switch > button, .recurrence-filters > button) { color: var(--ink); }
 :root .app-shell .budget-switch > button[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+
+/* Bottom bar (PR « barre intégrée »): content fades out under the bar instead of stopping on a grey band,
+   the + is a plain copper disc, and the bar floats with a hairline and a light shadow. */
+@media (max-width: 760px) {
+  :root .mobile-dock::before { height: calc(110px + var(--dock-bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 55%); }
+  :root .app-shell .mobile-add { box-shadow: none; }
+  :root .app-shell .mobile-dock .mobile-nav.floating-nav { box-shadow: 0 0 0 .5px rgba(60, 50, 40, .14), 0 6px 20px rgba(30, 20, 10, .08); }
+  :root[data-theme="dark"] .app-shell .mobile-dock .mobile-nav.floating-nav { box-shadow: 0 0 0 .5px rgba(255, 245, 235, .12), 0 6px 20px rgba(0, 0, 0, .4); }
+}
