@@ -1,0 +1,270 @@
+/* Réglages in grouped lists, iPhone style (maquette « Réglages groupés »). Loaded after premium.css. */
+:root .app-shell :is(.ios-settings, .ios-subpage) {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  max-width: 680px;
+  width: 100%;
+}
+:root .app-shell .ios-subpage { padding-top: 4px; }
+:root .app-shell .ios-group { margin: 0; min-width: 0; }
+:root .app-shell .ios-group-title {
+  margin: 0 0 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+:root .app-shell .ios-group-footer {
+  margin: 6px 16px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+:root .app-shell .ios-plate {
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+}
+:root .app-shell .ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -.01em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+:root .app-shell :is(button, a).ios-row:hover { background: var(--surface-inset); }
+:root .app-shell :is(button, a).ios-row:active { background: var(--line); }
+:root .app-shell .ios-row:disabled { opacity: .55; cursor: default; }
+:root .app-shell .ios-row + .ios-row::before,
+:root .app-shell .ios-row + .ios-row-error + .ios-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: .5px;
+  background: var(--line);
+}
+:root .app-shell .ios-row-lead::before { left: 54px !important; }
+:root .app-shell .ios-row:not(.ios-row-lead) { padding-left: 16px; }
+:root .app-shell .ios-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+:root .app-shell .ios-avatar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--action-bg);
+  color: var(--on-action);
+  font-size: 22px;
+  font-weight: 700;
+}
+:root .app-shell .ios-row:has(.ios-avatar) { min-height: 76px; }
+:root .app-shell .ios-row:has(.ios-avatar) .ios-label { font-size: 19px; font-weight: 600; }
+:root .app-shell .ios-row:has(.ios-avatar) .ios-label small { font-weight: 400; }
+:root .app-shell .ios-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0;
+  line-height: 1.25;
+}
+:root .app-shell .ios-label small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+:root .app-shell .ios-value {
+  flex: none;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+:root .app-shell .ios-chevron { flex: none; color: var(--muted); opacity: .75; }
+:root .app-shell .ios-badge {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--action-bg);
+  color: var(--on-action);
+  font-size: 12px;
+  font-weight: 700;
+}
+:root .app-shell .ios-row-action { color: var(--blue); }
+:root .app-shell .ios-row-action > svg:first-child { color: var(--blue); flex: none; }
+:root .app-shell .ios-row-danger { justify-content: center; color: var(--danger); }
+:root .app-shell .ios-row-danger .ios-label { flex: none; }
+:root .app-shell .ios-static { cursor: default; }
+:root .app-shell .ios-note { padding: 12px 16px; font-size: 15px; line-height: 1.45; }
+
+/* Choices: a check mark on the chosen line. */
+:root .app-shell .ios-check { flex: none; color: var(--blue); opacity: 0; }
+:root .app-shell .ios-choice[aria-checked="true"] .ios-check { opacity: 1; }
+:root .app-shell .ios-swatch { flex: none; width: 26px; height: 26px; border-radius: 50%; }
+
+/* Light, dark, automatic: three little phones. */
+:root .app-shell .ios-modes { display: flex; padding: 18px 8px 14px; }
+:root .app-shell .ios-mode {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+:root .app-shell .ios-mode-phone {
+  width: 66px;
+  height: 112px;
+  box-sizing: border-box;
+  padding: 10px 7px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+:root .app-shell .ios-mode-phone[data-preview="system"] { background: linear-gradient(90deg, #f4f2ee 50%, #121110 50%); }
+:root .app-shell .ios-mode-phone i { display: block; height: 16px; border-radius: 4px; }
+:root .app-shell .ios-mode-phone i:first-child { height: 7px; }
+:root .app-shell .ios-mode[aria-checked="true"] .ios-mode-phone { box-shadow: 0 0 0 2.5px var(--blue); }
+:root .app-shell .ios-mode-dot {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+:root .app-shell .ios-mode[aria-checked="true"] .ios-mode-dot { border: 0; background: var(--blue); color: var(--on-action); }
+
+/* Amounts and the first name are typed straight into the line. */
+:root .app-shell .ios-amount { cursor: text; }
+:root .app-shell .ios-amount input {
+  width: 120px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:root .app-shell .ios-amount input.ios-text { flex: 1; width: auto; text-align: left; }
+:root .app-shell .ios-amount input:focus { outline: none; }
+:root .app-shell .ios-amount:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+:root .app-shell .ios-amount input[aria-invalid="true"] { color: var(--danger); }
+:root .app-shell .ios-row-error { margin: 0; padding: 0 16px 10px; font-size: 13px; color: var(--error-ink); }
+
+/* Sub-pages: back link, large title. */
+:root .app-shell .ios-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: 0 0 -14px -8px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--blue);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+:root .app-shell .ios-subpage-title { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+
+/* Older blocks kept inside a sub-page (reminder, categories, statement choice, versions): one plain plate each. */
+:root .app-shell .ios-embedded { display: flex; flex-direction: column; gap: 20px; }
+:root .app-shell .ios-subpage :is(.card, .settings-card, .settings-panel) {
+  margin: 0;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: none;
+}
+:root .app-shell .ios-subpage :is(.settings-card, .settings-panel) > h3:first-child { margin-top: 0; }
+:root .app-shell .ios-versions .budget-versions { padding: 4px 16px; border-radius: 14px; background: var(--card); }
+:root .app-shell .ios-trust {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 1.45;
+}
+:root .app-shell .ios-trust svg { flex: none; color: var(--green); }
+:root .app-shell .ios-version {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+:root .app-shell .ios-version span { font-family: var(--font-brand); font-weight: 800; font-size: 18px; color: var(--blue); }
+
+/* « Quand compter une récurrence ? » inside its sub-page: plain lines, the radio shows the choice. */
+:root .app-shell .ios-subpage .past-recurrences-choices { gap: 0; margin: 4px -16px -18px; border-top: .5px solid var(--line); }
+:root .app-shell .ios-subpage .past-recurrences-choice { padding: 14px 16px; border: 0; border-radius: 0; background: none; }
+:root .app-shell .ios-subpage .past-recurrences-choice + .past-recurrences-choice { border-top: .5px solid var(--line); }
+:root .app-shell .ios-subpage .past-recurrences-choice strong { font-size: 16px; font-weight: 600; }
+:root .app-shell .ios-subpage .past-recurrences-choice small { font-weight: 400; }

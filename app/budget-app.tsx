@@ -102,7 +102,7 @@ import BankImport, { type ImportDraft } from "./bank-import";
 import { mergeBudgets, sameBudgetValue, type MergeConflict } from "../lib/budget-merge";
 import { importBatches, removeImportBatch } from "../lib/import-batches";
 import { budgetSchema } from "../lib/validation";
-import SettingsPage from "./settings-page";
+import SettingsPage, { type SettingsView } from "./settings-page";
 import TransactionsPage from "./transactions-page";
 import AccountsPage from "./accounts-page";
 import GoalsPage from "./goals-page";
@@ -290,6 +290,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const [selectedPage, setPage] = useState<Page | null>(null),
     [saving, setSaving] = useState(false);
   const page = selectedPage ?? (googleReturn ? "settings" : "overview");
+  const [chosenSettingsView, setSettingsView] = useState<SettingsView>("list");
+  // Back from Google: straight to « Mon compte », where the connection is shown.
+  const settingsView = selectedPage ? chosenSettingsView : googleReturn ? "account" : chosenSettingsView;
   const { modal, setModal: transitionModal, dialogRef, backdropRef, shadeRef, closingRef } = useModalMotion<Modal>();
   useModalViewport(!!modal, backdropRef);
   const modalSession = useRef(false);
@@ -597,8 +600,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   };
   const operationMotion = useViewMotion<HTMLElement>(`${month}:${typeFilter}:${accountFilter}`);
   const recurrenceMotion = useViewMotion<HTMLUListElement>("rules");
-  const navigate = (p: Page) => {
+  const navigate = (p: Page, view: SettingsView = "list") => {
     setPage(p);
+    setSettingsView(view);
     setQuery("");
     scrollToTop();
   };
@@ -1686,7 +1690,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 ))}
               </nav>
             )}
-            {page !== "overview" && (
+            {page !== "overview" && (page !== "settings" || settingsView === "list") && (
               <div className="page-heading">
                 <div>
                   <p className="page-date">{longDate(today)}</p>
@@ -1815,7 +1819,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                     onFavorites={() => open({ type: "favorites" })}
                     onReview={() => open({ type: "review" })}
                     onCatchup={() => open({ type: "review", date: catchupDate(b, today) })}
-                    onReminders={() => navigate("settings")}
+                    onReminders={() => navigate("settings", "reminder")}
                   />
                 }
                 chart={<ForecastOutlook budget={b} today={today} hidden={hidden} />}
@@ -1925,6 +1929,11 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 open={open}
                 load={load}
                 exportCSV={exportCSV}
+                view={settingsView}
+                onView={(next) => {
+                  setPage("settings");
+                  setSettingsView(next);
+                }}
                 onExploreDemo={() => {
                   setBudget(demoBudget(today));
                   setDemo(true);
@@ -2805,7 +2814,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                         if (rule && b.settings.horizon === "salary") open({ type: "rule", item: rule });
                         else {
                           setModal(null);
-                          navigate("settings");
+                          navigate("settings", "budget");
                         }
                       }}
                       onCompare={(accountId) => open({ type: "balance", accountId })}
@@ -2850,7 +2859,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                       className="secondary full-width"
                       onClick={() => {
                         setModal(null);
-                        navigate("settings");
+                        navigate("settings", "budget");
                       }}
                     >
                       Ajuster mes préférences <Settings2 size={15} />

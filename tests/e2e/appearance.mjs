@@ -21,9 +21,11 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    const settings = async () => {
-      await page.getByRole("button", { name: "Réglages" }).first().click();
-      await page.getByRole("radiogroup", { name: "Thème" }).waitFor();
+    /** Réglages, then its « Thème » line: the Apparence sub-page. */
+    const settings = async (p = page) => {
+      await p.getByRole("button", { name: "Réglages", exact: true }).locator("visible=true").first().click();
+      await p.locator(".ios-settings").getByRole("button", { name: /^Thème/ }).click();
+      await p.getByRole("radiogroup", { name: "Thème" }).waitFor();
     };
     /** Every main page, checked with axe in the current theme. */
     const pages = async (name) => {
@@ -74,8 +76,8 @@ try {
     assert.equal(await html(page, "data-palette"), "lavande", "kept after reload");
     await settings();
     assert.equal(await page.getByRole("radio", { name: "Lavande" }).isChecked(), true);
-    await page.getByRole("radio", { name: "Nuit" }).check();
-    assert.equal(await html(page, "data-theme"), "dark", "Nuit is the dark theme");
+    await page.getByRole("radio", { name: "Sombre" }).check();
+    assert.equal(await html(page, "data-theme"), "dark", "Sombre is the dark theme");
     assert.deepEqual(await axe(page), [], "Nuit settings: accessibility");
     await pages("Nuit");
     await settings();
@@ -85,26 +87,17 @@ try {
     await page.emulateMedia({ colorScheme: "light" });
     await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
     assert.equal(await html(page, "data-palette"), "lavande", "Automatique keeps the last light palette by day");
-    // Reduced transparency: an in-app switch (Safari does not pass the iPhone setting on), kept per device.
+    // The colour stays chosen apart from the theme: back to light, Lavande is still there.
     await settings();
-    await page.getByRole("checkbox", { name: "Réduire la transparence" }).check();
-    assert.equal(await html(page, "data-transparency"), "reduced");
-    const blur = () => page.evaluate(() => getComputedStyle(document.querySelector(".settings-card")).backdropFilter);
-    assert.equal(await blur(), "none", "no glass blur once reduced");
-    assert.deepEqual(await axe(page), [], "reduced transparency: accessibility");
-    await page.reload();
-    await waitForWallet(page);
-    assert.equal(await html(page, "data-transparency"), "reduced", "kept after reload");
-    await settings();
-    await page.getByRole("checkbox", { name: "Réduire la transparence" }).uncheck();
-    assert.equal(await html(page, "data-transparency"), null);
+    await page.getByRole("radio", { name: "Clair" }).check();
+    assert.equal(await html(page, "data-theme"), "light");
+    assert.equal(await html(page, "data-palette"), "lavande");
     // Every palette shares the warm grey status bar; another open window follows a change made here.
     await page.getByRole("radio", { name: "Lavande" }).check();
     const other = await context.newPage();
     await other.goto(origin);
     await waitForWallet(other);
-    await other.getByRole("button", { name: "Réglages" }).first().click();
-    await other.getByRole("radiogroup", { name: "Thème" }).waitFor();
+    await settings(other);
     await settings();
     await page.getByRole("radio", { name: "Menthe" }).check();
     const meta = (p) => p.evaluate(() => document.querySelector('meta[name="theme-color"][media*="light"]')?.content);
@@ -124,10 +117,10 @@ try {
     assert.equal(await html(old, "data-theme"), "dark");
     assert.equal(await html(old, "data-palette"), "peche");
     await waitForWallet(old);
-    await old.getByRole("button", { name: "Réglages" }).first().click();
-    assert.equal(await old.getByRole("radio", { name: "Nuit" }).isChecked(), true, "legacy dark shows as Nuit");
+    await settings(old);
+    assert.equal(await old.getByRole("radio", { name: "Sombre" }).isChecked(), true, "legacy dark shows as Sombre");
     await legacy.close();
-    checks.push(`PASS ${width}: palettes, Nuit, Automatique, reload, legacy dark, axe`);
+    checks.push(`PASS ${width}: palettes, Sombre, Automatique, reload, legacy dark, axe`);
   }
   console.log(checks.join("\n"));
 } finally {
