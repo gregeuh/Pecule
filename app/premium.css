@@ -60,3 +60,13 @@
 :root input[aria-label="Rechercher une marque"] { min-height: 44px; }
 /* The settings footer: only the word mark keeps the logo font. */
 :root .settings-brand small { font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif); }
+
+/* iPhone top bar: slides away while scrolling down, back on the way up (app/topbar-autohide.ts).
+   Only the bar's content leaves: the status-bar strip under the clock stays covered. */
+@media (max-width: 760px) {
+  :root .app-shell .topbar { transition: transform .28s cubic-bezier(.2, .8, .2, 1), box-shadow .28s; will-change: transform; }
+  :root .app-shell .topbar[data-hidden] { transform: translateY(calc(-100% + env(safe-area-inset-top))); box-shadow: none; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  :root .app-shell .topbar { transition: none; }
+}

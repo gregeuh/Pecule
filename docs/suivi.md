@@ -23,9 +23,12 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 49 : finitions après un tour complet (fenêtres et barre du haut opaques, rien sous 12 px).
 
+- PR 50 : Réglages en listes groupées façon iPhone (`app/settings-list.tsx`, `app/settings.css`, sous-pages `SettingsView`), tout s’enregistre seul. Test `npm run test:e2e:reglages`.
+
 ## En cours
 
-- PR « Réglages groupés » (branche `reglages-groupes`), maquettes https://claude.ai/artifact/PXTpHhR2EoURTde2FroycH : une liste groupée façon iPhone (`app/settings-list.tsx`, `app/settings.css`), chaque ligne montre sa valeur et ouvre une sous-page (`SettingsView` dans `app/settings-page.tsx`, gardé dans `budget-app.tsx`). Plus de bouton « Enregistrer » : choix et montants s’enregistrent seuls. « Réduire la transparence » retiré (plus de verre). Test : `npm run test:e2e:reglages`.
+- PR « Barre du haut masquable » (branche `barre-haut-masquable`) : sur iPhone, la barre « pécule. » glisse vers le haut quand on descend et revient dès qu’on remonte (`app/topbar-autohide.ts`, règles en fin de `app/premium.css`). La bande sous l’horloge reste couverte. Vérifié dans `tests/e2e/reglages.mjs`.
+- Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
 

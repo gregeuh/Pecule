@@ -50,6 +50,24 @@ try {
     assert.deepEqual(await axe(page), [], `${width} ${theme} list: accessibility`);
     await page.screenshot({ path: `${output}/${width}-${theme}-liste.png`, fullPage: true });
 
+    // On a phone the top bar slides away while scrolling down and comes back on the way up.
+    if (mobile) {
+      const bar = page.locator(".topbar");
+      const barBottom = () => bar.evaluate((e) => e.getBoundingClientRect().bottom);
+      for (const y of [150, 300, 450, 600]) {
+        await page.mouse.wheel(0, 150);
+        await page.waitForTimeout(80);
+      }
+      await page.waitForFunction(() => document.querySelector(".topbar")?.hasAttribute("data-hidden"));
+      await page.waitForTimeout(400);
+      assert(await barBottom() <= 1, "the top bar is out of sight while scrolling down");
+      await page.mouse.wheel(0, -120);
+      await page.waitForFunction(() => !document.querySelector(".topbar")?.hasAttribute("data-hidden"));
+      await page.waitForTimeout(400);
+      assert((await barBottom()) > 40, "the top bar is back on the way up");
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    }
+
     // Mon budget: a choice and an amount, both saved without a button; the list shows them.
     await row("Calculer jusqu’à").click();
     const horizon = page.getByRole("radiogroup", { name: "Calculer mon disponible jusqu’à" });
