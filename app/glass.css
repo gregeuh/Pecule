@@ -697,7 +697,7 @@
 :root .calculation-charges li { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 4px 0; }
 :root .calculation-charges li + li { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
 :root .calculation-charges li[data-doubled] { margin-inline: -10px; padding-inline: 10px; border-radius: 12px; background: var(--caution-bg); }
-:root .calculation-charges li[data-doubled] small { color: var(--caution-ink); font-weight: 700; }
+:root .calculation-charges li[data-doubled] :is(small, b) { color: var(--caution-ink); font-weight: 700; }
 :root .calculation-charges strong { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root .calculation-charges li > b { font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .calculation-sheet .calculation-total { display: flex; align-items: baseline; justify-content: space-between; padding-top: 10px; border-top: 2px solid var(--ink); }
