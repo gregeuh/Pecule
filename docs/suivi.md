@@ -31,9 +31,11 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 54 : écran de démarrage « pécule. » seul (maquette B) et icône en cuivre uni.
 
+- PR 55 : barre fine jusqu’à la paie sous « Ce qu’il vous reste » (`lib/pay-period.ts`).
+
 ## En cours
 
-- PR « Barre jusqu’à la paie » (branche `barre-paie`), maquette C de https://claude.ai/artifact/Pqu7fTsrkXoTYdESB9NwAt : sous « Ce qu’il vous reste », une barre fine de la dernière paie à la prochaine (ou du 1er à la fin du mois), avec « Paie jeudi 31 décembre · dans 31 jours ». Calcul dans `lib/pay-period.ts` (tests `tests/pay-period.test.mjs`), affichage dans `app/home-hero.tsx`, vérifié dans `tests/e2e/lisible.mjs`.
+- PR « Tour complet n° 2 » (branche `tour-finitions-2`) : nouveau tour de toutes les pages, fenêtres et sous-pages des Réglages, en clair, en sombre (iPhone lui-même en sombre) et sur ordinateur. Aucune ancienne couleur, aucun flou, aucune erreur. Corrigé : page Rappel du soir (lien « Se connecter », espacements), badge « Conseillé » à 11 px, survol des lignes des Réglages limité aux souris.
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit

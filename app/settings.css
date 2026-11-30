@@ -50,7 +50,8 @@
   text-decoration: none;
   cursor: pointer;
 }
-:root .app-shell :is(button, a).ios-row:hover { background: var(--surface-inset); }
+/* Only with a real pointer: on iPhone a tapped line must not stay grey once the next page opens. */
+@media (hover: hover) { :root .app-shell :is(button, a).ios-row:hover { background: var(--surface-inset); } }
 :root .app-shell :is(button, a).ios-row:active { background: var(--line); }
 :root .app-shell .ios-row:disabled { opacity: .55; cursor: default; }
 :root .app-shell .ios-row + .ios-row::before,
@@ -268,3 +269,12 @@
 :root .app-shell .ios-subpage .past-recurrences-choice + .past-recurrences-choice { border-top: .5px solid var(--line); }
 :root .app-shell .ios-subpage .past-recurrences-choice strong { font-size: 16px; font-weight: 600; }
 :root .app-shell .ios-subpage .past-recurrences-choice small { font-weight: 400; }
+
+/* Rappel du soir: one calm block, a real link to sign in. */
+:root .app-shell .ios-subpage .reminder-settings { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+:root .app-shell .ios-subpage .reminder-settings > :is(h3, p) { margin: 0; }
+:root .app-shell .ios-subpage .reminder-settings > h3 svg { color: var(--blue); }
+:root .app-shell .ios-subpage .reminder-settings .field-hint { font-size: 13px; line-height: 1.45; color: var(--muted); }
+:root .app-shell .ios-subpage .reminder-settings .field-hint > a { display: flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0; color: var(--blue); font-size: 16px; font-weight: 600; text-decoration: none; }
+/* Nothing under 12 px: the « Conseillé » badge in Récurrences. */
+:root .app-shell .origin-badge { font-size: 12px; }
