@@ -78,6 +78,7 @@ jobs:
           npm run test:e2e:lisible
           npm run test:e2e:reglages
           npm run test:e2e:renfort
+          npm run test:e2e:fiche
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

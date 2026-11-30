@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 29 novembre 2026 (après-midi).
+Dernière mise à jour : 30 novembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -39,19 +39,19 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 58 : Équilibre 50/30/20 et Comptes façon iPhone (`app/pages.css`).
 
+- PR 59 : renfort depuis l’épargne (`lib/savings-bridge.ts`, carte « Combler avec votre livret ? », fenêtre « Combler le mois », proposition de remettre l’argent à la paie suivante). Test `npm run test:e2e:renfort`.
+
 ## En cours
 
-- PR « Renfort depuis l’épargne » (branche `renfort-epargne`), maquettes https://claude.ai/artifact/Q1pe9hX87rWGUJ9LQhfdoM :
-  - `lib/savings-bridge.ts` : jour par jour jusqu’à la paie, le solde prévu de chaque compte courant ; s’il passe sous zéro et qu’un livret peut couvrir, trois montants (juste éviter le découvert, garder le seuil de confort, compte rond) et la date (veille du premier jour négatif). Tests `tests/savings-bridge.test.mjs`.
-  - Accueil : carte « Combler avec votre livret ? » (`app/month-assist.tsx`), « Plutôt décaler des dépenses » ouvre l’aide existante. Fenêtre « Combler le mois » (`app/savings-bridge-sheet.tsx`) qui enregistre un virement livret → compte.
-  - Les virements de renfort sont reconnus par leur note (`BRIDGE_NOTE`), pas par un nouveau champ : à la paie suivante, la carte « Votre paie est arrivée » propose de les remettre (`REPAY_NOTE`).
-  - Test de bout en bout `npm run test:e2e:renfort` (ajouté à la CI).
-- Pas encore fait (saisie et fiche) : « Toujours classer en … » depuis la fiche, l’état « vérifiée sur le relevé ».
+- PR « Opérations plus calmes et fiche » (branche `operations-calmes`), maquettes 5 et 8 de https://claude.ai/artifact/CprPhtixeQ8X4gehky9PTR :
+  - Opérations : deux petites cases « Entré » / « Sorti », recherche avec deux boutons ronds (filtres, importer et gérer), onglets Tout · Dépenses · À venir (et « Ajoutées par Pécule » quand il y en a), un total pour chaque jour, « Sélectionner plusieurs opérations » en bas de la liste. Sur iPhone, le « … » de chaque ligne ne se montre qu’au clavier ou à VoiceOver (le glissement fait la même chose).
+  - Fiche : badge « Vient de votre relevé bancaire » ou « Vérifiée sur le relevé du … » (opération importée ou associée à une ligne de relevé), et carte « Toujours classer … en … ? » (`classifySuggestion` / `classifyAlways` dans `lib/category-rules.ts`). « Juste celle-ci » est retenu sur l’appareil.
+  - Tests `tests/classify-always.test.mjs` et `npm run test:e2e:fiche` (ajouté à la CI).
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
 
-- Rien en attente : demander à la propriétaire ce qu’elle veut ensuite.
+- Maquettes 6 « D’ici la paie » et 7 « Mon épargne » (https://claude.ai/artifact/CprPhtixeQ8X4gehky9PTR).
 
 ## À faire ensuite (proposé, pas encore validé)
 

@@ -43,11 +43,7 @@ export default function TransactionSelection({ items, renderRow, dateLabel, onBu
   return (
     <div ref={pageMotion} className="transaction-groups">
       <div className="selection-toolbar" data-selecting={mode} ref={heading} tabIndex={-1}>
-        {!mode ? (
-          <button type="button" className="text-button" onClick={() => setMode(true)}>
-            Sélectionner plusieurs opérations
-          </button>
-        ) : (
+        {!mode ? null : (
           <>
             <p role="status">{chosen.length} opérations sélectionnées</p>
             <label className="bank-tools-check">
@@ -110,15 +106,11 @@ export default function TransactionSelection({ items, renderRow, dateLabel, onBu
             <div key={date} className="date-block">
               <div className="date-group">
                 <strong>{dateLabel(date)}</strong>
-                {/* One operation shows its own amount: a day total only helps when there are several. */}
-                {day.length > 1 && (
-                  <span className="day-summary">
-                    <small>{day.length} opérations</small>
-                    <b title="Total net des opérations de cette journée correspondant aux filtres">
-                      {formatAmount(day.reduce((sum, t) => sum + t.amount, 0))}
-                    </b>
-                  </span>
-                )}
+                <span className="day-summary">
+                  <b title="Total net des opérations de cette journée correspondant aux filtres">
+                    {formatAmount(day.reduce((sum, t) => sum + t.amount, 0))}
+                  </b>
+                </span>
               </div>
               {visible
                 .filter((t) => t.date === date)
@@ -165,6 +157,11 @@ export default function TransactionSelection({ items, renderRow, dateLabel, onBu
         <p className="table-count">
           {items.length} opération{items.length > 1 ? "s" : ""}
         </p>
+      )}
+      {!mode && (
+        <button type="button" className="text-button selection-start" onClick={() => setMode(true)}>
+          Sélectionner plusieurs opérations
+        </button>
       )}
       <div className="table-footer">Les virements internes sont exclus des revenus et dépenses.</div>
     </div>

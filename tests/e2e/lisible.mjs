@@ -56,20 +56,17 @@ try {
     const fill = await page.locator(".home-hero-track > span").evaluate((e) => e.getBoundingClientRect().width);
     assert(fill > 0, "the bar shows how far the period has gone");
 
-    // Opérations: one plate, day totals only for several operations, quick filters.
+    // Opérations: two small totals, one plate, a total for every day, Tout · Dépenses · À venir.
     await nav.getByRole("button", { name: /^Opérations/ }).click();
     const list = page.locator(".transactions-card .date-blocks");
     await list.waitFor();
     assert.equal(await page.locator(".transactions-card .date-blocks").count(), 1);
+    assert.match(await page.locator(".ops-month").innerText(), /Entré[\s\S]*Sorti/);
     for (const day of await list.locator(".date-block").all())
-      assert.equal(
-        (await day.locator(".day-summary").count()) > 0,
-        (await day.locator(".transaction-row").count()) > 1,
-        "a day total only when the day has several operations",
-      );
-    await page.getByRole("group", { name: "Afficher" }).getByRole("button", { name: "Plus de 20 €" }).click();
+      assert.equal(await day.locator(".day-summary b").count(), 1, "every day shows its total");
+    await page.getByRole("group", { name: "Afficher" }).getByRole("button", { name: "Dépenses" }).click();
     for (const amount of await list.locator(".transaction-amount strong").allInnerTexts())
-      assert(Number(amount.replace(/[^\d,]/g, "").replace(",", ".")) >= 20, `${amount} is above 20 €`);
+      assert(!amount.startsWith("+"), `${amount} is a spending`);
     assert.deepEqual(await axe(page), [], `${width} operations: accessibility`);
     await page.screenshot({ path: `${output}/${width}-${theme}-operations.png` });
 

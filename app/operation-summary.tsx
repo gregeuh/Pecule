@@ -1,5 +1,7 @@
 "use client";
-import { ChevronRight, Copy, Pencil, Repeat2 } from "lucide-react";
+import { useState } from "react";
+import { Check, ChevronRight, Copy, Pencil, Repeat2 } from "lucide-react";
+import { classifySuggestion } from "../lib/category-rules";
 import { parseDate, type Budget, type Rule, type Transaction } from "../lib/budget";
 import { bankLabelOf } from "../lib/readable-label";
 import { transactionRecurrence } from "../lib/transaction-recurrence";
@@ -21,6 +23,7 @@ export default function OperationSummary({
   onDuplicate,
   onDelete,
   onRule,
+  onAlwaysClassify,
 }: {
   item: Transaction;
   budget: Budget;
@@ -31,6 +34,8 @@ export default function OperationSummary({
   onDuplicate: () => void;
   onDelete: () => void;
   onRule: (target: { item: Rule } | { proposal: Omit<Rule, "id"> }) => void;
+  /** « Oui, toujours »: remember this category for the name and sort the others. */
+  onAlwaysClassify?: () => void;
 }) {
   const account = b.accounts.find((a) => a.id === item.accountId)?.name;
   const day = parseDate(item.date).toLocaleDateString("fr-FR", {
@@ -42,6 +47,9 @@ export default function OperationSummary({
   const bankLabel = bankLabelOf(item);
   const linked = b.rules.find((r) => r.id === item.ruleId);
   const proposal = linked ? null : transactionRecurrence(item, b, today);
+  const suggestion = onAlwaysClassify ? classifySuggestion(b, item) : null;
+  const [dismissed, setDismissed] = useState(() => (suggestion ? isDismissed(suggestion.key, item.category) : false));
+  const verified = verifiedLabel(item);
   return (
     <div className="operation-summary">
       <div className="operation-summary-head">
@@ -59,6 +67,12 @@ export default function OperationSummary({
           {day.charAt(0).toUpperCase() + day.slice(1)}
           {account ? ` · ${account}` : ""}
         </p>
+        {verified && (
+          <span className="operation-verified">
+            <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+            {verified}
+          </span>
+        )}
       </div>
 
       <button type="button" className="primary operation-summary-edit" disabled={busy} onClick={onEdit}>
@@ -94,6 +108,34 @@ export default function OperationSummary({
         )}
       </div>
 
+      {suggestion && !dismissed && (
+        <section className="classify-suggestion" aria-label="Toujours classer">
+          <p className="classify-suggestion-title">
+            Toujours classer « {suggestion.title} » en {item.category} ?
+          </p>
+          <p className="classify-suggestion-detail">
+            {suggestion.others > 0
+              ? `${suggestion.others === 1 ? "L’autre opération déjà là" : `Les ${suggestion.others} autres opérations déjà là`} et les prochaines iront dans ${item.category}.`
+              : `Les prochaines iront directement dans ${item.category}.`}
+          </p>
+          <div className="classify-suggestion-actions">
+            <button type="button" className="primary" disabled={busy} onClick={onAlwaysClassify}>
+              Oui, toujours
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                dismiss(suggestion.key, item.category);
+                setDismissed(true);
+              }}
+            >
+              Juste celle-ci
+            </button>
+          </div>
+        </section>
+      )}
+
       <div className="ios-plate">
         <button type="button" className="ios-row ios-row-action" disabled={busy} onClick={onDuplicate}>
           <Copy size={18} aria-hidden="true" />
@@ -125,4 +167,28 @@ export default function OperationSummary({
       </div>
     </div>
   );
+}
+
+/** « Vérifiée sur le relevé »: the operation came from a bank statement, or a statement line was matched to it. */
+function verifiedLabel(item: Transaction) {
+  const link = item.bankLinks?.map((l) => l.date).sort()[0];
+  if (link)
+    return `Vérifiée sur le relevé du ${parseDate(link).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
+  return item.importBatch ? "Vient de votre relevé bancaire" : null;
+}
+
+/** « Juste celle-ci » is remembered on this device for the name and category, so the question is not asked again. */
+const DISMISSED = "pecule-classify-dismissed";
+function isDismissed(key: string, category: string) {
+  try {
+    return (JSON.parse(localStorage.getItem(DISMISSED) ?? "[]") as string[]).includes(`${key}|${category}`);
+  } catch {
+    return false;
+  }
+}
+function dismiss(key: string, category: string) {
+  try {
+    const list = (JSON.parse(localStorage.getItem(DISMISSED) ?? "[]") as string[]).filter((k) => k !== `${key}|${category}`);
+    localStorage.setItem(DISMISSED, JSON.stringify([...list, `${key}|${category}`].slice(-100)));
+  } catch {}
 }
