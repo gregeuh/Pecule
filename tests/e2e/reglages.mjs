@@ -31,6 +31,8 @@ try {
       hasTouch: mobile,
       locale: "fr-FR",
       reducedMotion: "reduce",
+      // The device's own setting matters: an old rule used to paint navy blue when the iPhone itself was dark.
+      colorScheme: theme,
     });
     await context.addInitScript((t) => localStorage.setItem("pecule-theme", t), theme);
     const page = await context.newPage();
@@ -43,6 +45,12 @@ try {
     const row = (name) => list.getByRole("button", { name: new RegExp(`^${name}`) });
     const back = () => page.getByRole("button", { name: "Retour aux réglages" }).click();
 
+    if (theme === "dark")
+      assert.equal(
+        await page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        "rgb(0, 0, 0)",
+        "Sombre is a true black, even when the iPhone itself is dark",
+      );
     await settingsButton.click();
     await list.waitFor();
     assert.match(await row("Calculer jusqu’à").innerText(), /Mon salaire/);

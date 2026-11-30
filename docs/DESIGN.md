@@ -17,7 +17,7 @@ La référence visuelle de Pécule : la rigueur d’une appli Apple, réchauffé
 | Argent qui rentre | `--green` | `#1f7a4d` |
 | Attention / danger | `--caution-*`, `--danger`, `--error-*` | inchangés |
 
-Sombre (Nuit) : fond `#121110`, surfaces `#1e1c1a`, contrôles `#2c2926`, texte `#f4f1ec` / `#a39d96`, accent `#e0a57a` avec texte `#1d1b19`, vert `#5fc48d`.
+Sombre (Nuit) : fond noir `#000000`, surfaces `#1c1b1a`, contrôles `#2c2a27`, texte `#f4f1ec` / `#a39d96`, accent `#e0a57a` avec texte `#1d1b19`, vert `#5fc48d`.
 
 Les palettes ne changent que l’accent : le fond gris chaud et les surfaces blanches restent les mêmes. Les dépenses s’affichent en noir, pas en rouge. La couleur n’apparaît que là où elle informe : icône de catégorie (glyphe blanc sur sa couleur), cartes de comptes pleines, couleur propre à chaque objectif.
 

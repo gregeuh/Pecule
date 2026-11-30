@@ -37,7 +37,7 @@ export const usePalette = () => useSyncExternalStore(subscribe, currentPalette, 
 
 const modes = [
   { id: "light", label: "Clair", preview: ["#f4f2ee", "#ffffff", "#1d1b19"] },
-  { id: "dark", label: "Sombre", preview: ["#121110", "#2a2725", "#f4f1ec"] },
+  { id: "dark", label: "Sombre", preview: ["#000000", "#2c2a27", "#f4f1ec"] },
   { id: "system", label: "Automatique", preview: ["auto", "#c9c3bb", "#8a837c"] },
 ] as const;
 

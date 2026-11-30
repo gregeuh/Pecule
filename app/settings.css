@@ -170,7 +170,7 @@
   gap: 6px;
   box-shadow: 0 0 0 1px var(--line);
 }
-:root .app-shell .ios-mode-phone[data-preview="system"] { background: linear-gradient(90deg, #f4f2ee 50%, #121110 50%); }
+:root .app-shell .ios-mode-phone[data-preview="system"] { background: linear-gradient(90deg, #f4f2ee 50%, #000000 50%); }
 :root .app-shell .ios-mode-phone i { display: block; height: 16px; border-radius: 4px; }
 :root .app-shell .ios-mode-phone i:first-child { height: 7px; }
 :root .app-shell .ios-mode[aria-checked="true"] .ios-mode-phone { box-shadow: 0 0 0 2.5px var(--blue); }

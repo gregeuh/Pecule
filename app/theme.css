@@ -58,12 +58,12 @@
   --apricot-hover: #edb78e;--font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color-scheme:light;--danger:#aa394e;--error-ink:#8e263b;--error-bg:#fff0f2;--caution-ink:#714818;--caution-bg:#fff0dc;--wash-1:#ff9d7e;--wash-2:#ffd0a6;--wash-3:#d6c4ff;--wash-opacity:0;--glass-base:#ffffff;--glass-a:1;--glass-b:1;--glass-edge:transparent;--glass-spec:transparent;--glass-shadow:transparent;--glass-tint:#ece8e2;--glass-solid:#ffffff;--action-from:#9a5126;--action-to:#9a5126;
 }
 :root[data-theme="dark"] {
- --bg:#121110;
- --card:#1e1c1a;
+ --bg:#000000;
+ --card:#1c1b1a;
  --ink:#f4f1ec;
  --muted:#a39d96;
  --subtle:#a39d96;
- --line:#2c2926;
+ --line:#2e2c29;
  --blue:#e0a57a;
  --blue-soft:#2c241e;
  --action-bg:#e0a57a;
@@ -75,8 +75,8 @@
  --overlay:#000000b8;
  --toast-bg:#f3f5fa;
  --toast-ink:#151515;
- --surface-raised:#1e1c1a;
- --surface-inset:#171615;
+ --surface-raised:#1c1b1a;
+ --surface-inset:#141312;
  --goal-surface:#302541;
  --on-action:#1d1b19;
  --lavender-surface:#302541;
@@ -84,14 +84,14 @@
  --lavender-muted:#c6b1e4;
  --lavender-accent:#b895f4;
  --lavender-track:#584078;
- --dock-bg:#1e1c1a;
+ --dock-bg:#1c1b1a;
  --dock-shadow:0 0 0 1px rgba(255,245,235,.08);
   --surface-shadow: none;
-  --forecast-surface: #1e1c1a;
+  --forecast-surface: #1c1b1a;
   --apricot-surface: #3d2b21;
   --apricot-ink: #ffd7b8;
   --apricot-muted: #dfb99e;
-  --apricot-hover: #51382a;color-scheme:dark;--danger:#ff9cae;--error-ink:#ffc2ce;--error-bg:#472737;--caution-ink:#ffdcac;--caution-bg:#443622;--wash-1:#8a3423;--wash-2:#4a2f78;--wash-3:#a0561f;--wash-opacity:0;--glass-base:#1e1c1a;--glass-a:1;--glass-b:1;--glass-edge:transparent;--glass-spec:transparent;--glass-shadow:transparent;--glass-tint:#2c2926;--glass-solid:#1e1c1a;--action-from:#e0a57a;--action-to:#e0a57a;
+  --apricot-hover: #51382a;color-scheme:dark;--danger:#ff9cae;--error-ink:#ffc2ce;--error-bg:#472737;--caution-ink:#ffdcac;--caution-bg:#443622;--wash-1:#8a3423;--wash-2:#4a2f78;--wash-3:#a0561f;--wash-opacity:0;--glass-base:#1c1b1a;--glass-a:1;--glass-b:1;--glass-edge:transparent;--glass-spec:transparent;--glass-shadow:transparent;--glass-tint:#2c2a27;--glass-solid:#1c1b1a;--action-from:#e0a57a;--action-to:#e0a57a;
 }
 
 /* Accent colours chosen in Réglages (lib/appearance.ts). The warm grey ground and white surfaces stay the same:

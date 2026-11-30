@@ -25,9 +25,11 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 50 : Réglages en listes groupées façon iPhone (`app/settings-list.tsx`, `app/settings.css`, sous-pages `SettingsView`), tout s’enregistre seul. Test `npm run test:e2e:reglages`.
 
+- PR 51 puis 52 : sur iPhone, « pécule. » se comporte comme l’en-tête de l’accueil sur toutes les pages (pas de bande, part avec la page).
+
 ## En cours
 
-- PR « pécule. comme sur l’accueil » (branche `pecule-comme-accueil`) : sur iPhone, la barre « pécule. » des autres pages se comporte comme l’en-tête de l’accueil : pas de bande ni de trait, elle part avec la page et ne revient pas (règle `.topbar` dans `app/premium.css`). Remplace la barre masquable de la PR 51, retirée.
+- PR « Vrai noir » (branche `vrai-noir`) : le mode sombre passe sur un fond noir `#000000`, cartes `#1c1b1a`. Une vieille règle de `app/reference.css` (`@media (prefers-color-scheme: dark)`, fond `#101827`) peignait tout en bleu marine quand l’iPhone était lui-même en sombre : retirée. Vérifié dans `tests/e2e/reglages.mjs` (contexte `colorScheme: dark`).
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
