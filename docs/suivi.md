@@ -35,18 +35,19 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 56 : tour complet n° 2 (Rappel du soir, badge 12 px, survol limité aux souris).
 
+- PR 57 : saisie d’une opération (catégories en icônes à toucher) et fiche de détail à lire (`app/operation-summary.tsx`, `app/operations.css`).
+
 ## En cours
 
-- PR « Saisie et fiche » (branche `saisie-et-detail`), maquettes 1 et 2 de https://claude.ai/artifact/QK42adLrTT1H2Cp2iBNSCK :
-  - Ajouter une opération : grand montant, libellé centré, catégories en icônes à toucher (`categoryChips` dans `app/merchant-fields.tsx`), compte et date en deux tuiles, fenêtre sur fond gris chaud (`app/operations.css`). Les champs du formulaire restent les mêmes (brouillons, suggestions, favoris). Le pavé numérique de la maquette = le clavier chiffres de l’iPhone.
-  - Le détail d’une opération : une fiche à lire (`app/operation-summary.tsx`) avec Modifier, Dupliquer, Créer une récurrence, Supprimer ; le formulaire ne s’ouvre qu’avec « Modifier ».
-  - Pas encore fait : « Toujours classer en … » depuis la fiche, l’état « vérifiée sur le relevé ».
-- Maquettes 3 (Équilibre) et 4 (Comptes) proposées, pas encore construites.
+- PR « Équilibre et Comptes » (branche `equilibre-et-comptes`), maquettes 3 et 4 de https://claude.ai/artifact/QK42adLrTT1H2Cp2iBNSCK (styles dans `app/pages.css`) :
+  - Équilibre : le mois, une carte « Revenus du mois » avec une barre partagée 50 / 30 / 20, puis une ligne par part (montant, repère, marge). Calcul et « Ajuster ma répartition » inchangés.
+  - Comptes : le total en grand, « Virement entre comptes », chaque compte en carte de couleur (façon Wallet) avec ses outils dessous (vérifier, activité, ajuster le solde, supprimer). Les cartes sont les unes sous les autres, pas empilées comme sur la maquette, pour garder leurs outils.
+- Pas encore fait (saisie et fiche) : « Toujours classer en … » depuis la fiche, l’état « vérifiée sur le relevé ».
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
 
-- Équilibre 50/30/20 et Comptes (maquettes 3 et 4).
+- Rien en attente : demander à la propriétaire ce qu’elle veut ensuite.
 
 ## À faire ensuite (proposé, pas encore validé)
 

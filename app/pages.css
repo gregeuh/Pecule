@@ -1,0 +1,95 @@
+/* Équilibre 50/30/20 and Comptes (maquettes 3 et 4). Loaded last. */
+
+/* ——— Équilibre ——— */
+:root .app-shell .spending-plan { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+:root .app-shell .spending-plan .month-control {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0;
+  padding: 2px; border-radius: 99px; background: var(--card);
+}
+:root .app-shell .spending-plan .month-control strong { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+:root .app-shell .spending-plan .plan-reference {
+  display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 18px; border-radius: 16px;
+}
+:root .app-shell .spending-plan .plan-income {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 0; border: 0;
+}
+:root .app-shell .spending-plan .plan-income > span { font-size: 15px; font-weight: 600; color: var(--muted); }
+:root .app-shell .spending-plan .plan-income > strong {
+  font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--green); font-variant-numeric: tabular-nums;
+}
+:root .app-shell .spending-plan .plan-reference > small { font-size: 13px; line-height: 1.45; color: var(--muted); }
+:root .app-shell .plan-split { display: flex; gap: 3px; height: 12px; }
+:root .app-shell .plan-split-part { position: relative; flex: 1 1 0; border-radius: 6px; background: var(--surface-inset); overflow: hidden; }
+:root .app-shell .plan-split-part > span { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--plan-color); }
+
+:root .app-shell .spending-plan .plan-needs { --plan-color: var(--blue); }
+:root .app-shell .spending-plan .plan-wants { --plan-color: #6b4bd1; }
+:root[data-theme="dark"] .app-shell .spending-plan .plan-wants { --plan-color: #a78bfa; }
+:root .app-shell .spending-plan .plan-savings { --plan-color: var(--green); }
+
+:root .app-shell .spending-plan .plan-envelopes {
+  display: flex; flex-direction: column; gap: 0; margin: 0; border-radius: 14px; background: var(--card); overflow: hidden;
+}
+:root .app-shell .spending-plan .plan-envelope {
+  display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px 16px; border: 0; border-radius: 0;
+  background: none; box-shadow: none; position: relative;
+}
+:root .app-shell .spending-plan .plan-envelope + .plan-envelope::before {
+  content: ""; position: absolute; top: 0; left: 58px; right: 0; height: .5px; background: var(--line);
+}
+:root .app-shell .plan-envelope-row { display: flex; align-items: center; gap: 12px; }
+:root .app-shell .plan-envelope-icon {
+  flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--plan-color); color: #ffffff;
+}
+:root[data-theme="dark"] .app-shell .plan-envelope-icon { color: #1d1b19; }
+:root .app-shell .plan-envelope-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+:root .app-shell .plan-envelope-name h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+:root .app-shell .plan-envelope-name h2 > span { font-weight: 400; color: var(--muted); }
+:root .app-shell .plan-envelope-name small,
+:root .app-shell .plan-envelope-figures small { font-size: 13px; color: var(--muted); }
+:root .app-shell .plan-envelope-figures { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+:root .app-shell .plan-envelope-figures strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+:root .app-shell .spending-plan .plan-meter {
+  height: 6px; margin: 0 0 0 42px; border-radius: 3px; background: var(--surface-inset); overflow: hidden;
+}
+:root .app-shell .spending-plan .plan-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--plan-color); }
+:root .app-shell .spending-plan .plan-status {
+  margin: 0 0 0 42px; padding: 0; background: none; font-size: 13px; font-weight: 600; color: var(--green);
+}
+:root .app-shell .spending-plan .plan-status.plan-over { color: var(--danger); }
+:root .app-shell .spending-plan .plan-status.plan-todo { color: var(--blue); }
+
+/* ——— Comptes ——— */
+:root .app-shell .accounts-total { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 0 16px; text-align: left; }
+:root .app-shell .accounts-total > span { font-size: 15px; font-weight: 600; color: var(--muted); }
+:root .app-shell .accounts-total > strong { color: var(--ink); font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+:root .app-shell .accounts-total > p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+:root .app-shell .accounts-total > p b { color: var(--ink); font-weight: 600; }
+:root .app-shell .accounts-actions { margin: 0 0 20px; max-width: 720px; }
+
+:root .app-shell .account-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+:root .app-shell .account-card {
+  display: flex; flex-direction: column; gap: 0; padding: 0; border-radius: 18px; background: var(--card); overflow: hidden;
+}
+:root .app-shell .account-card-face {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 150px;
+  padding: 16px 18px; background: var(--face); color: var(--face-ink);
+}
+:root .app-shell .account-card-face .account-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; }
+:root .app-shell .account-card-face h3 { margin: 0; font-size: 17px; font-weight: 700; color: inherit; overflow-wrap: anywhere; }
+:root .app-shell .account-card-face .account-kind { display: block; margin: 2px 0 0; font-size: 13px; font-weight: 500; color: inherit; opacity: .9; }
+:root .app-shell .account-card-face .account-balance {
+  margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: inherit; font-variant-numeric: tabular-nums;
+}
+:root .app-shell .account-face-edit {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0;
+  border-radius: 99px; background: color-mix(in srgb, #000000 24%, var(--face)); color: inherit;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+:root .app-shell .account-face-edit::after { content: ""; position: absolute; inset: -4px; }
+:root .app-shell .account-face-edit { position: relative; }
+:root .app-shell .account-card-tools { display: flex; flex-direction: column; gap: 4px; padding: 6px 16px 14px; }
+:root .app-shell .account-card-buttons { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+:root .app-shell .account-card-buttons .balance-adjust-trigger { margin: 0; }
+:root .app-shell .account-card-buttons .destructive-action { margin: 0; }

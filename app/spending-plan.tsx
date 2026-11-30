@@ -8,13 +8,13 @@ import { spendingPlan, categoryGroup, groupNames, defaultGroups, type PlanGroup 
 import { money, parseDate, dateISO, type Budget } from "../lib/budget";
 import { parseAmount } from "../lib/csv";
 const envelopes = [
-  { group: "needs" as const, percent: 50, icon: Home, hint: "Logement, courses, santé, déplacements…" },
-  { group: "wants" as const, percent: 30, icon: Sparkles, hint: "Sorties, loisirs, achats plaisir…" },
+  { group: "needs" as const, percent: 50, icon: Home, hint: "Logement, courses, santé, transport" },
+  { group: "wants" as const, percent: 30, icon: Sparkles, hint: "Restaurants, sorties, abonnements" },
   {
     group: "savings" as const,
     percent: 20,
     icon: ShieldCheck,
-    hint: "Épargne mise de côté et remboursement de dettes.",
+    hint: "Livret, objectifs, dettes",
   },
 ];
 type Props = {
@@ -37,47 +37,50 @@ export default function SpendingPlan(p: Props) {
   }
   return (
     <div className="spending-plan">
+      <div className="month-control">
+        <button
+          type="button"
+          className="icon-button"
+          disabled={p.month === "2000-01"}
+          aria-label="Mois précédent du budget"
+          onClick={() => move(-1)}
+        >
+          <ChevronLeft size={19} />
+        </button>
+        <strong>{parseDate(p.month + "-01").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</strong>
+        <button
+          type="button"
+          className="icon-button"
+          disabled={p.month === "2100-12"}
+          aria-label="Mois suivant du budget"
+          onClick={() => move(1)}
+        >
+          <ChevronRight size={19} />
+        </button>
+      </div>
       <section className="card plan-reference">
-        <div>
-          <p className="plan-eyebrow">Votre repère 50 / 30 / 20</p>
-          <h2>{parseDate(p.month + "-01").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</h2>
-          <p>Des repères pour répartir vos revenus nets, à adapter à votre quotidien.</p>
-        </div>
-        <div className="month-control">
-          <button
-            type="button"
-            className="icon-button"
-            disabled={p.month === "2000-01"}
-            aria-label="Mois précédent du budget"
-            onClick={() => move(-1)}
-          >
-            <ChevronLeft size={19} />
-          </button>
-          <strong>{parseDate(p.month + "-01").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</strong>
-          <button
-            type="button"
-            className="icon-button"
-            disabled={p.month === "2100-12"}
-            aria-label="Mois suivant du budget"
-            onClick={() => move(1)}
-          >
-            <ChevronRight size={19} />
-          </button>
-        </div>
         <div className="plan-income">
-          <span>Revenu mensuel de référence</span>
+          <span>{summary.manual ? "Revenu mensuel de référence" : "Revenus du mois"}</span>
           <strong>{m(summary.reference)}</strong>
-          <small>
-            {summary.manual
-              ? "Montant net défini dans votre répartition."
-              : `${m(summary.actualIncome)} enregistrés + ${m(summary.plannedIncome)} prévus ce mois-ci.`}
-          </small>
         </div>
+        {/* One bar shared 50 / 30 / 20; each part fills with what is already spent or set aside. */}
+        <div className="plan-split" aria-hidden="true">
+          {envelopes.map(({ group, percent }) => {
+            const target = summary.targets[group],
+              used = summary.actual.amounts[group];
+            return (
+              <span key={group} className={`plan-split-part plan-${group}`} style={{ flexGrow: percent }}>
+                <span style={{ width: `${target ? Math.min(100, Math.max(0, (used / target) * 100)) : 0}%` }} />
+              </span>
+            );
+          })}
+        </div>
+        <small>
+          {summary.manual
+            ? "Montant net défini dans votre répartition."
+            : `${m(summary.actualIncome)} reçus + ${m(summary.plannedIncome)} attendus ce mois-ci. La barre est partagée en 50 / 30 / 20.`}
+        </small>
       </section>
-      <p className="plan-availability-note">
-        Ces enveloppes organisent votre mois. Le disponible de l’accueil indique ce que vous pouvez encore dépenser
-        aujourd’hui.
-      </p>
       {!summary.reference && (
         <div className="info-callout">
           <Home size={22} />
@@ -97,22 +100,23 @@ export default function SpendingPlan(p: Props) {
             target = summary.targets[group],
             remaining = target - actual - planned,
             progress = target ? Math.min(100, Math.max(0, (actual / target) * 100)) : 0;
+          const over = group !== "savings" && remaining < 0;
           return (
-            <section key={group} className={`card plan-envelope plan-${group}`}>
-              <div className="plan-envelope-title">
-                <span className="clarte-icon">
-                  <Icon size={22} />
+            <section key={group} className={`plan-envelope plan-${group}`}>
+              <div className="plan-envelope-row">
+                <span className="plan-envelope-icon" aria-hidden="true">
+                  <Icon size={17} strokeWidth={2.2} />
                 </span>
-                <strong>
-                  {percent}
-                  <small>%</small>
-                </strong>
-              </div>
-              <h2>{groupNames[group]}</h2>
-              <p>{hint}</p>
-              <div className="plan-usage">
-                <strong>{m(actual)}</strong>
-                <span>{group === "savings" ? "mis de côté ou remboursés" : "nets enregistrés"}</span>
+                <span className="plan-envelope-name">
+                  <h2>
+                    {groupNames[group]} <span>· {percent} %</span>
+                  </h2>
+                  <small>{hint}</small>
+                </span>
+                <span className="plan-envelope-figures">
+                  <strong>{m(actual)}</strong>
+                  <small>sur {m(target)}</small>
+                </span>
               </div>
               <div
                 className="plan-meter"
@@ -125,25 +129,16 @@ export default function SpendingPlan(p: Props) {
               >
                 <span style={{ width: `${progress}%` }} />
               </div>
-              <dl>
-                <div>
-                  <dt>Repère mensuel</dt>
-                  <dd>{m(target)}</dd>
-                </div>
-                <div>
-                  <dt>À venir</dt>
-                  <dd>{m(planned)}</dd>
-                </div>
-              </dl>
               {summary.reference > 0 && (
-                <p className={`plan-status ${group !== "savings" && remaining < 0 ? "plan-over" : ""}`}>
+                <p className={`plan-status ${over ? "plan-over" : group === "savings" && actual < target ? "plan-todo" : ""}`}>
                   {group === "savings"
                     ? actual >= target
                       ? "Repère atteint pour ce mois."
-                      : `Encore ${m(Math.max(0, target - actual))} pour atteindre votre repère.`
-                    : remaining < 0
+                      : `${m(Math.max(0, target - actual))} à mettre de côté pour atteindre votre repère.`
+                    : over
                       ? `${m(-remaining)} au-delà du repère, échéances à venir incluses.`
-                      : `${m(remaining)} de marge, échéances à venir déduites.`}
+                      : `Encore ${m(remaining)} de marge, échéances à venir déduites.`}
+                  {planned > 0 && group !== "savings" ? ` ${m(planned)} à venir.` : ""}
                 </p>
               )}
             </section>

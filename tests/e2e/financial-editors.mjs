@@ -12,7 +12,7 @@ try{for(const {width,theme} of [{width:390,theme:'dark'},{width:1440,theme:'ligh
  const page=await context.newPage(),writes=[],errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='PUT')writes.push(r.url());});
  await page.goto(origin);await waitForWallet(page);const dialog=page.getByRole('dialog');
  const action=async name=>{
-  if(width<760&&name.test('Un compte')){await accounts();await page.locator('.add-tile').click();}
+  if(width<760&&name.test('Un compte')){await accounts();await page.locator('.page-heading').getByRole('button',{name:'Ajouter un compte',exact:true}).click();}
   else{
    await page.locator(width<760?'.mobile-add':'.floating-action-trigger').click();
    if(width>=760||!name.test('Une dépense'))await dialog.getByRole('button',{name}).click();
