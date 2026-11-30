@@ -81,6 +81,9 @@ try {
     // The operation keeps its bank label, and can go back to it.
     await page.locator(".transactions-card").getByText("Assurance LCL", { exact: true }).first().click();
     const dialog = page.getByRole("dialog");
+    // The card shows the bank label first; the form keeps the way back to it.
+    assert.match(await dialog.locator(".operation-summary").innerText(), /PRLV SEPA ASSURANCE LCL/);
+    await dialog.getByRole("button", { name: "Modifier", exact: true }).click();
     await dialog.locator(".bank-label-origin").waitFor();
     assert.match(await dialog.locator(".bank-label-origin").innerText(), /PRLV SEPA ASSURANCE LCL/);
     assert.deepEqual(await axe(page), [], `${width} operation bank label: accessibility`);

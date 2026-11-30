@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
-import { chromiumOptions, waitForWallet } from "./ui-helpers.mjs";
+import { chromiumOptions, openOperationComposer, waitForWallet } from "./ui-helpers.mjs";
 
 /**
  * Pécule plus lisible: operations in one list with quick filters, compact recurrences whose actions open in a sheet,
@@ -72,6 +72,30 @@ try {
       assert(Number(amount.replace(/[^\d,]/g, "").replace(",", ".")) >= 20, `${amount} is above 20 €`);
     assert.deepEqual(await axe(page), [], `${width} operations: accessibility`);
     await page.screenshot({ path: `${output}/${width}-${theme}-operations.png` });
+
+    // An operation opens as a card to read; « Modifier » shows the form.
+    await list.locator(".transaction-row").first().click();
+    const summary = dialog.locator(".operation-summary");
+    await summary.waitFor();
+    assert.match(await summary.locator(".operation-summary-amount").innerText(), /€/);
+    assert.equal(await dialog.locator("input[name=amount]").count(), 0, "no form before « Modifier »");
+    assert.deepEqual(await axe(page), [], `${width} operation card: accessibility`);
+    await page.screenshot({ path: `${output}/${width}-${theme}-fiche.png` });
+    await dialog.getByRole("button", { name: "Modifier", exact: true }).click();
+    await dialog.locator("input[name=amount]").waitFor();
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+
+    // Adding: the category is a row of icons to tap, kept in sync with the form.
+    await openOperationComposer(page);
+    const chips = dialog.getByRole("radiogroup", { name: "Catégorie" });
+    await chips.getByRole("radio", { name: "Restaurants" }).click();
+    assert.equal(await dialog.locator("select[name=category]").inputValue(), "Restaurants");
+    assert.equal(await chips.getByRole("radio", { name: "Restaurants" }).getAttribute("aria-checked"), "true");
+    assert.deepEqual(await axe(page), [], `${width} capture: accessibility`);
+    await page.screenshot({ path: `${output}/${width}-${theme}-saisie.png` });
+    await page.getByRole("button", { name: "Annuler", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
 
     // Récurrences: one line each; the sheet pauses, and deleting names the recurrence.
     await nav.getByRole("button", { name: mobile ? "Budget" : /^Récurrences/ }).click();

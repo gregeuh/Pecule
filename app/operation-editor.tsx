@@ -1,6 +1,6 @@
 "use client";
 import type { BudgetEditorProps } from "./budget-editor";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Check, Wallet, Trash2, Info, Repeat2 } from "lucide-react";
 import { shortDate } from "../lib/budget";
 import { captureAccount } from "../lib/capture";
@@ -8,6 +8,7 @@ import { transactionRecurrence } from "../lib/transaction-recurrence";
 import { bankLabelOf } from "../lib/readable-label";
 import type { Modal } from "./budget-modal";
 import QuickOperationForm from "./quick-operation-form";
+import OperationSummary from "./operation-summary";
 import BankLinkDetails from "./bank-link-details";
 import AmountInput from "./amount-input";
 import Empty from "./budget-empty";
@@ -59,6 +60,8 @@ export default function OperationEditor({
   openFavorite,
   m,
 }: Props) {
+  // An existing operation opens as a card to read; « Modifier » shows the form.
+  const [editing, setEditing] = useState(false);
   const accountOptions = b.accounts.map((a) => (
     <option key={a.id} value={a.id}>
       {a.name}
@@ -136,6 +139,35 @@ export default function OperationEditor({
           onFavorite={openFavorite}
           onFavorites={() => open({ type: "favorites" })}
           onOther={(target) => open({ type: target })}
+        />
+      ) : !editing ? (
+        <OperationSummary
+          item={modal.item}
+          budget={b}
+          today={today}
+          busy={busy}
+          m={m}
+          onEdit={() => setEditing(true)}
+          onDuplicate={() => {
+            const t = modal.item!;
+            open({
+              type: "transaction",
+              direction: t.amount > 0 ? "income" : "expense",
+              accountId: t.accountId,
+              initialAmount: Math.abs(t.amount),
+              initialLabel: t.label,
+              initialCategory: t.category,
+              initialMerchantId: t.merchantId,
+              initialCustomIconUrl: t.customIconUrl,
+              initialNote: t.note,
+            });
+          }}
+          onDelete={() => remove("transaction", modal.item!.id)}
+          onRule={(target) =>
+            "item" in target
+              ? open({ type: "rule", item: target.item })
+              : open({ type: "rule", proposal: target.proposal, sourceTransactionId: modal.item!.id })
+          }
         />
       ) : (
         <ValidatedForm
