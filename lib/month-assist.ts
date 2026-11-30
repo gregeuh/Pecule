@@ -29,15 +29,20 @@ export type PaydayPlan = {
  * Once this month's salary is in, the monthly savings planned for each goal and not yet recorded.
  * Null when there is no salary this month, no savings account, or nothing left to put aside.
  */
-export function paydaySavings(budget: Budget, today: string): PaydayPlan | null {
+/** This month's salary once it is in (the latest one), else undefined. */
+export function paydaySalary(budget: Budget, today: string): Transaction | undefined {
   const monthStart = today.slice(0, 7) + "-01";
   const current = new Set(budget.accounts.filter((a) => a.type !== "savings").map((a) => a.id));
-  const salary = materialize(budget, today)
+  return materialize(budget, today)
     .transactions.filter(
       (t) =>
         t.amount > 0 && t.category === "Salaire" && current.has(t.accountId) && t.date >= monthStart && t.date <= today,
     )
     .sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
+export function paydaySavings(budget: Budget, today: string): PaydayPlan | null {
+  const salary = paydaySalary(budget, today);
   const from = salary && budget.accounts.find((a) => a.id === salary.accountId);
   const to = budget.accounts.find((a) => a.type === "savings");
   if (!salary || !from || !to || today < from.openingDate || today < to.openingDate) return null;
