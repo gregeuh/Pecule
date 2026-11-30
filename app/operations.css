@@ -1,0 +1,88 @@
+/* Quick capture and operation detail (maquettes « Nouvelles maquettes » 1 et 2). Loaded last. */
+
+/* Both sheets sit on the warm grey ground, so their white blocks stand out (as in the maquettes). */
+:root .modal-backdrop .modal.capture-modal,
+:root .modal-backdrop .modal:has(.operation-summary) { background: var(--bg); }
+
+/* 1 · Ajouter une opération: a large amount, the name under it, categories as icons to tap. */
+:root .modal.capture-modal .capture-amount .field > span:first-child {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+:root .modal.capture-modal .capture-amount .amount-input input {
+  min-height: 72px; padding-inline: 40px; border-radius: 16px; background: transparent; box-shadow: none;
+  font-size: 52px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+:root .modal.capture-modal .capture-amount .amount-input input:focus { background: var(--card); }
+:root .modal.capture-modal .capture-amount .amount-input > span { font-size: 28px; font-weight: 600; color: var(--muted); }
+:root .modal.capture-modal .quick-operation-form input[name="label"] {
+  text-align: center; font-size: 17px; background: var(--card); border: 0; box-shadow: none;
+}
+:root .modal.capture-modal .quick-operation-form .capture-body > .field:has(input[name="label"]) > span { text-align: center; }
+
+:root .modal .category-chips {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 4px; margin: 6px 0 14px;
+}
+:root .modal .category-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 68px;
+  padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 12px;
+  font-weight: 500; line-height: 1.2; text-align: center; cursor: pointer;
+}
+:root .modal .category-chip .category-icon { width: 44px; height: 44px; border-radius: 12px; transition: box-shadow .15s; }
+:root .modal .category-chip[aria-checked="true"] .category-icon {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--category-background, var(--blue));
+}
+:root .modal .category-chip[aria-checked="true"] span { font-weight: 700; }
+:root .modal .category-chip > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Account and date: two small tiles side by side. */
+:root .modal.capture-modal .capture-context-grid { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 8px; }
+:root .modal.capture-modal .capture-context-grid .field {
+  margin: 0; padding: 6px 12px 4px; border-radius: 12px; background: var(--card);
+}
+:root .modal.capture-modal .capture-context-grid .field > span:first-child { font-size: 12px; font-weight: 500; color: var(--muted); }
+:root .modal.capture-modal .capture-context-grid :is(select, input) {
+  min-height: 32px; padding: 0; border: 0; background: transparent; box-shadow: none;
+  font-size: 16px; font-weight: 600; color: var(--ink);
+}
+:root .modal.capture-modal .operation-balance-preview { margin: 8px 0 14px; background: transparent; padding: 0 4px; }
+
+/* 2 · Le détail d'une opération: a card to read first, the form only on « Modifier ». */
+:root .modal .operation-summary { display: flex; flex-direction: column; gap: 18px; }
+:root .modal .operation-summary-head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+:root .modal .operation-summary-head .category-icon,
+:root .modal .operation-summary-head .merchant-icon { width: 64px; height: 64px; border-radius: 18px; }
+:root .modal .operation-summary-amount { font-size: 44px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+:root .modal .operation-summary-amount[data-income="true"] { color: var(--green); }
+:root .modal .operation-summary-label { margin: 0; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+:root .modal .operation-summary-meta { margin: 0; font-size: 15px; color: var(--muted); }
+:root .modal .operation-summary .ios-plate { background: var(--card); border-radius: 14px; overflow: hidden; }
+:root .modal .operation-summary .ios-row {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0;
+  padding: 0 16px; box-sizing: border-box; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font: inherit; font-size: 16px; text-align: left; text-decoration: none; cursor: pointer;
+}
+:root .modal .operation-summary .ios-row + .ios-row::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--line);
+}
+:root .modal .operation-summary .ios-row.static { cursor: default; }
+:root .modal .operation-summary .ios-label { flex: 1; min-width: 0; padding: 12px 0; }
+:root .modal .operation-summary .ios-value { flex: none; max-width: 55%; text-align: right; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+:root .modal .operation-summary .ios-value code { font-size: 13px; }
+:root .modal .operation-summary .ios-row-action { color: var(--blue); }
+:root .modal .operation-summary .ios-row-action svg { flex: none; }
+:root .modal .operation-summary .ios-row-danger { justify-content: center; color: var(--danger); }
+:root .modal .operation-summary .operation-summary-edit {
+  align-self: stretch; min-height: 50px; border-radius: 99px; font-size: 17px;
+}
+@media (hover: hover) { :root .modal .operation-summary button.ios-row:hover { background: var(--surface-inset); } }
+
+/* The sheet's title bar follows the grey ground too. */
+:root .modal-backdrop .modal:is(.capture-modal, :has(.operation-summary)) .modal-heading { background: var(--bg); }
+/* The card's head: a square 64 px icon and a readable name, whatever older list rules say. */
+:root .modal-backdrop .modal .operation-summary-head :is(.category-icon, .merchant-icon) {
+  display: grid; place-items: center; flex: none; width: 64px !important; height: 64px !important; min-width: 64px;
+  border-radius: 18px; overflow: hidden;
+}
+:root .modal-backdrop .modal .operation-summary-head .merchant-icon img { width: 100%; height: 100%; object-fit: cover; }
+:root .modal-backdrop .modal .operation-summary .operation-summary-label { font-size: 19px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+:root .modal-backdrop .modal .operation-summary .operation-summary-meta { font-size: 15px; }

@@ -78,6 +78,15 @@ export default function QuickOperationForm(p: Props) {
           <input name="date" type="date" min="2000-01-01" max="2100-12-31" defaultValue={p.date} required />
         </FormField>
       </div>
+      <OperationBalancePreview
+        budget={p.budget}
+        today={p.today}
+        hidden={p.hidden}
+        accountId={p.accountId}
+        amount={p.amount}
+        date={p.date}
+        direction={p.direction}
+      />
       <FormOptions title="Suggestions et favoris">
         <OperationSuggestions
           budget={p.budget}
@@ -220,17 +229,10 @@ export default function QuickOperationForm(p: Props) {
             </span>
           </FormField>
         </div>
-        <OperationBalancePreview
-          budget={p.budget}
-          today={p.today}
-          hidden={p.hidden}
-          accountId={p.accountId}
-          amount={p.amount}
-          date={p.date}
-          direction={p.direction}
-        />
+
         <MerchantFields
           compact
+          categoryChips
           suggestions={(label, apply) => {
             const normalized = normalize(label);
             if (normalized.length < 2 || normalized === appliedLabel) return null;

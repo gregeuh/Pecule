@@ -18,6 +18,13 @@ import { categoryIdentity, preferredCategory } from "../lib/category-rules";
 import { normalizeIconUrl } from "../lib/icon-url";
 import type { Favorite } from "../lib/capture";
 import { categories, type CategoryRule } from "../lib/budget";
+import CategoryIcon from "./category-icon";
+
+/** The categories offered as one-tap chips in the quick capture, most used first. */
+const chipCategories = {
+  expense: ["Alimentation", "Restaurants", "Transport", "Shopping", "Loisirs", "Abonnements", "Logement", "Santé", "Autres"],
+  income: ["Salaire", "Autres revenus"],
+};
 export function MerchantIcon({
   label,
   merchantId,
@@ -104,7 +111,10 @@ export default function MerchantFields({
   optionsTitle,
   suggestions,
   bankLabel,
+  categoryChips = false,
 }: {
+  /** Quick capture: the category as a row of coloured icons to tap, under the label. */
+  categoryChips?: boolean;
   /** The bank's own label behind this operation: shown under the name, with a way back to it. */
   bankLabel?: string;
   suggestions?: (label: string, apply: (favorite: Favorite) => void) => ReactNode;
@@ -438,6 +448,26 @@ export default function MerchantFields({
         </div>
       )}
       {suggestions?.(label, applySuggestion)}
+      {categoryChips && (
+        <div className="category-chips" role="radiogroup" aria-label="Catégorie">
+          {(() => {
+            const list = chipCategories[direction === "income" ? "income" : "expense"];
+            return list.includes(category) ? list : [category, ...list];
+          })().map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={c === category}
+              className="category-chip"
+              onClick={() => setChosen(c)}
+            >
+              <CategoryIcon category={c} size={20} />
+              <span>{c}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {afterLabel}
       {compact ? (
         <FormOptions variant="merchant" title={optionsTitle ?? `Catégorie et logo · ${category}`}>
