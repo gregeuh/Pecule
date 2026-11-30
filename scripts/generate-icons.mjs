@@ -16,9 +16,9 @@ try {
     ["apple-touch-icon.png", 180, true],
   ]) {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
-    // Maskable and Apple icons fill the whole square: the mark sits in the safe zone on the coral ground.
+    // Maskable and Apple icons fill the whole square: the mark sits in the safe zone on the flat copper ground.
     const body = maskable
-      ? `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(#ef8a66,#c4532d)"><div style="width:76%;height:76%">${svg.replace(/<rect[^>]*\/>/, "")}</div></div>`
+      ? `<div style="width:100%;height:100%;display:grid;place-items:center;background:#9a5126"><div style="width:76%;height:76%">${svg.replace(/<rect[^>]*\/>/, "")}</div></div>`
       : svg;
     await page.setContent(
       `<!doctype html><style>html,body{margin:0;width:100%;height:100%;background:transparent}svg{display:block;width:100%;height:100%}</style>${body}`,
