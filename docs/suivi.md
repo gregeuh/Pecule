@@ -29,14 +29,16 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 53 : mode sombre en vrai noir (une vieille règle de `app/reference.css` peignait tout en bleu marine quand l’iPhone était en sombre).
 
+- PR 54 : écran de démarrage « pécule. » seul (maquette B) et icône en cuivre uni.
+
 ## En cours
 
-- PR « Démarrage sobre » (branche `demarrage-sobre`), maquette B de https://claude.ai/artifact/N1yhNEJSceXXP91P2JpxoM : l’écran de démarrage ne montre plus que « pécule. » en cuivre sur le fond de l’appli (gris chaud ou noir). L’icône passe en cuivre uni `#9a5126` (`public/favicon.svg`). Images régénérées : `npm run assets:launch` et `node scripts/generate-icons.mjs` (avec `PECULE_CHROMIUM_EXECUTABLE`).
+- PR « Barre jusqu’à la paie » (branche `barre-paie`), maquette C de https://claude.ai/artifact/Pqu7fTsrkXoTYdESB9NwAt : sous « Ce qu’il vous reste », une barre fine de la dernière paie à la prochaine (ou du 1er à la fin du mois), avec « Paie jeudi 31 décembre · dans 31 jours ». Calcul dans `lib/pay-period.ts` (tests `tests/pay-period.test.mjs`), affichage dans `app/home-hero.tsx`, vérifié dans `tests/e2e/lisible.mjs`.
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
 
-- Anneau « J−2 » à côté du disponible.
+- Rien en attente : demander à la propriétaire ce qu’elle veut ensuite.
 
 ## À faire ensuite (proposé, pas encore validé)
 

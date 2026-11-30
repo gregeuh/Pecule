@@ -47,6 +47,15 @@ try {
       assert.equal(await page.locator(".home-tile-goal-line").count() > 0, true, "goals on the savings tile");
     }
 
+    // Under the amount, a thin bar says when the pay comes (or the end of the month).
+    const period = page.locator(".home-hero-period-text");
+    assert.match(
+      (await period.innerText()).replace(/\s+/g, " "),
+      /^(Paie|Fin du mois) \S+ \d+( \S+)? (dans \d+ jours|demain|aujourd’hui)$/i,
+    );
+    const fill = await page.locator(".home-hero-track > span").evaluate((e) => e.getBoundingClientRect().width);
+    assert(fill > 0, "the bar shows how far the period has gone");
+
     // Opérations: one plate, day totals only for several operations, quick filters.
     await nav.getByRole("button", { name: /^Opérations/ }).click();
     const list = page.locator(".transactions-card .date-blocks");

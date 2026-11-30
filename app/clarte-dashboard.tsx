@@ -508,6 +508,8 @@ export default function ClarteDashboard(p: Props) {
       daily={o.daily}
       until={periodEnd}
       untilPayday={untilPayday}
+      today={p.today}
+      nextPayday={o.salary?.date ?? null}
       tone={showSignal ? signal.tone : null}
       hidden={p.hidden}
       savedCents={b.goals.reduce((sum, g) => sum + g.saved, 0)}
