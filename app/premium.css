@@ -66,3 +66,12 @@
 /* The settings footer: only the word mark keeps the logo font. */
 :root .settings-brand small { font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif); }
 
+
+/* Home: a thin bar under « Ce qu'il vous reste », from the last pay to the next (maquette C). */
+:root .home-hero .home-hero-period { align-self: stretch; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 2px; }
+:root .home-hero .home-hero-track { display: block; height: 6px; border-radius: 3px; background: var(--surface-inset); overflow: hidden; }
+:root[data-theme="dark"] .home-hero .home-hero-track { background: var(--glass-tint); }
+:root .home-hero .home-hero-track > span { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--blue); }
+:root .home-hero .home-hero-period-text { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+:root .home-hero .home-hero-period-text > span::first-letter { text-transform: uppercase; }
+:root .home-hero .home-hero-period-text b { color: var(--blue); font-weight: 700; white-space: nowrap; }
