@@ -37,11 +37,15 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 57 : saisie d’une opération (catégories en icônes à toucher) et fiche de détail à lire (`app/operation-summary.tsx`, `app/operations.css`).
 
+- PR 58 : Équilibre 50/30/20 et Comptes façon iPhone (`app/pages.css`).
+
 ## En cours
 
-- PR « Équilibre et Comptes » (branche `equilibre-et-comptes`), maquettes 3 et 4 de https://claude.ai/artifact/QK42adLrTT1H2Cp2iBNSCK (styles dans `app/pages.css`) :
-  - Équilibre : le mois, une carte « Revenus du mois » avec une barre partagée 50 / 30 / 20, puis une ligne par part (montant, repère, marge). Calcul et « Ajuster ma répartition » inchangés.
-  - Comptes : le total en grand, « Virement entre comptes », chaque compte en carte de couleur (façon Wallet) avec ses outils dessous (vérifier, activité, ajuster le solde, supprimer). Les cartes sont les unes sous les autres, pas empilées comme sur la maquette, pour garder leurs outils.
+- PR « Renfort depuis l’épargne » (branche `renfort-epargne`), maquettes https://claude.ai/artifact/Q1pe9hX87rWGUJ9LQhfdoM :
+  - `lib/savings-bridge.ts` : jour par jour jusqu’à la paie, le solde prévu de chaque compte courant ; s’il passe sous zéro et qu’un livret peut couvrir, trois montants (juste éviter le découvert, garder le seuil de confort, compte rond) et la date (veille du premier jour négatif). Tests `tests/savings-bridge.test.mjs`.
+  - Accueil : carte « Combler avec votre livret ? » (`app/month-assist.tsx`), « Plutôt décaler des dépenses » ouvre l’aide existante. Fenêtre « Combler le mois » (`app/savings-bridge-sheet.tsx`) qui enregistre un virement livret → compte.
+  - Les virements de renfort sont reconnus par leur note (`BRIDGE_NOTE`), pas par un nouveau champ : à la paie suivante, la carte « Votre paie est arrivée » propose de les remettre (`REPAY_NOTE`).
+  - Test de bout en bout `npm run test:e2e:renfort` (ajouté à la CI).
 - Pas encore fait (saisie et fiche) : « Toujours classer en … » depuis la fiche, l’état « vérifiée sur le relevé ».
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 

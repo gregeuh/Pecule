@@ -54,6 +54,7 @@
     "test:e2e:statement": "node tests/e2e/statement-check.mjs",
     "test:e2e:lisible": "node tests/e2e/lisible.mjs",
     "test:e2e:reglages": "node tests/e2e/reglages.mjs",
+    "test:e2e:renfort": "node tests/e2e/renfort.mjs",
     "format": "prettier --write \"{app,lib,tests,scripts}/**/*.{ts,tsx,mts,mjs}\"",
     "format:check": "prettier --check \"{app,lib,tests,scripts}/**/*.{ts,tsx,mts,mjs}\"",
     "install:ci": "npm ci --include=dev --include=optional"

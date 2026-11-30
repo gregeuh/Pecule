@@ -2,9 +2,12 @@
 import { useId, useState, useSyncExternalStore } from "react";
 import FoldButton from "./fold-button";
 import { useCollapsed } from "./use-collapsed";
-import { CalendarClock, PiggyBank } from "lucide-react";
+import { ArrowUp, CalendarClock, PiggyBank } from "lucide-react";
 import { money, shortDate, type Budget, type Transaction } from "../lib/budget";
-import { paydaySavings, tightPeriod, type PaydayPlan } from "../lib/month-assist";
+import { paydaySalary, paydaySavings, tightPeriod, type PaydayPlan } from "../lib/month-assist";
+import { bridgeOutstanding, savingsBridge, type SavingsBridge } from "../lib/savings-bridge";
+
+export type BridgeOwed = NonNullable<ReturnType<typeof bridgeOutstanding>>;
 
 type Tight = NonNullable<ReturnType<typeof tightPeriod>>;
 
@@ -27,56 +30,72 @@ export default function MonthAssist({
   busy,
   onPaydaySavings,
   onPostpone,
+  onBridge,
 }: {
   budget: Budget;
   today: string;
   hidden: boolean;
   busy: boolean;
-  onPaydaySavings: (plan: PaydayPlan) => void;
+  onPaydaySavings: (plan: PaydayPlan | null, owed: BridgeOwed | null) => void;
   onPostpone: (item: Transaction, date: string) => void;
+  /** Opens « Combler le mois » (a top-up from savings). */
+  onBridge: () => void;
 }) {
   const stored = useSyncExternalStore(subscribeNothing, readLater, () => "");
   const [dismissed, setLater] = useState("");
+  const [postpone, setPostpone] = useState(false);
   const later = dismissed || stored;
   if (hidden) return null;
   const plan = paydaySavings(budget, today);
+  const salary = plan?.salary ?? paydaySalary(budget, today);
+  const owed = salary ? bridgeOutstanding(budget, today) : null;
   const tight = tightPeriod(budget, today);
-  const showPayday = plan && later !== plan.salary.id;
-  if (!showPayday && !tight) return null;
+  const bridge = savingsBridge(budget, today);
+  const showPayday = salary && (plan || owed) && later !== salary.id;
+  const showTight = tight && (!bridge || postpone);
+  if (!showPayday && !tight && !bridge) return null;
   return (
     <div className="month-assist">
+      {bridge && <BridgeCard bridge={bridge} busy={busy} onBridge={onBridge} onPostpone={tight && !postpone ? () => setPostpone(true) : undefined} />}
       {showPayday && (
         <PaydayCard
+          salaryId={salary.id}
+          owed={owed}
           plan={plan}
           busy={busy}
           onPaydaySavings={onPaydaySavings}
           onLater={() => {
-            setLater(plan.salary.id);
+            setLater(salary.id);
             try {
-              localStorage.setItem(LATER_KEY, plan.salary.id);
+              localStorage.setItem(LATER_KEY, salary.id);
             } catch {}
           }}
         />
       )}
-      {tight && <TightCard tight={tight} busy={busy} onPostpone={onPostpone} />}
+      {showTight && <TightCard tight={tight} busy={busy} onPostpone={onPostpone} />}
     </div>
   );
 }
 
 function PaydayCard({
+  salaryId,
   plan,
+  owed,
   busy,
   onPaydaySavings,
   onLater,
 }: {
-  plan: PaydayPlan;
+  salaryId: string;
+  plan: PaydayPlan | null;
+  owed: BridgeOwed | null;
   busy: boolean;
-  onPaydaySavings: (plan: PaydayPlan) => void;
+  onPaydaySavings: (plan: PaydayPlan | null, owed: BridgeOwed | null) => void;
   onLater: () => void;
 }) {
   const body = useId();
   const title = "Votre paie est arrivée";
-  const [collapsed, toggle] = useCollapsed("payday", plan.salary.id);
+  const [collapsed, toggle] = useCollapsed("payday", salaryId);
+  const total = (plan?.total ?? 0) + (owed?.amount ?? 0);
   return (
     <section className="month-assist-card" data-collapsed={collapsed || undefined} aria-labelledby="payday-title">
       <div className="month-assist-heading">
@@ -87,15 +106,23 @@ function PaydayCard({
           <h2 id="payday-title">{title}</h2>
           <p>
             {collapsed
-              ? `Mettre ${money(plan.total)} de côté ?`
-              : "Mettre de côté ce que vous aviez prévu pour vos objectifs ?"}
+              ? `Mettre ${money(total)} de côté ?`
+              : owed
+                ? `Vous aviez sorti ${money(owed.amount)} du ${owed.source.name}. Les remettre maintenant ?`
+                : "Mettre de côté ce que vous aviez prévu pour vos objectifs ?"}
           </p>
         </div>
         <FoldButton collapsed={collapsed} title={title} controls={body} onToggle={toggle} />
       </div>
       <div id={body} hidden={collapsed} className="month-assist-body">
         <ul>
-          {plan.items.map(({ goal, amount }) => (
+          {owed && (
+            <li>
+              <span>Remettre sur le {owed.source.name}</span>
+              <b>{money(owed.amount)}</b>
+            </li>
+          )}
+          {(plan?.items ?? []).map(({ goal, amount }) => (
             <li key={goal.id}>
               <span>{goal.name}</span>
               <b>{money(amount)}</b>
@@ -103,11 +130,12 @@ function PaydayCard({
           ))}
         </ul>
         <p className="month-assist-note">
-          De {plan.from.name} vers {plan.to.name}. Pécule l’enregistre ; le virement reste à faire à votre banque.
+          De {(plan?.from ?? owed!.to).name} vers {(plan?.to ?? owed!.source).name}. Pécule l’enregistre ; le
+          virement reste à faire à votre banque.
         </p>
         <div className="month-assist-actions">
-          <button type="button" className="primary" disabled={busy} onClick={() => onPaydaySavings(plan)}>
-            Mettre {money(plan.total)} de côté
+          <button type="button" className="primary" disabled={busy} onClick={() => onPaydaySavings(plan, owed)}>
+            Mettre {money(total)} de côté
           </button>
           <button type="button" className="month-assist-later" onClick={onLater}>
             Plus tard
@@ -184,6 +212,59 @@ function TightCard({
           Décaler ne change que la prévision dans Pécule. Si un prélèvement doit vraiment attendre, voyez-le avec
           l’organisme concerné.
         </p>
+      </div>
+    </section>
+  );
+}
+
+function BridgeCard({
+  bridge,
+  busy,
+  onBridge,
+  onPostpone,
+}: {
+  bridge: SavingsBridge;
+  busy: boolean;
+  onBridge: () => void;
+  onPostpone?: () => void;
+}) {
+  const first = bridge.options[0];
+  const after = bridge.sourceBalance - first.amount;
+  return (
+    <section className="month-assist-card savings-bridge-card" aria-labelledby="bridge-title">
+      <div className="month-assist-heading">
+        <span className="month-assist-icon savings-bridge-icon" aria-hidden="true">
+          <ArrowUp size={19} />
+        </span>
+        <div>
+          <h2 id="bridge-title">Combler avec votre {bridge.source.name.toLowerCase().startsWith("livret") ? "livret" : "épargne"} ?</h2>
+          <p>
+            Le <b>{shortDate(bridge.lowestDate)}</b>
+            {bridge.cause ? `, après « ${bridge.cause} »,` : ","} votre {bridge.account.name} passerait à{" "}
+            <b className="savings-bridge-negative">{money(bridge.lowest, false)}</b>. Virer <b>{money(first.amount, false)}</b>{" "}
+            depuis le {bridge.source.name}{" "}
+            {bridge.firstNegative > bridge.by ? `avant le ${shortDate(bridge.firstNegative)}` : "dès aujourd’hui"} suffit à
+            l’éviter.
+          </p>
+        </div>
+      </div>
+      <div className="month-assist-body">
+        <p className="savings-bridge-preview">
+          <span>{bridge.source.name}</span>
+          <span>
+            {money(bridge.sourceBalance, false)} → <b>{money(after, false)}</b>
+          </span>
+        </p>
+        <div className="month-assist-actions">
+          <button type="button" className="primary" disabled={busy} onClick={onBridge}>
+            Prévoir ce virement
+          </button>
+          {onPostpone && (
+            <button type="button" className="month-assist-later" onClick={onPostpone}>
+              Plutôt décaler des dépenses
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

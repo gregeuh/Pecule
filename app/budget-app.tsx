@@ -108,6 +108,8 @@ import AccountsPage from "./accounts-page";
 import GoalsPage from "./goals-page";
 import GlobalSearch from "./global-search";
 import { postponeExpense, recordPaydaySavings } from "../lib/month-assist";
+import { recordBridgeRepay, recordSavingsBridge } from "../lib/savings-bridge";
+import SavingsBridgeSheet from "./savings-bridge-sheet";
 import RecurringPage from "./recurring-page";
 import GoalEditor from "./goal-editor";
 import RuleEditor from "./rule-editor";
@@ -189,6 +191,7 @@ const modalTitles: Record<
   "not-on-statement": "Pas sur votre relevé",
   "past-recurrences": "Quand compter une récurrence ?",
   "savings-setup": "Ranger dans le livret",
+  "savings-bridge": "Combler le mois",
   actions: "Ajouter",
   transfer: "Enregistrer un virement",
   contribution: "Faire grandir votre projet",
@@ -1757,12 +1760,16 @@ function BudgetAppContent({ user }: BudgetAppProps) {
             {page === "overview" && (
               <ClarteDashboard
                 onSearch={() => open({ type: "search" })}
-                onPaydaySavings={(plan) =>
+                onPaydaySavings={(plan, owed) => {
+                  let next = b;
+                  if (owed) next = recordBridgeRepay(next, owed, owed.to, today, uid);
+                  if (plan) next = recordPaydaySavings(next, plan, today, uid);
                   void save(
-                    recordPaydaySavings(b, plan, today, uid),
-                    `${money(plan.total)} mis de côté pour vos objectifs.`,
-                  )
-                }
+                    next,
+                    `${money((plan?.total ?? 0) + (owed?.amount ?? 0))} mis de côté${owed ? `, dont ${money(owed.amount)} remis sur le ${owed.source.name}` : " pour vos objectifs"}.`,
+                  );
+                }}
+                onBridge={() => open({ type: "savings-bridge" })}
                 onPostpone={(item, date) =>
                   void save(
                     postponeExpense(b, item, date),
@@ -2462,6 +2469,23 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                         setModal(null);
                     }}
                     onDelete={() => remove("rule", actionRule.id)}
+                  />
+                )}
+                {modal.type === "savings-bridge" && (
+                  <SavingsBridgeSheet
+                    budget={b}
+                    today={today}
+                    busy={busy}
+                    onClose={() => setModal(null)}
+                    onConfirm={async (bridge, amount, remind) => {
+                      if (
+                        await save(
+                          recordSavingsBridge(b, bridge, amount, bridge.by, remind, uid),
+                          `Virement de ${money(amount, false)} depuis le ${bridge.source.name} enregistré · pensez à le faire à votre banque.`,
+                        )
+                      )
+                        setModal(null);
+                    }}
                   />
                 )}
                 {modal.type === "home-layout" && (
