@@ -27,14 +27,16 @@ Dernière mise à jour : 29 novembre 2026 (après-midi).
 
 - PR 51 puis 52 : sur iPhone, « pécule. » se comporte comme l’en-tête de l’accueil sur toutes les pages (pas de bande, part avec la page).
 
+- PR 53 : mode sombre en vrai noir (une vieille règle de `app/reference.css` peignait tout en bleu marine quand l’iPhone était en sombre).
+
 ## En cours
 
-- PR « Vrai noir » (branche `vrai-noir`) : le mode sombre passe sur un fond noir `#000000`, cartes `#1c1b1a`. Une vieille règle de `app/reference.css` (`@media (prefers-color-scheme: dark)`, fond `#101827`) peignait tout en bleu marine quand l’iPhone était lui-même en sombre : retirée. Vérifié dans `tests/e2e/reglages.mjs` (contexte `colorScheme: dark`).
+- PR « Démarrage sobre » (branche `demarrage-sobre`), maquette B de https://claude.ai/artifact/N1yhNEJSceXXP91P2JpxoM : l’écran de démarrage ne montre plus que « pécule. » en cuivre sur le fond de l’appli (gris chaud ou noir). L’icône passe en cuivre uni `#9a5126` (`public/favicon.svg`). Images régénérées : `npm run assets:launch` et `node scripts/generate-icons.mjs` (avec `PECULE_CHROMIUM_EXECUTABLE`).
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
 
-- Anneau « J−2 » à côté du disponible, images de lancement encore aux anciennes couleurs (pêche).
+- Anneau « J−2 » à côté du disponible.
 
 ## À faire ensuite (proposé, pas encore validé)
 
