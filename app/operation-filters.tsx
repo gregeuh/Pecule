@@ -1,8 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
-import AnimatedDetails from "./animated-details";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, ChevronDown, Upload, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { dateISO, parseDate, type Account } from "../lib/budget";
 import { FormField, ValidatedForm } from "./validated-form";
 export type OperationFilterValues = { type: string; account: string; month: string };
@@ -140,17 +139,8 @@ export default function TransactionFilters({
   );
 }
 
-export function LedgerTools({ compact, children }: { compact: boolean; children: ReactNode }) {
-  return compact ? (
-    <AnimatedDetails className="ledger-tools">
-      <summary>
-        <Upload size={16} />
-        Importer et gérer les données
-        <ChevronDown size={17} />
-      </summary>
-      {children}
-    </AnimatedDetails>
-  ) : (
-    <div className="ledger-tools-desktop">{children}</div>
-  );
+/** Import, imports, transfers and export: shown under the search bar once « Importer et gérer les données » is tapped. */
+export function LedgerTools({ compact, open, children }: { compact: boolean; open: boolean; children: ReactNode }) {
+  if (compact) return open ? <div className="ledger-tools ledger-tools-open">{children}</div> : null;
+  return <div className="ledger-tools-desktop">{children}</div>;
 }

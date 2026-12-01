@@ -2,7 +2,7 @@
 import type { BudgetEditorProps } from "./budget-editor";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Check, Wallet, Trash2, Info, Repeat2 } from "lucide-react";
-import { shortDate } from "../lib/budget";
+import { shortDate, type Transaction } from "../lib/budget";
 import { captureAccount } from "../lib/capture";
 import { transactionRecurrence } from "../lib/transaction-recurrence";
 import { bankLabelOf } from "../lib/readable-label";
@@ -36,6 +36,7 @@ type Props = BudgetEditorProps & {
   noteDraftOpen: boolean;
   openFavorite: ComponentProps<typeof QuickOperationForm>["onFavorite"];
   m: (n: number, decimals?: boolean, signed?: boolean) => string;
+  onAlwaysClassify?: (item: Transaction) => void;
 };
 /** Presentation only: the app retains financial writes and conflict recovery. */
 export default function OperationEditor({
@@ -59,6 +60,7 @@ export default function OperationEditor({
   noteDraftOpen,
   openFavorite,
   m,
+  onAlwaysClassify,
 }: Props) {
   // An existing operation opens as a card to read; « Modifier » shows the form.
   const [editing, setEditing] = useState(false);
@@ -163,6 +165,7 @@ export default function OperationEditor({
             });
           }}
           onDelete={() => remove("transaction", modal.item!.id)}
+          onAlwaysClassify={onAlwaysClassify && (() => onAlwaysClassify(modal.item!))}
           onRule={(target) =>
             "item" in target
               ? open({ type: "rule", item: target.item })

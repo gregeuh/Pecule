@@ -57,7 +57,8 @@
     "test:e2e:renfort": "node tests/e2e/renfort.mjs",
     "format": "prettier --write \"{app,lib,tests,scripts}/**/*.{ts,tsx,mts,mjs}\"",
     "format:check": "prettier --check \"{app,lib,tests,scripts}/**/*.{ts,tsx,mts,mjs}\"",
-    "install:ci": "npm ci --include=dev --include=optional"
+    "install:ci": "npm ci --include=dev --include=optional",
+    "test:e2e:fiche": "node tests/e2e/fiche.mjs"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-web": "^0.81.0",

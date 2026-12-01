@@ -24,7 +24,6 @@ function dateLabel(date: string, today: string) {
 
 export type TransactionsPageProps = {
   budget: Budget;
-  o: { total: number };
   today: string;
   hidden: boolean;
   compact: boolean;
@@ -50,7 +49,6 @@ export type TransactionsPageProps = {
 /** Opérations: month ledger with filters, search, totals and spending insights. */
 export default function TransactionsPage({
   budget: b,
-  o,
   today,
   hidden,
   compact,
@@ -72,12 +70,13 @@ export default function TransactionsPage({
   exportCSV,
 }: TransactionsPageProps) {
   /** Quick filters above the list: everything, big spends, subscriptions, or what Pécule added itself. */
-  const [quick, setQuick] = useState<"all" | "big" | "subs" | "added">("all");
+  const [quick, setQuick] = useState<"all" | "spent" | "coming" | "added">("all");
+  const [toolsOpen, setToolsOpen] = useState(false);
   const quickMatch = (t: Transaction) =>
-    quick === "big"
-      ? t.amount <= -2000
-      : quick === "subs"
-        ? t.category === "Abonnements"
+    quick === "spent"
+      ? t.amount < 0 && t.date <= today
+      : quick === "coming"
+        ? t.date > today
         : quick === "added"
           ? addedByPecule(t) && t.date <= today
           : true;
@@ -139,6 +138,7 @@ export default function TransactionsPage({
     today,
   );
   const monthName = parseDate(month + "-01").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const shortMonth = month.slice(0, 4) === today.slice(0, 4) ? monthName.replace(/ \d{4}$/, "") : monthName;
   return (
     <>
       {accountFilter !== "all" && b.accounts.some((a) => a.id === accountFilter) && (
@@ -153,18 +153,14 @@ export default function TransactionsPage({
           </button>
         </section>
       )}
-      <section className="metric-strip">
+      <section className="metric-strip ops-month" aria-label={`Totaux de ${monthName}`}>
         <div>
-          <span>Revenus reçus · {monthName}</span>
+          <span>Entré en {shortMonth}</span>
           <strong className={monthIncome > 0 ? "positive" : undefined}>{m(monthIncome, true, true)}</strong>
         </div>
         <div>
-          <span>Dépenses enregistrées · {monthName}</span>
-          <strong>{m(monthSpent)}</strong>
-        </div>
-        <div>
-          <span>Solde actuel des comptes courants</span>
-          <strong>{m(o.total)}</strong>
+          <span>Sorti en {shortMonth}</span>
+          <strong>{m(monthSpent ? -monthSpent : 0, true, true)}</strong>
         </div>
       </section>
       <section ref={operationMotion} className="card transactions-card">
@@ -199,12 +195,23 @@ export default function TransactionsPage({
               aria-haspopup="dialog"
               onClick={() => open({ type: "filters" })}
             >
-              <Funnel size={17} />
-              Filtrer{filterCount > 0 && <span className="filter-count">{filterCount}</span>}
+              <Funnel size={19} aria-hidden="true" />
+              {filterCount > 0 && <span className="filter-count">{filterCount}</span>}
+            </button>
+          )}
+          {compact && (
+            <button
+              type="button"
+              className="secondary ledger-tools-trigger"
+              aria-label="Importer et gérer les données"
+              aria-expanded={toolsOpen}
+              onClick={() => setToolsOpen((v) => !v)}
+            >
+              <Upload size={19} aria-hidden="true" />
             </button>
           )}
         </div>
-        <LedgerTools compact={compact}>
+        <LedgerTools compact={compact} open={toolsOpen}>
           <div className="toolbar-actions">
             <button type="button" className="secondary compact" onClick={() => open({ type: "import" })}>
               <Upload size={15} />
@@ -290,14 +297,14 @@ export default function TransactionsPage({
           ).length;
           const chips: [typeof quick, string][] = [
             ["all", "Tout"],
-            ["big", "Plus de 20 €"],
-            ["subs", "Abonnements"],
+            ["spent", "Dépenses"],
+            ["coming", "À venir"],
             ...(added > 0 || quick === "added"
               ? [["added", `Ajoutées par Pécule · ${added}`] as [typeof quick, string]]
               : []),
           ];
           return (
-            <div className="origin-filter" role="group" aria-label="Afficher">
+            <div className="origin-filter ops-segments" role="group" aria-label="Afficher">
               {chips.map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={quick === id} onClick={() => setQuick(id)}>
                   {id === "added" && <Sparkles size={14} aria-hidden="true" />}

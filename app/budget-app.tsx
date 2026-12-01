@@ -81,7 +81,7 @@ import {
 import PendingOperations from "./pending-operations";
 import { useModalViewport } from "./use-modal-viewport";
 import { BudgetSync, BudgetRequestError } from "../lib/budget-sync";
-import { rememberCategory } from "../lib/category-rules";
+import { categoryIdentity, classifyAlways, rememberCategory } from "../lib/category-rules";
 import ReadableNamesSheet from "./readable-names-sheet";
 import HomeLayoutEditor from "./home-layout-editor";
 import NotOnStatementSheet from "./not-on-statement-sheet";
@@ -1862,7 +1862,6 @@ function BudgetAppContent({ user }: BudgetAppProps) {
             {page === "transactions" && (
               <TransactionsPage
                 budget={b}
-                o={o}
                 today={today}
                 hidden={hidden}
                 compact={compact}
@@ -2716,6 +2715,12 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                     noteDraftOpen={!!drafts?.get(modalKey(modal))?.note?.[0]}
                     openFavorite={openFavorite}
                     m={m}
+                    onAlwaysClassify={(item) =>
+                      save(
+                        classifyAlways(b, item),
+                        `« ${categoryIdentity(item.label, item.merchantId).title} » ira toujours dans ${item.category}.`,
+                      )
+                    }
                   />
                 )}
                 {modal.type === "account" && (

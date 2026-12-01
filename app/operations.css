@@ -130,3 +130,20 @@
   background: var(--surface-inset); font-size: 14px; color: var(--muted);
 }
 :root .savings-bridge-card .savings-bridge-preview b { color: var(--ink); }
+
+/* 8 · La fiche : « Vérifiée sur le relevé » and « Toujours classer … ? » (maquettes 5 à 8). */
+:root .modal .operation-summary-head .operation-verified {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 12px; border-radius: 99px;
+  background: color-mix(in srgb, var(--green) 14%, var(--card)); color: color-mix(in srgb, var(--green) 62%, var(--ink));
+  font-size: 14px; font-weight: 600;
+}
+:root .modal .classify-suggestion {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px;
+  background: color-mix(in srgb, var(--blue) 9%, var(--card));
+}
+:root .modal .classify-suggestion p { margin: 0; }
+:root .modal .classify-suggestion-title { font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+:root .modal .classify-suggestion-detail { font-size: 14px; color: var(--muted); }
+:root .modal .classify-suggestion-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+:root .modal .classify-suggestion-actions button { min-height: 44px; border-radius: 99px; font-size: 15px; }
+:root .modal .classify-suggestion-actions .secondary { background: var(--card); color: var(--ink); }

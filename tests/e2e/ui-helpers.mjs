@@ -24,8 +24,8 @@ export async function revealHomeDetails(page) {
  if(await panel.count()&&!await panel.evaluate(n=>n.open))await panel.locator(':scope > summary').click();
 }
 export async function revealLedgerTools(page) {
- const panel=page.locator('.ledger-tools');
- if(await panel.count()&&!await panel.evaluate(n=>n.open))await panel.locator(':scope > summary').click();
+ const trigger=page.locator('.ledger-tools-trigger');
+ if(await trigger.count()&&await trigger.getAttribute('aria-expanded')!=='true')await trigger.click();
 }
 export async function chooseOperationType(page,name) {
  const trigger=page.locator('.operation-filter-trigger');
