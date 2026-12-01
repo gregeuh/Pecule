@@ -43,20 +43,19 @@ Dernière mise à jour : 1er décembre 2026.
 
 - PR 60 : Opérations plus calmes (Entré/Sorti, onglets Tout · Dépenses · À venir, total par jour) et fiche (« Vient de votre relevé » / « Vérifiée sur le relevé », « Toujours classer … ? »). Test `npm run test:e2e:fiche`.
 
+- PR 61 : conseils UX animés partout (pulsation des confirmations et des choix, pages qui grandissent depuis la carte touchée, œil flouté et montants dévoilés, fenêtre qui se ferme tout de suite si le serveur tarde). Test `npm run test:e2e:ux-motion`.
+
 ## En cours
 
-- PR « Conseils UX animés » (branche `animations-ux`), d’après une vidéo TikTok « 10 conseils UX » ; maquettes https://claude.ai/artifact/73Du5NoPqHjTA8Ez3kKdCR :
-  - A · pulsation : la confirmation « C’est enregistré » (et les autres) rebondit avec un halo ; le choix qu’on vient de toucher (réglages, thème, catégorie, montant à virer) fait un petit « pop » (`app/ux-motion.css`, marquage `data-just-chosen` posé au toucher car Safari ne donne pas le focus aux boutons).
-  - B · agrandir : une page ouverte depuis la page elle-même (tuile, carte, lien) grandit depuis l’élément touché (`expandFromTap` dans `app/ux-motion.ts`, branché sur `useViewMotion(page, true)`). La barre du bas et le menu latéral changent de page sans animation (conseil 7).
-  - C · l’œil : léger flou quand l’icône change, et les montants réaffichés se dévoilent de gauche à droite (`blurSwap`, `unveilAmounts`).
-  - D · seuil de Doherty : avec un compte connecté, si le serveur ne répond pas en 350 ms, la fenêtre se ferme quand même, la modification est déjà affichée et l’enregistrement finit en arrière-plan (« Synchronisation… » en haut). En cas d’échec : retour à l’état précédent avec un message, ou le panneau de reprise habituel. Un enregistrement suivant attend le précédent (`pendingWrite`).
-  - Tout est coupé avec « Réduire les animations ». Test `npm run test:e2e:ux-motion` (ajouté à la CI). D ne se teste qu’avec un compte connecté (pas couvert par les e2e de démo).
-  - Tests réparés pour le 1er du mois (date de référence du compte de démo = aujourd’hui) : `fiche.mjs` importe en mode « historique », `bank-tools.mjs` recule la date du compte d’un jour.
+- PR « D’ici la paie et Mon épargne » (branche `paie-epargne`), maquettes 6 et 7 de https://claude.ai/artifact/CprPhtixeQ8X4gehky9PTR :
+  - Récurrences : bloc « D’ici la paie » en tête (`app/payday-agenda.tsx`, calcul `lib/until-payday.ts`) : encore à payer jusqu’à la prochaine paie (ou la fin du mois), barre par catégorie (3 plus grosses + Autres), liste « Cette semaine » / « Plus tard », puis la paie en vert. Toucher une ligne ouvre sa récurrence.
+  - Mon épargne : le livret sur une carte blanche avec la barre « Réservé aux objectifs / Libre », puis les objectifs en cartes à anneau (`app/goal-card.tsx`) avec une phrase (`lib/goal-forecast.ts`) : « Prêt en juin à 125 €/mois », « En retard de 2 mois », « 100 €/mois pour décembre 2027 »… Les objectifs suivis à part ont les mêmes cartes, avec le bouton « Mettre de côté ». Puis mouvements du livret, historique et coussin.
+  - Tests `tests/paie-epargne.test.mjs` ; `tests/e2e/savings.mjs` vérifie les cartes, les phrases et le bloc « D’ici la paie ».
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit
 
-- Maquettes 6 « D’ici la paie » et 7 « Mon épargne » (https://claude.ai/artifact/CprPhtixeQ8X4gehky9PTR).
+- Rien en attente : demander à la propriétaire ce qu’elle veut ensuite.
 
 ## À faire ensuite (proposé, pas encore validé)
 
