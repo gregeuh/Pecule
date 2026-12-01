@@ -64,7 +64,7 @@ type Props = {
   onAccountForecast: (a: Account) => void;
   onTransfer: () => void;
   onImport: () => void;
-  onToggleHidden: () => void;
+  onToggleHidden: (button?: Element) => void;
   onSettings: () => void;
   onAdd: () => void;
   onCalculate: () => void;
@@ -422,7 +422,7 @@ export default function ClarteDashboard(p: Props) {
           className="icon-button"
           aria-label={p.hidden ? "Afficher les montants" : "Masquer les montants"}
           aria-pressed={p.hidden}
-          onClick={p.onToggleHidden}
+          onClick={(e) => p.onToggleHidden(e.currentTarget)}
         >
           <PrivacyShutter hidden={p.hidden} />
         </button>

@@ -135,6 +135,7 @@ import { useWalletGesture } from "./use-wallet-gesture";
 import WalletAccountDetail from "./wallet-account-detail";
 import { walletSurfaceStyles } from "../lib/wallet-presentation";
 import { useViewMotion } from "./use-view-motion";
+import { blurSwap, hasExpandOrigin, unveilAmounts } from "./ux-motion";
 import BudgetNotice from "./budget-notice";
 import { useModalMotion } from "./use-modal-motion";
 import {
@@ -402,6 +403,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const pendingDraftKey = useRef<string | undefined>(undefined);
   const saveLock = useRef(false),
     previousFocus = useRef<HTMLElement | null>(null);
+  /** A write still finishing in the background after its sheet closed. */
+  const pendingWrite = useRef<Promise<void> | null>(null);
   const [installPrompt, setInstallPrompt] = useState<{
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: string }>;
@@ -580,7 +583,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const depthSurface = useRef<HTMLDivElement>(null);
   const previewOpen = modal?.type === "operation-actions" || modal?.type === "account-actions";
   usePreviewDepth(previewOpen, depthSurface);
-  const viewMotion = useViewMotion(page);
+  const viewMotion = useViewMotion(page, true);
   const sheetGesture = useWalletGesture(dialogRef, () => {
     if (!saving && !conflict) setModal(null);
   });
@@ -588,7 +591,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const scrollToTop = () =>
     window.scrollTo({
       top: 0,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      // A page growing from a card starts at the top right away, so it grows from where the card was.
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || hasExpandOrigin() ? "instant" : "smooth",
     });
   const mobileNavigate = (target: Page, now: number) => {
     if (target !== page) {
@@ -608,6 +612,12 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     setSettingsView(view);
     setQuery("");
     scrollToTop();
+  };
+  /** The eye: its icon changes with a short blur, and amounts shown again are unveiled from the left. */
+  const toggleHidden = (button?: Element | null) => {
+    blurSwap(button?.querySelector("svg"));
+    setHidden(!hidden);
+    if (hidden) unveilAmounts();
   };
   const resetDirection = (value: Modal) => {
     if (value.type === "transaction")
@@ -718,6 +728,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     return { kind, receipt };
   }
   async function save(next: Budget, message = "C’est enregistré.", real = false, undoId?: string): Promise<boolean> {
+    // A save still finishing in the background (see below) goes first: the next one builds on it.
+    if (pendingWrite.current) await pendingWrite.current;
     if (saveLock.current || conflictRef.current || closingRef.current) return false;
     const draftKey = undoId
       ? undefined
@@ -821,82 +833,102 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     const saved = materialize(next, today);
     const base = sync.getBaseline() ?? emptyBudget(),
       preparationToken = offlinePreparationToken();
-    try {
+    // Seuil de Doherty: the change shows at once. When the server answers quickly nothing else changes; when it is
+    // slow, the sheet closes after ~350 ms and the write finishes in the background (« Synchronisation… » up top).
+    // A failure then brings the previous budget back with a message, or the usual recovery panel.
+    const shown = budget;
+    let slow = false;
+    setBudget(saved);
+    const write = writeBudget();
+    pendingWrite.current = write.then(() => undefined);
+    const outcome = await Promise.race([
+      write,
+      new Promise<"slow">((resolve) => setTimeout(() => resolve("slow"), 350)),
+    ]);
+    if (outcome !== "slow") return outcome;
+    slow = true;
+    return true;
+    async function writeBudget(): Promise<boolean> {
       try {
-        await sync.save(saved);
-      } catch (cause) {
-        if (!(cause instanceof BudgetRequestError) || cause.status !== 409) throw cause;
-        const latest = await sync.load();
-        if (!latest?.budget) throw cause;
-        const merged = mergeBudgets(materialize(base, today), saved, materialize(latest.budget, today));
-        {
+        try {
+          await sync.save(saved);
+        } catch (cause) {
+          if (!(cause instanceof BudgetRequestError) || cause.status !== 409) throw cause;
+          const latest = await sync.load();
+          if (!latest?.budget) throw cause;
+          const merged = mergeBudgets(materialize(base, today), saved, materialize(latest.budget, today));
+          {
+            conflictRef.current = true;
+            setConflictChoices({});
+            setConflict({
+              base: materialize(base, today),
+              local: saved,
+              remote: materialize(latest.budget, today),
+              items: merged.conflicts,
+              message,
+              undoId,
+            });
+            setError(
+              merged.conflicts.length
+                ? "Des modifications concernent les mêmes éléments. Choisissez la version à conserver."
+                : "",
+            );
+            return false;
+          }
+        }
+        if (draftKey) drafts?.clear(draftKey);
+        void prepareOffline(saved, preparationToken);
+        setBudget(saved);
+        setDemo(false);
+        setHasBudget(true);
+        if (inlineResult) setToast("");
+        else setToast(successMessage, true, kind, receipt, added);
+        // The sheet is already closed when the server was slow: no flight from it to the list.
+        if (!slow) await continuity();
+        return true;
+      } catch (e) {
+        if (!(e instanceof BudgetRequestError) || e.status >= 500) {
+          if (!undoId && user?.id && modal?.type === "transaction" && !modal.item) {
+            const entry = pendingCaptureIntent(base, saved, user.id);
+            if (entry) {
+              try {
+                await queueOperation(entry);
+                if (draftKey) drafts?.clear(draftKey);
+                await offline.refresh();
+                setToast("Connexion interrompue : opération conservée sur cet appareil, en attente de confirmation.");
+                return true;
+              } catch {
+                /* Keep the existing in-memory conflict recovery if local storage fails. */
+              }
+            }
+          }
+          // A lost response can follow a committed write. Retain the exact IDs for a safe retry.
+          const before = materialize(base, today);
           conflictRef.current = true;
           setConflictChoices({});
-          setConflict({
-            base: materialize(base, today),
-            local: saved,
-            remote: materialize(latest.budget, today),
-            items: merged.conflicts,
-            message,
-            undoId,
-          });
+          setConflict({ base: before, local: saved, remote: before, items: [], message, undoId });
           setError(
-            merged.conflicts.length
-              ? "Des modifications concernent les mêmes éléments. Choisissez la version à conserver."
-              : "",
+            "La sauvegarde n’a pas pu être confirmée. Votre saisie est conservée ; réessayez ici pour éviter un doublon.",
           );
           return false;
         }
-      }
-      if (draftKey) drafts?.clear(draftKey);
-      void prepareOffline(saved, preparationToken);
-      setBudget(saved);
-      setDemo(false);
-      setHasBudget(true);
-      if (inlineResult) setToast("");
-      else setToast(successMessage, true, kind, receipt, added);
-      await continuity();
-      return true;
-    } catch (e) {
-      if (!(e instanceof BudgetRequestError) || e.status >= 500) {
-        if (!undoId && user?.id && modal?.type === "transaction" && !modal.item) {
-          const entry = pendingCaptureIntent(base, saved, user.id);
-          if (entry) {
-            try {
-              await queueOperation(entry);
-              if (draftKey) drafts?.clear(draftKey);
-              await offline.refresh();
-              setToast("Connexion interrompue : opération conservée sur cet appareil, en attente de confirmation.");
-              return true;
-            } catch {
-              /* Keep the existing in-memory conflict recovery if local storage fails. */
-            }
+        if (e.status === 401 || e.status === 409) {
+          setLoadError(true);
+          if (e.status === 401) {
+            setSessionExpired(true);
+            await deactivateOfflineProfile().catch(() => {});
           }
         }
-        // A lost response can follow a committed write. Retain the exact IDs for a safe retry.
-        const before = materialize(base, today);
-        conflictRef.current = true;
-        setConflictChoices({});
-        setConflict({ base: before, local: saved, remote: before, items: [], message, undoId });
-        setError(
-          "La sauvegarde n’a pas pu être confirmée. Votre saisie est conservée ; réessayez ici pour éviter un doublon.",
-        );
+        const detail = e.message;
+        setBudget(shown);
+        setError(detail);
+        setToast(detail);
         return false;
+      } finally {
+        saveLock.current = false;
+        pendingWrite.current = null;
+        setSaving(false);
       }
-      if (e.status === 401 || e.status === 409) {
-        setLoadError(true);
-        if (e.status === 401) {
-          setSessionExpired(true);
-          await deactivateOfflineProfile().catch(() => {});
-        }
-      }
-      const detail = e.message;
-      setError(detail);
-      setToast(detail);
-      return false;
-    } finally {
-      saveLock.current = false;
-      setSaving(false);
     }
   }
   async function undoLastOperation() {
@@ -1612,9 +1644,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 title={hidden ? "Afficher les montants" : "Masquer les montants"}
                 aria-label={hidden ? "Afficher les montants" : "Masquer les montants"}
                 aria-pressed={hidden}
-                onClick={() => {
-                  setHidden(!hidden);
-                }}
+                onClick={(e) => toggleHidden(e.currentTarget)}
               >
                 <PrivacyShutter hidden={hidden} />
               </button>
@@ -1788,9 +1818,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 onAccountForecast={(a) => open({ type: "account-forecast", accountId: a.id })}
                 onTransfer={() => open({ type: "transfer" })}
                 onImport={() => open({ type: "import" })}
-                onToggleHidden={() => {
-                  setHidden(!hidden);
-                }}
+                onToggleHidden={(button) => toggleHidden(button)}
                 onSettings={() => navigate("settings")}
                 onAdd={() => (b.accounts.length ? open({ type: "transaction" }) : open({ type: "account" }))}
                 onCalculate={() => open({ type: "calculation" })}

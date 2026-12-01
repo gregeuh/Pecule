@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 30 novembre 2026.
+Dernière mise à jour : 1er décembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -41,12 +41,17 @@ Dernière mise à jour : 30 novembre 2026.
 
 - PR 59 : renfort depuis l’épargne (`lib/savings-bridge.ts`, carte « Combler avec votre livret ? », fenêtre « Combler le mois », proposition de remettre l’argent à la paie suivante). Test `npm run test:e2e:renfort`.
 
+- PR 60 : Opérations plus calmes (Entré/Sorti, onglets Tout · Dépenses · À venir, total par jour) et fiche (« Vient de votre relevé » / « Vérifiée sur le relevé », « Toujours classer … ? »). Test `npm run test:e2e:fiche`.
+
 ## En cours
 
-- PR « Opérations plus calmes et fiche » (branche `operations-calmes`), maquettes 5 et 8 de https://claude.ai/artifact/CprPhtixeQ8X4gehky9PTR :
-  - Opérations : deux petites cases « Entré » / « Sorti », recherche avec deux boutons ronds (filtres, importer et gérer), onglets Tout · Dépenses · À venir (et « Ajoutées par Pécule » quand il y en a), un total pour chaque jour, « Sélectionner plusieurs opérations » en bas de la liste. Sur iPhone, le « … » de chaque ligne ne se montre qu’au clavier ou à VoiceOver (le glissement fait la même chose).
-  - Fiche : badge « Vient de votre relevé bancaire » ou « Vérifiée sur le relevé du … » (opération importée ou associée à une ligne de relevé), et carte « Toujours classer … en … ? » (`classifySuggestion` / `classifyAlways` dans `lib/category-rules.ts`). « Juste celle-ci » est retenu sur l’appareil.
-  - Tests `tests/classify-always.test.mjs` et `npm run test:e2e:fiche` (ajouté à la CI).
+- PR « Conseils UX animés » (branche `animations-ux`), d’après une vidéo TikTok « 10 conseils UX » ; maquettes https://claude.ai/artifact/73Du5NoPqHjTA8Ez3kKdCR :
+  - A · pulsation : la confirmation « C’est enregistré » (et les autres) rebondit avec un halo ; le choix qu’on vient de toucher (réglages, thème, catégorie, montant à virer) fait un petit « pop » (`app/ux-motion.css`, marquage `data-just-chosen` posé au toucher car Safari ne donne pas le focus aux boutons).
+  - B · agrandir : une page ouverte depuis la page elle-même (tuile, carte, lien) grandit depuis l’élément touché (`expandFromTap` dans `app/ux-motion.ts`, branché sur `useViewMotion(page, true)`). La barre du bas et le menu latéral changent de page sans animation (conseil 7).
+  - C · l’œil : léger flou quand l’icône change, et les montants réaffichés se dévoilent de gauche à droite (`blurSwap`, `unveilAmounts`).
+  - D · seuil de Doherty : avec un compte connecté, si le serveur ne répond pas en 350 ms, la fenêtre se ferme quand même, la modification est déjà affichée et l’enregistrement finit en arrière-plan (« Synchronisation… » en haut). En cas d’échec : retour à l’état précédent avec un message, ou le panneau de reprise habituel. Un enregistrement suivant attend le précédent (`pendingWrite`).
+  - Tout est coupé avec « Réduire les animations ». Test `npm run test:e2e:ux-motion` (ajouté à la CI). D ne se teste qu’avec un compte connecté (pas couvert par les e2e de démo).
+  - Tests réparés pour le 1er du mois (date de référence du compte de démo = aujourd’hui) : `fiche.mjs` importe en mode « historique », `bank-tools.mjs` recule la date du compte d’un jour.
 - Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
 
 ## Pas encore construit

@@ -79,6 +79,7 @@ jobs:
           npm run test:e2e:reglages
           npm run test:e2e:renfort
           npm run test:e2e:fiche
+          npm run test:e2e:ux-motion
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

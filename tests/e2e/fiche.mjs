@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
-import { shiftDate, todayISO } from "../../lib/budget.ts";
+import { todayISO } from "../../lib/budget.ts";
 import { chromiumOptions, revealLedgerTools, waitForWallet } from "./ui-helpers.mjs";
 
 /**
@@ -59,7 +59,8 @@ try {
     await page.screenshot({ path: `${output}/${width}-${theme}-operations.png` });
 
     // Two lines from the bank with the same name, in two categories.
-    const day = shiftDate(todayISO(), -1);
+    // Today: on the 1st of the month, yesterday comes before the demo accounts were opened.
+    const day = todayISO();
     const rows = [`${day};QA Petit Zinc;-17,30;Restaurants;QA-ZINC-1`, `${day};QA Petit Zinc;-21,00;Autres;QA-ZINC-2`];
     await revealLedgerTools(page);
     await page.getByRole("button", { name: "Importer", exact: true }).click();
@@ -69,6 +70,8 @@ try {
       mimeType: "text/csv",
       buffer: Buffer.from("Date;Libellé;Montant;Catégorie;Référence\n" + rows.join("\n") + "\n"),
     });
+    // Lines already in the account's reference balance: true on the 1st of the month, harmless on other days.
+    await dialog.locator("select[name=bank-balance-mode]").selectOption("history");
     await dialog.getByRole("button", { name: /^Vérifier \d/ }).click();
     await page.locator(".bank-import-confirm input").check();
     await dialog.getByRole("button", { name: /^Importer \d+ opération/ }).click();
