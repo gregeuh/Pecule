@@ -6,6 +6,7 @@ import { transactionRecurrence } from "../lib/transaction-recurrence";
 import AnimatedDetails from "./animated-details";
 import Empty from "./budget-empty";
 import type { Modal } from "./budget-modal";
+import PaydayAgenda from "./payday-agenda";
 import RecurrenceCalendar from "./recurrence-calendar";
 import BudgetChecks from "./budget-checks";
 import RecurringItem, { type RuleState } from "./recurring-item";
@@ -40,6 +41,15 @@ export default function RecurringPage({
   const ruleState = (r: Rule): RuleState => (r.endDate && r.endDate < today ? "ended" : r.active ? "active" : "paused");
   return (
     <>
+      <PaydayAgenda
+        budget={b}
+        today={today}
+        m={m}
+        onOpen={(t) => {
+          const rule = b.rules.find((r) => r.id === t.ruleId);
+          if (rule) open({ type: "rule", item: rule });
+        }}
+      />
       <BudgetChecks budget={b} today={today} busy={busy} m={m} save={save} />
       <RecurrenceCalendar
         budget={b}

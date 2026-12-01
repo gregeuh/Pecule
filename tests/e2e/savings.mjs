@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { chromiumOptions, waitForWallet } from "./ui-helpers.mjs";
 
 /** Mon épargne from the livret: balance, envelopes from the former goals, monthly transfer, home tile, axe. */
 const origin = process.env.PECULE_E2E_BASE_URL || "http://127.0.0.1:3001";
+const output = process.env.PECULE_E2E_OUTPUT || "outputs/savings";
+await mkdir(output, { recursive: true });
 const browser = await chromium.launch(chromiumOptions);
 const axe = async (page) => {
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
@@ -14,6 +17,7 @@ const axe = async (page) => {
 };
 try {
   for (const [width, theme] of [
+    [390, "light"],
     [390, "dark"],
     [1440, "light"],
   ]) {
@@ -48,9 +52,12 @@ try {
     assert.deepEqual(await axe(page), [], `${width} savings setup: accessibility`);
     await setup.getByRole("button", { name: /^Ranger dans/ }).click();
     await setup.waitFor({ state: "detached" });
-    const list = page.locator(".savings-envelope-list");
-    assert.equal(await list.locator("li").count(), 3, "two envelopes and Libre");
-    assert.match(await list.innerText(), /Une escapade au soleil[\s\S]*Le coussin de sécurité[\s\S]*Libre/);
+    const list = page.locator(".savings-goal-grid");
+    assert.equal(await list.locator(".goal-tile").count(), 2, "two goals, as cards");
+    assert.match(await list.innerText(), /Une escapade au soleil[\s\S]*Le coussin de sécurité/);
+    assert.match(await page.locator(".savings-hero").innerText(), /Réservé aux objectifs[\s\S]*Libre/);
+    assert.equal(await list.locator(".goal-forecast").count(), 2, "each goal says when it will be ready");
+    await page.screenshot({ path: `${output}/${width}-${theme}-epargne.png`, fullPage: true });
     assert.match(await page.locator(".savings-transfer").innerText(), /350\s€ chaque mois/);
     assert.equal(await page.locator(".savings-loose-title").count(), 0, "nothing left apart");
     assert.deepEqual(await axe(page), [], `${width} envelopes: accessibility`);
@@ -59,6 +66,12 @@ try {
     await nav.getByRole("button", { name: mobile ? "Budget" : /^Récurrences/ }).click();
     if (mobile) await page.getByRole("navigation", { name: "Budget" }).getByRole("button", { name: "Récurrences" }).click();
     await page.getByText("Virement vers Livret d’épargne").first().waitFor();
+    // D'ici la paie: what is left to pay, by category, day by day, ending with the pay.
+    const agenda = page.locator(".payday-agenda");
+    assert.match(await agenda.innerText(), /D’ici la (paie|fin du mois)[\s\S]*Encore à payer/);
+    assert((await agenda.locator(".payday-row").count()) > 0, "payments listed by date");
+    assert.deepEqual(await axe(page), [], `${width} payday agenda: accessibility`);
+    await page.screenshot({ path: `${output}/${width}-${theme}-paie.png` });
 
     if (mobile) {
       await nav.getByRole("button", { name: "Accueil" }).click();

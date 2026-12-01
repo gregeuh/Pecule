@@ -14,8 +14,9 @@ import {
   savingsAccounts,
   transfersTo,
 } from "../lib/savings";
-import { walletColor, walletSurfaceStyles } from "../lib/wallet-presentation";
+import { walletColor } from "../lib/wallet-presentation";
 import type { Modal } from "./budget-modal";
+import GoalCard from "./goal-card";
 
 type Props = {
   budget: Budget;
@@ -38,7 +39,7 @@ export default function SavingsOverview({ budget: b, today, hidden, m, open }: P
   const change = monthChange(b, account.id, today);
   const growth = averageMonthlyGrowth(history);
   const spending = averageMonthlySpending(b, today);
-  const { list, balance, free } = envelopes(b, account, today);
+  const { list, balance, free, allocated } = envelopes(b, account, today);
   const cushion = cushionMonths(balance, spending);
   const target = spending * 3;
   const transfers = transfersTo(b, account.id);
@@ -65,87 +66,14 @@ export default function SavingsOverview({ budget: b, today, hidden, m, open }: P
         </div>
       )}
 
-      <section
-        className="savings-hero"
-        aria-label={`${account.name} : ${hidden ? "solde masqué" : m(balance)}`}
-        style={walletSurfaceStyles(account.color) as CSSProperties}
-      >
-        <span>{account.name} · solde aujourd’hui</span>
+      <section className="savings-hero" aria-label={`${account.name} : ${hidden ? "solde masqué" : m(balance)}`}>
+        <span>{account.name}</span>
         <strong>{m(balance)}</strong>
         {change !== 0 && (
-          <small>
-            {change > 0
-              ? `${m(change, false, true)} mis de côté en ${month}`
-              : `${m(-change, false)} sortis en ${month}`}
+          <small data-tone={change > 0 ? "up" : "down"}>
+            {change > 0 ? `${m(change, false, true)} ce mois-ci` : `${m(-change, false)} sortis en ${month}`}
           </small>
         )}
-      </section>
-
-      <section className="card savings-history">
-        <div className="savings-section-title">
-          <h2>{history.length > 1 ? `Les ${history.length} derniers mois` : "Mois après mois"}</h2>
-          {growth > 0 && <span>≈ {m(growth, false)} par mois</span>}
-        </div>
-        {history.length < 2 ? (
-          <p className="savings-empty">
-            Pécule suit ce livret depuis le {shortDate(account.openingDate)}. La courbe apparaîtra à la fin du mois.
-          </p>
-        ) : (
-          <div
-            className="savings-bars"
-            role="img"
-            aria-label={
-              hidden
-                ? "Évolution du solde masquée"
-                : `Solde de ${account.name} de ${monthName(history[0].month)} à ${monthName(history.at(-1)!.month)} : de ${m(history[0].balance, false)} à ${m(history.at(-1)!.balance, false)}`
-            }
-          >
-            {history.map((h, i) => (
-              <span key={h.month} data-current={i === history.length - 1 || undefined}>
-                <i
-                  style={{
-                    height: hidden ? "12%" : `${Math.max(6, ((h.balance - floor) / (highest - floor || 1)) * 100)}%`,
-                  }}
-                />
-                <small>{monthName(h.month)}</small>
-              </span>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {cushion !== null && (
-        <section className="card savings-cushion">
-          <span
-            className="savings-ring"
-            aria-hidden="true"
-            style={{ "--share": `${hidden ? 0 : Math.min(100, (cushion / 3) * 100)}%` } as CSSProperties}
-          >
-            <span>
-              <b>{hidden ? "•" : cushion.toLocaleString("fr-FR")}</b>
-              <small>mois</small>
-            </span>
-          </span>
-          <span>
-            <h2>Votre coussin de sécurité</h2>
-            <p>
-              {hidden
-                ? "Montants masqués."
-                : `Le livret couvre ${cushion.toLocaleString("fr-FR")} mois de vos dépenses. ${
-                    balance >= target
-                      ? "Vous dépassez les 3 mois conseillés."
-                      : `Objectif conseillé : 3 mois, soit encore ${m(target - balance, false)}.`
-                  }`}
-            </p>
-          </span>
-        </section>
-      )}
-
-      <section className="card savings-envelopes" aria-labelledby="envelopes-title">
-        <div className="savings-section-title">
-          <h2 id="envelopes-title">Mes enveloppes</h2>
-          <span>À quoi sert chaque part</span>
-        </div>
         {list.length > 0 && !hidden && (
           <span className="savings-share-bar" aria-hidden="true">
             {shares.map((s) => (
@@ -157,34 +85,33 @@ export default function SavingsOverview({ budget: b, today, hidden, m, open }: P
             ))}
           </span>
         )}
-        <ul className="savings-envelope-list">
-          {list.map((g) => (
-            <li key={g.id}>
-              <button type="button" onClick={() => open({ type: "goal", item: g })}>
-                <i aria-hidden="true" style={{ background: walletColor(g.color) }} />
-                <span>
-                  <strong>{g.name}</strong>
-                  <small>
-                    {g.target > 0
-                      ? `${m(g.saved, false)} sur ${m(g.target, false)}${g.deadline ? ` · ${shortDate(g.deadline)} ${g.deadline.slice(0, 4)}` : ""}`
-                      : "Sans montant visé"}
-                  </small>
-                </span>
-                <b>{m(g.saved, false)}</b>
-              </button>
-            </li>
-          ))}
-          <li data-free>
-            <span className="savings-envelope-free">
-              <i aria-hidden="true" />
-              <span>
-                <strong>Libre</strong>
-                <small>{list.length ? "Pas encore réparti" : "Tout le livret, pour l’instant"}</small>
-              </span>
-              <b>{m(free, false)}</b>
-            </span>
-          </li>
-        </ul>
+        {list.length > 0 && (
+          <span className="savings-hero-legend">
+            <span>Réservé aux objectifs {m(allocated, false)}</span>
+            <span>Libre {m(free, false)}</span>
+          </span>
+        )}
+      </section>
+
+      <section className="card savings-envelopes" aria-labelledby="envelopes-title">
+        <div className="savings-section-title">
+          <h2 id="envelopes-title">Mes objectifs</h2>
+          <span>Dans {account.name}</span>
+        </div>
+        {list.length > 0 && (
+          <ul className="goal-grid savings-goal-grid">
+            {list.map((g) => (
+              <GoalCard
+                key={g.id}
+                goal={g}
+                today={today}
+                hidden={hidden}
+                m={m}
+                onOpen={() => open({ type: "goal", item: g })}
+              />
+            ))}
+          </ul>
+        )}
         {free < 0 && !hidden && (
           <p className="savings-warning" role="status">
             Vos enveloppes dépassent le solde du livret de {m(-free, false)}. Touchez une enveloppe pour l’ajuster.
@@ -269,6 +196,66 @@ export default function SavingsOverview({ budget: b, today, hidden, m, open }: P
           </button>
         )}
       </section>
+      <section className="card savings-history">
+        <div className="savings-section-title">
+          <h2>{history.length > 1 ? `Les ${history.length} derniers mois` : "Mois après mois"}</h2>
+          {growth > 0 && <span>≈ {m(growth, false)} par mois</span>}
+        </div>
+        {history.length < 2 ? (
+          <p className="savings-empty">
+            Pécule suit ce livret depuis le {shortDate(account.openingDate)}. La courbe apparaîtra à la fin du mois.
+          </p>
+        ) : (
+          <div
+            className="savings-bars"
+            role="img"
+            aria-label={
+              hidden
+                ? "Évolution du solde masquée"
+                : `Solde de ${account.name} de ${monthName(history[0].month)} à ${monthName(history.at(-1)!.month)} : de ${m(history[0].balance, false)} à ${m(history.at(-1)!.balance, false)}`
+            }
+          >
+            {history.map((h, i) => (
+              <span key={h.month} data-current={i === history.length - 1 || undefined}>
+                <i
+                  style={{
+                    height: hidden ? "12%" : `${Math.max(6, ((h.balance - floor) / (highest - floor || 1)) * 100)}%`,
+                  }}
+                />
+                <small>{monthName(h.month)}</small>
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {cushion !== null && (
+        <section className="card savings-cushion">
+          <span
+            className="savings-ring"
+            aria-hidden="true"
+            style={{ "--share": `${hidden ? 0 : Math.min(100, (cushion / 3) * 100)}%` } as CSSProperties}
+          >
+            <span>
+              <b>{hidden ? "•" : cushion.toLocaleString("fr-FR")}</b>
+              <small>mois</small>
+            </span>
+          </span>
+          <span>
+            <h2>Votre coussin de sécurité</h2>
+            <p>
+              {hidden
+                ? "Montants masqués."
+                : `Le livret couvre ${cushion.toLocaleString("fr-FR")} mois de vos dépenses. ${
+                    balance >= target
+                      ? "Vous dépassez les 3 mois conseillés."
+                      : `Objectif conseillé : 3 mois, soit encore ${m(target - balance, false)}.`
+                  }`}
+            </p>
+          </span>
+        </section>
+      )}
+
     </div>
   );
 }

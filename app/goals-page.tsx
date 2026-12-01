@@ -1,10 +1,8 @@
 "use client";
 import InfoNote from "./info-note";
-import type { CSSProperties } from "react";
 import { Plus, Sparkles } from "lucide-react";
 import type { Budget } from "../lib/budget";
-import { walletColor } from "../lib/wallet-presentation";
-import { goalProgress } from "../lib/budget-presentation";
+import GoalCard from "./goal-card";
 import type { Modal } from "./budget-modal";
 import SavingsOverview from "./savings-overview";
 import { looseGoals, savingsAccounts } from "../lib/savings";
@@ -49,41 +47,18 @@ export default function GoalsPage({ budget: b, today, hidden, m, open }: GoalsPa
         </div>
       )}
       {goals.length > 0 && (
-        <ul className="goal-list">
-          {goals.map((g) => {
-            const { share, percent } = goalProgress(g.saved, g.target);
-            return (
-              <li className="goal-card goal-row" key={g.id}>
-                <span
-                  className="goal-ring"
-                  aria-hidden="true"
-                  style={{ "--share": `${hidden ? 0 : share}%`, "--item-color": walletColor(g.color) } as CSSProperties}
-                >
-                  <span>{hidden ? "•" : `${percent} %`}</span>
-                </span>
-                <button
-                  type="button"
-                  className="goal-row-open"
-                  aria-haspopup="dialog"
-                  onClick={() => open({ type: "goal-actions", goalId: g.id })}
-                >
-                  <strong>{g.name}</strong>
-                  <small>
-                    {m(g.saved, false)} sur {m(g.target, false)}
-                  </small>
-                </button>
-                <button
-                  type="button"
-                  className="secondary compact goal-row-give"
-                  aria-label={`Mettre de côté pour ${g.name}`}
-                  onClick={() => open({ type: "contribution", goal: g })}
-                >
-                  <Plus size={18} aria-hidden="true" />
-                  <span className="goal-row-give-label">Mettre de côté</span>
-                </button>
-              </li>
-            );
-          })}
+        <ul className="goal-list goal-grid">
+          {goals.map((g) => (
+            <GoalCard
+              key={g.id}
+              goal={g}
+              today={today}
+              hidden={hidden}
+              m={m}
+              onOpen={() => open({ type: "goal-actions", goalId: g.id })}
+              onGive={() => open({ type: "contribution", goal: g })}
+            />
+          ))}
         </ul>
       )}
       {!withSavings && (
