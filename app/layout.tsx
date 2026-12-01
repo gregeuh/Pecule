@@ -24,6 +24,7 @@ import "./premium.css";
 import "./settings.css";
 import "./operations.css";
 import "./pages.css";
+import "./ux-motion.css";
 import { launchBootstrap } from "../lib/launch-bootstrap";
 import { paletteBootstrap } from "../lib/appearance";
 import { launchImages } from "../lib/launch-images";

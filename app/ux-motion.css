@@ -1,0 +1,19 @@
+/* A · Une pulsation pour confirmer (maquettes « conseils UX animés »). Loaded last. */
+@media (prefers-reduced-motion: no-preference) {
+  /* « C'est enregistré » and the other confirmations: the picture bounces once, with a halo. */
+  .toast[data-success="true"] > .confirmation-art {
+    position: relative;
+    animation: pecule-confirm-pulse 480ms 120ms cubic-bezier(.3, 1.5, .5, 1) both;
+  }
+  .toast[data-success="true"] > .confirmation-art::after {
+    content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid var(--green);
+    opacity: 0; pointer-events: none; animation: pecule-confirm-ring 650ms 280ms ease-out both;
+  }
+  /* A choice just made (réglages, thème, catégorie, montant à virer…): its mark pops. Only the one just tapped. */
+  [role="radio"][aria-checked="true"][data-just-chosen] :is(.ios-check, .ios-mode-phone, .category-icon) {
+    animation: pecule-check-pop 380ms cubic-bezier(.3, 1.5, .5, 1) both;
+  }
+}
+@keyframes pecule-confirm-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes pecule-confirm-ring { 0% { transform: scale(.7); opacity: .6; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes pecule-check-pop { 0% { transform: scale(.55); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
