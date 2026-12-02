@@ -26,7 +26,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => { if (request.method() === 'PUT' && request.url().endsWith('/api/budget')) writes.push(request.url()); });
     await page.goto(origin);
-    await page.locator('.clarte-dashboard').waitFor();
+    await page.locator('.clarte-dashboard').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     const prefix = `${width}-${theme}`;
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
