@@ -35,14 +35,14 @@
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(120% 70% at 12% -10%, var(--glass-spec), transparent 52%);
 }
-:root .glass { position: relative; border-radius: 24px; }
+:root .glass { position: relative; border-radius: var(--radius-xl); }
 
 /* iPhone dock: a floating glass capsule; the active tab sits in a lens bubble that slides (NavigationIndicator). */
-:root .app-shell .mobile-dock .mobile-nav.floating-nav { border-radius: 30px; }
+:root .app-shell .mobile-dock .mobile-nav.floating-nav { border-radius: var(--radius-xl); }
 :root .app-shell .mobile-dock .mobile-nav.floating-nav > button { color: var(--muted); background: transparent; }
 :root .app-shell .mobile-dock .mobile-nav.floating-nav > button.active { color: var(--blue); }
 :root .app-shell .mobile-dock .navigation-indicator {
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, .72);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), 0 3px 10px var(--glass-shadow);
 }
@@ -71,11 +71,11 @@
   box-shadow: inset 0 1px 1px var(--glass-edge), 0 -10px 40px var(--glass-shadow);
   animation-timing-function: var(--motion-spring-out);
 }
-@media (max-width: 760px) { :root .modal-backdrop .modal { border-radius: 32px 32px 0 0; } }
+@media (max-width: 760px) { :root .modal-backdrop .modal { border-radius: var(--radius-xl) var(--radius-xl) 0 0; } }
 
 /* Desktop sidebar: a glass slab, lifted off the edges. */
 @media (min-width: 761px) {
-  :root .app-shell > .sidebar { inset: 12px auto 12px 12px; border-radius: 26px; }
+  :root .app-shell > .sidebar { inset: 12px auto 12px 12px; border-radius: var(--radius-xl); }
   :root .app-shell > .sidebar .nav-item.active { background: rgba(255, 255, 255, .6); color: var(--blue); }
   :root[data-theme="dark"] .app-shell > .sidebar .nav-item.active { background: rgba(255, 255, 255, .12); }
 }
@@ -99,13 +99,13 @@
 /* Réglages: the theme picker, six glass tiles with a live preview of each palette. */
 :root .theme-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; }
 @media (min-width: 1100px) { :root .theme-choices { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-:root .theme-choice { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; border-radius: 18px; }
-:root .theme-preview { position: relative; display: block; height: 64px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--motion-feedback) ease, transform var(--motion-press) ease-out; }
+:root .theme-choice { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; border-radius: var(--radius-l); }
+:root .theme-preview { position: relative; display: block; height: 64px; border-radius: var(--radius-l); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--motion-feedback) ease, transform var(--motion-press) ease-out; }
 :root .theme-preview > i { position: absolute; width: 60%; height: 70%; border-radius: 50%; filter: blur(10px); opacity: .9; }
 :root .theme-preview > i:nth-child(1) { left: -14%; top: -20%; }
 :root .theme-preview > i:nth-child(2) { right: -16%; top: 20%; }
 :root .theme-preview > i:nth-child(3) { left: 10%; bottom: -36%; }
-:root .theme-preview > b { position: absolute; left: 14%; right: 14%; bottom: 10px; height: 14px; border-radius: 99px; background: rgba(255, 255, 255, .62); box-shadow: inset 0 1px 1px #fff; }
+:root .theme-preview > b { position: absolute; left: 14%; right: 14%; bottom: 10px; height: 14px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, .62); box-shadow: inset 0 1px 1px #fff; }
 :root .theme-preview[data-preview="peche"] { background: #fbeee3; }
 :root .theme-preview[data-preview="lavande"] { background: #efeaff; }
 :root .theme-preview[data-preview="menthe"] { background: #e8f5ef; }
@@ -113,7 +113,7 @@
 :root .theme-preview[data-preview="nuit"] { background: #1a1216; }
 :root .theme-preview[data-preview="nuit"] > b { background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3); }
 :root .theme-preview[data-preview="auto"] { background: linear-gradient(110deg, #fbeee3 50%, #1a1216 50%); }
-:root .theme-name { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px; color: var(--ink); font-size: 14px; font-weight: 600; }
+:root .theme-name { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px; color: var(--ink); font-size: var(--text-body); font-weight: 600; }
 :root .theme-choice:has(input:checked) .theme-preview { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--action-bg); }
 :root .theme-choice:has(input:focus-visible) .theme-preview { outline: 3px solid var(--blue); outline-offset: 3px; }
 :root .theme-choice:active .theme-preview { transform: scale(.96); }
@@ -147,9 +147,9 @@
 /* Lot 2: home hero, what is left to spend, first thing on the home. */
 :root .home-hero { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 18px; padding: 16px 16px 16px 18px; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
 :root .home-hero-text { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 6px; }
-:root .home-hero-label { color: var(--muted); font-size: 14px; font-weight: 700; }
+:root .home-hero-label { color: var(--muted); font-size: var(--text-body); font-weight: 700; }
 :root .home-hero-amount { font: 900 clamp(30px, 9vw, 38px)/1.05 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-:root .home-hero-pill { display: inline-flex; padding: 5px 11px; border-radius: 99px; background: var(--glass-tint); color: var(--green); font-size: 13px; font-weight: 800; }
+:root .home-hero-pill { display: inline-flex; padding: 5px 11px; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--green); font-size: var(--text-small); font-weight: 800; }
 :root .home-hero[data-tone="attention"] .home-hero-pill { background: var(--caution-bg); color: var(--caution-ink); }
 :root .home-hero[data-tone="negative"] .home-hero-pill { background: var(--error-bg); color: var(--error-ink); }
 :root .home-hero:not([data-tone]) .home-hero-pill { color: var(--muted); }
@@ -172,7 +172,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: inset 0 1px 1px var(--glass-edge), inset 0 -1px 1px rgba(255, 255, 255, .16), 0 10px 26px var(--glass-shadow);
 }
 :root .wallet-dashboard .wallet-account-forecasts { padding: 4px 14px; list-style: none; margin-top: 14px; }
@@ -182,26 +182,26 @@
 :root .wallet-dashboard .month-assist-card[data-tone] {
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow);
 }
 
 /* Account cards: same colour, glass sheen, lit edge, rounder. */
 :root .wallet-stack .wallet-card.clarte-account {
-  border-radius: 26px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(160deg, var(--wallet-reflect), transparent 55%), var(--wallet-color);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -1px 1px rgba(0, 0, 0, .08), 0 12px 26px var(--glass-shadow);
 }
 :root .wallet-card .wallet-card-balance { font-weight: 800; letter-spacing: -.02em; }
 
 /* Home tabs (Aperçu, Activité, Prévisions): a glass capsule with a sliding bubble. */
-:root .wallet-dashboard .wallet-tabs { gap: 2px; padding: 4px; border: 0; border-radius: 99px;
+:root .wallet-dashboard .wallet-tabs { gap: 2px; padding: 4px; border: 0; border-radius: var(--radius-pill);
   background: linear-gradient(160deg, color-mix(in srgb, var(--glass-base) calc(var(--glass-a) * 100%), transparent), color-mix(in srgb, var(--glass-base) calc(var(--glass-b) * 100%), transparent));
   -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
   box-shadow: inset 0 1px 1px var(--glass-edge), 0 8px 20px var(--glass-shadow); }
-:root .wallet-dashboard .wallet-tabs > button { flex: 1; padding: 0 8px; border-radius: 99px; font-size: 14px; font-weight: 800; }
+:root .wallet-dashboard .wallet-tabs > button { flex: 1; padding: 0 8px; border-radius: var(--radius-pill); font-size: var(--text-body); font-weight: 800; }
 :root .wallet-dashboard .wallet-tabs > button[aria-selected="true"]::after { display: none; }
-:root .wallet-dashboard .wallet-tabs > .navigation-indicator { border-radius: 99px; background: rgba(255, 255, 255, .72); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), 0 3px 10px var(--glass-shadow); }
+:root .wallet-dashboard .wallet-tabs > .navigation-indicator { border-radius: var(--radius-pill); background: rgba(255, 255, 255, .72); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), 0 3px 10px var(--glass-shadow); }
 :root .wallet-dashboard .wallet-tabs > .navigation-indicator::after { display: none; }
 :root[data-theme="dark"] .wallet-dashboard .wallet-tabs > .navigation-indicator { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .28); }
 
@@ -215,21 +215,21 @@
 
 /* Lot 2: the capture sheet. Type picker as a glass capsule with a bubble, a big centred amount,
    fields and balance preview in light glass, the coral gradient on the main action. */
-:root .modal .capture-type-picker { border-radius: 99px; padding: 4px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
-:root .modal .capture-type-picker label > span, :root .modal .capture-type-picker > button { border-radius: 99px; font-weight: 800; color: var(--muted); background: transparent; }
+:root .modal .capture-type-picker { border-radius: var(--radius-pill); padding: 4px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .modal .capture-type-picker label > span, :root .modal .capture-type-picker > button { border-radius: var(--radius-pill); font-weight: 800; color: var(--muted); background: transparent; }
 :root .modal .capture-type-picker input:checked + span { background: rgba(255, 255, 255, .8); color: var(--blue); box-shadow: inset 0 1px 1px #fff, 0 3px 10px var(--glass-shadow); }
 :root[data-theme="dark"] .modal .capture-type-picker input:checked + span { background: rgba(255, 255, 255, .16); color: var(--blue); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3); }
 :root .modal.capture-modal .capture-amount .amount-input input {
   text-align: center; font-weight: 900; font-size: 44px; letter-spacing: -.02em; padding-inline: 44px;
-  border: 0; border-radius: 22px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge);
+  border: 0; border-radius: var(--radius-xl); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge);
 }
 :root .modal.capture-modal .capture-amount .amount-input input:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
-:root .modal .operation-balance-preview { border-radius: 20px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .modal .operation-balance-preview { border-radius: var(--radius-xl); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
 :root .modal .operation-balance-preview[data-negative="true"] { background: var(--error-bg); }
 :root .modal :is(.field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea) {
-  border-radius: 16px; border-color: color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--glass-base) 55%, transparent);
+  border-radius: var(--radius-l); border-color: color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--glass-base) 55%, transparent);
 }
-:root .modal button.primary { border: 0; border-radius: 99px; background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
+:root .modal button.primary { border: 0; border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
 :root .modal button.primary:hover { background: linear-gradient(180deg, var(--action-from), var(--action-hover)); }
 :root .modal .capture-others > button { border: 0; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); font-weight: 700; }
 :root .modal-backdrop .modal > .modal-heading { background: color-mix(in srgb, var(--glass-solid) 92%, transparent); }
@@ -246,7 +246,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: inset 0 1px 1px var(--glass-edge), inset 0 -1px 1px rgba(255, 255, 255, .16), 0 10px 26px var(--glass-shadow);
 }
 :root .app-shell .metric-strip strong { font-weight: 800; }
@@ -255,7 +255,7 @@
 :root .app-shell .transactions-card .transaction-groups { padding-inline: 0; }
 /* Days are opaque glass (--glass-solid, lit edge, no blur): rows must stay opaque so swipe actions stay hidden
    behind them, and an opaque plate keeps rows and plate one surface. */
-:root .app-shell .transactions-card .date-block { padding: 4px 14px 6px; overflow: hidden; border-radius: 24px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
+:root .app-shell .transactions-card .date-block { padding: 4px 14px 6px; overflow: hidden; border-radius: var(--radius-xl); background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
 :root .app-shell .transactions-card .date-block { --card: var(--glass-solid); }
 :root .app-shell .transactions-card .date-block :is(.operation-gesture, .operation-more) { background-color: var(--glass-solid); }
 :root .app-shell .transactions-card .date-block .date-group { background: transparent; border: 0; padding-inline: 2px; }
@@ -265,7 +265,7 @@
 :root .app-shell .transactions-card .ledger-tools .toolbar { padding-inline: 0; }
 :root .app-shell .transactions-card .search-input,
 :root .modal .global-search-field {
-  border: 0; border-radius: 99px;
+  border: 0; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--glass-base) 60%, transparent);
   box-shadow: inset 0 1px 1px var(--glass-edge), 0 4px 14px var(--glass-shadow);
 }
@@ -273,17 +273,17 @@
 :root .app-shell .transactions-card .operation-filter-trigger,
 :root .app-shell .transactions-card .toolbar-actions > button,
 :root .app-shell .active-filters > button {
-  border: 0; border-radius: 99px; background: var(--glass-tint); color: var(--ink); font-weight: 700;
+  border: 0; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--ink); font-weight: 700;
   box-shadow: inset 0 1px 1px var(--glass-edge);
 }
 :root .app-shell .active-filters { border-bottom: 0; padding-inline: 2px; }
 
 /* Filter sheet: the type selector is a glass capsule with a bubble, like the capture sheet. */
-:root :is(.operation-filter-fields, .filter-bar) .segmented { padding: 4px; gap: 2px; border-radius: 99px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
-:root :is(.operation-filter-fields, .filter-bar) .segmented > button { border-radius: 99px; background: transparent; color: var(--muted); font-weight: 800; }
+:root :is(.operation-filter-fields, .filter-bar) .segmented { padding: 4px; gap: 2px; border-radius: var(--radius-pill); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root :is(.operation-filter-fields, .filter-bar) .segmented > button { border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-weight: 800; }
 :root :is(.operation-filter-fields, .filter-bar) .segmented > button.selected { background: rgba(255, 255, 255, .8); color: var(--blue); box-shadow: inset 0 1px 1px #fff, 0 3px 10px var(--glass-shadow); }
 :root[data-theme="dark"] :is(.operation-filter-fields, .filter-bar) .segmented > button.selected { background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3); }
-:root :is(.operation-filter-fields, .filter-bar) .month-control { border-radius: 99px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root :is(.operation-filter-fields, .filter-bar) .month-control { border-radius: var(--radius-pill); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
 
 /* Global search: results grouped on glass plates, group titles in sentence case (no tracked capitals). */
 :root .modal .global-search h3 { margin: 0 4px 8px; font: 800 13px var(--font-body); letter-spacing: 0; text-transform: none; }
@@ -300,9 +300,9 @@
 
 :root .app-shell .transactions-card .search-input { min-height: 48px; display: flex; align-items: center; padding-inline: 16px 8px; }
 :root .app-shell .transactions-card .search-input input { min-height: 46px; border: 0; box-shadow: none; }
-:root :is(.operation-filter-fields, .filter-bar) select { border-radius: 99px; background: var(--glass-tint); border: 0; box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root :is(.operation-filter-fields, .filter-bar) select { border-radius: var(--radius-pill); background: var(--glass-tint); border: 0; box-shadow: inset 0 1px 1px var(--glass-edge); }
 /* Main actions everywhere: the coral gradient pill. */
-:root .app-shell button.primary { border: 0; border-radius: 99px; background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
+:root .app-shell button.primary { border: 0; border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
 :root .app-shell button.primary:hover { background: linear-gradient(180deg, var(--action-from), var(--action-hover)); }
 
 /* Keyboard focus on the glass search field (the glass shadow must not hide the ring). */
@@ -325,7 +325,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: inset 0 1px 1px var(--glass-edge), inset 0 -1px 1px rgba(255, 255, 255, .16), 0 10px 26px var(--glass-shadow);
 }
 /* Savings intro: lavender-tinted glass (the savings colour). */
@@ -333,21 +333,21 @@
   background: linear-gradient(160deg, color-mix(in srgb, var(--goal-surface) 88%, transparent), color-mix(in srgb, var(--goal-surface) 62%, transparent));
 }
 :root .app-shell:is(.page-plan, .page-recurring, .page-goals, .page-accounts) :is(button.secondary, .card-actions button.secondary) {
-  border: 0; border-radius: 99px; background: var(--glass-tint); color: var(--blue); font-weight: 800;
+  border: 0; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--blue); font-weight: 800;
   box-shadow: inset 0 1px 1px var(--glass-edge);
 }
 /* Recurrence filters and the Équilibre / Récurrences switch: glass capsules with a bubble. */
-:root .app-shell .recurrence-filters { padding: 4px; gap: 4px; border-radius: 26px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
-:root .app-shell .recurrence-filters > button { border-radius: 99px; background: transparent; color: var(--muted); font-weight: 800; }
+:root .app-shell .recurrence-filters { padding: 4px; gap: 4px; border-radius: var(--radius-xl); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .app-shell .recurrence-filters > button { border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-weight: 800; }
 :root .app-shell .recurrence-filters > button[aria-pressed="true"] { background: rgba(255, 255, 255, .8); color: var(--blue); box-shadow: inset 0 1px 1px #fff, 0 3px 10px var(--glass-shadow); }
 :root[data-theme="dark"] .app-shell .recurrence-filters > button[aria-pressed="true"] { box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3); }
-:root .app-shell .budget-switch { border-radius: 99px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
-:root .app-shell .budget-switch > button { border-radius: 99px; font-weight: 800; }
+:root .app-shell .budget-switch { border-radius: var(--radius-pill); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .app-shell .budget-switch > button { border-radius: var(--radius-pill); font-weight: 800; }
 :root .app-shell .budget-switch > button[aria-current="page"] { background: rgba(255, 255, 255, .8); color: var(--blue); box-shadow: inset 0 1px 1px #fff, 0 3px 10px var(--glass-shadow); }
 :root[data-theme="dark"] .app-shell .budget-switch > button[aria-current="page"] { box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3); }
 /* Gauges: round, and they fill when the page opens. */
-:root .app-shell :is(.progress-track, .plan-meter) { border-radius: 99px; overflow: hidden; }
-:root .app-shell :is(.progress-track, .plan-meter) > span { border-radius: 99px; opacity: 1; transform-origin: left center; animation: gauge-fill 900ms var(--motion-settle) both; }
+:root .app-shell :is(.progress-track, .plan-meter) { border-radius: var(--radius-pill); overflow: hidden; }
+:root .app-shell :is(.progress-track, .plan-meter) > span { border-radius: var(--radius-pill); opacity: 1; transform-origin: left center; animation: gauge-fill 900ms var(--motion-settle) both; }
 @media (prefers-reduced-motion: reduce) { :root .app-shell :is(.progress-track, .plan-meter) > span { animation: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root .app-shell:is(.page-plan, .page-recurring, .page-goals, .page-accounts) :is(.card:not(.rule-card), .metric-strip, .rule-grid) { background: var(--glass-solid); }
@@ -358,7 +358,7 @@
 @media (forced-colors: active) {
   :root .app-shell:is(.page-plan, .page-recurring, .page-goals, .page-accounts) :is(.card, button.secondary), :root .app-shell :is(.recurrence-filters, .budget-switch) { border: 1px solid ButtonText; }
 }
-:root .app-shell:is(.page-plan, .page-recurring, .page-goals, .page-accounts) .month-control { border-radius: 99px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .app-shell:is(.page-plan, .page-recurring, .page-goals, .page-accounts) .month-control { border-radius: var(--radius-pill); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
 /* Status pills on glass: a near-opaque light base so the state colour keeps 4.5:1 over any wash. */
 :root:not([data-theme="dark"]) .app-shell .rule-bottom > .status-pill:not(.neutral) { background: rgba(255, 255, 255, .78); }
 /* Recurrences: the group is one glass plate; rows keep their dividers and padding, paused rows their grey tint. */
@@ -378,18 +378,18 @@
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
   border: 0;
-  border-radius: 26px;
+  border-radius: var(--radius-xl);
   box-shadow: inset 0 1px 1px var(--glass-edge), inset 0 -1px 1px rgba(255, 255, 255, .16), 0 10px 26px var(--glass-shadow);
 }
 :root .app-shell.page-settings .settings-index > a,
 :root .app-shell.page-settings :is(button, a).secondary,
 :root .auth-shell button.secondary {
-  border: 0; border-radius: 99px; background: var(--glass-tint); color: var(--blue); font-weight: 800;
+  border: 0; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--blue); font-weight: 800;
   box-shadow: inset 0 1px 1px var(--glass-edge);
 }
-:root .auth-shell button.primary { border: 0; border-radius: 99px; background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
+:root .auth-shell button.primary { border: 0; border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
 :root :is(.auth-shell, .app-shell.page-settings) :is(.field input:not([type="checkbox"]):not([type="radio"]), .field select) {
-  border-radius: 16px; border-color: color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--glass-base) 55%, transparent);
+  border-radius: var(--radius-l); border-color: color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--glass-base) 55%, transparent);
 }
 :root .auth-shell .brand { color: var(--blue); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -413,40 +413,40 @@
 :root .transparency-switch { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--glass-tint); cursor: pointer; }
 :root .transparency-switch > input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--action-bg); }
 :root .transparency-switch > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-:root .transparency-switch strong { color: var(--ink); font-size: 15px; font-weight: 800; }
-:root .transparency-switch small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+:root .transparency-switch strong { color: var(--ink); font-size: var(--text-body); font-weight: 800; }
+:root .transparency-switch small { color: var(--muted); font-size: var(--text-small); line-height: 1.5; }
 
 /* Small finishes. The add tile is a dashed glass plate; inactive recurrence filters react to the pointer;
    gauges fill with a clip (no squashed corners); every primary link and danger button is a pill. */
-:root .app-shell .add-tile { border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 24px; background: var(--glass-tint); }
+:root .app-shell .add-tile { border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: var(--radius-xl); background: var(--glass-tint); }
 :root .app-shell .add-tile:hover { border-color: var(--blue); background: color-mix(in srgb, var(--glass-base) 50%, transparent); }
 :root .app-shell .add-tile > span { border: 0; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); color: var(--blue); }
 @media (hover: hover) {
   :root .app-shell .recurrence-filters > button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--glass-base) 45%, transparent); color: var(--ink); }
 }
 @keyframes gauge-fill { from { clip-path: inset(0 100% 0 0 round 99px); } to { clip-path: inset(0 0 0 0 round 99px); } }
-:root :is(.app-shell, .auth-shell, .modal) a.primary { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 99px; background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
-:root :is(.app-shell, .modal) .danger { border-radius: 99px; font-weight: 800; }
+:root :is(.app-shell, .auth-shell, .modal) a.primary { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--action-from), var(--action-to)); color: var(--on-action); font-weight: 800; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 18px var(--glass-shadow); }
+:root :is(.app-shell, .modal) .danger { border-radius: var(--radius-pill); font-weight: 800; }
 
 /* Récurrences en un coup d’œil: the home block (month progress, next seven days as pills) and the month calendar
    on the Récurrences page. Dots: coral for a charge, green for an income; the chosen day is the coral bubble. */
 :root .recurrence-week { display: grid; gap: 12px; padding: 16px; }
 :root .recurrence-week .clarte-section-title { margin: 0; }
 :root .recurrence-week-progress { display: grid; gap: 6px; }
-:root .recurrence-week-progress p, :root .recurrence-week-empty p { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+:root .recurrence-week-progress p, :root .recurrence-week-empty p { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--muted); }
 :root .recurrence-week-progress strong { color: var(--ink); font-weight: 900; }
-:root .recurrence-week-track { display: block; height: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--muted) 18%, transparent); }
-:root .recurrence-week-track > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--action-from), var(--action-to)); transform-origin: left center; animation: gauge-fill 900ms var(--motion-settle) both; }
+:root .recurrence-week-track { display: block; height: 8px; border-radius: var(--radius-pill); overflow: hidden; background: color-mix(in srgb, var(--muted) 18%, transparent); }
+:root .recurrence-week-track > i { display: block; height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--action-from), var(--action-to)); transform-origin: left center; animation: gauge-fill 900ms var(--motion-settle) both; }
 :root .recurrence-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 :root .recurrence-week-days > button, :root .recurrence-calendar-grid > button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-width: 0; padding: 0; border: 0; color: var(--ink); font-family: inherit; cursor: pointer;
 }
-:root .recurrence-week-days > button { min-height: 64px; border-radius: 18px; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
-:root .recurrence-week-days > button > small { font-size: 11px; font-weight: 800; color: var(--muted); }
-:root .recurrence-week-days > button > strong { font-size: 17px; font-weight: 900; line-height: 1.1; }
-:root .recurrence-calendar-grid > button { min-height: 46px; border-radius: 16px; background: transparent; }
-:root .recurrence-calendar-grid > button > strong { font-size: 15px; font-weight: 800; }
+:root .recurrence-week-days > button { min-height: 64px; border-radius: var(--radius-l); background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .recurrence-week-days > button > small { font-size: var(--text-caption); font-weight: 800; color: var(--muted); }
+:root .recurrence-week-days > button > strong { font-size: var(--text-row); font-weight: 900; line-height: 1.1; }
+:root .recurrence-calendar-grid > button { min-height: 46px; border-radius: var(--radius-l); background: transparent; }
+:root .recurrence-calendar-grid > button > strong { font-size: var(--text-body); font-weight: 800; }
 :root .recurrence-calendar-grid > button[data-past] { color: var(--muted); }
 :root :is(.recurrence-week-days, .recurrence-calendar-grid) > button[data-today] { box-shadow: inset 0 0 0 2px var(--ink); }
 :root :is(.recurrence-week-days, .recurrence-calendar-grid) > button[aria-pressed="true"] {
@@ -455,32 +455,32 @@
 }
 :root :is(.recurrence-week-days, .recurrence-calendar-grid) > button[aria-pressed="true"] > small { color: inherit; }
 :root .recurrence-dots { display: flex; gap: 3px; height: 6px; }
-:root :is(.recurrence-dots, .recurrence-calendar-legend) i { display: block; width: 6px; height: 6px; border-radius: 99px; background: var(--action-to); }
+:root :is(.recurrence-dots, .recurrence-calendar-legend) i { display: block; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--action-to); }
 :root :is(.recurrence-dots, .recurrence-calendar-legend) i[data-kind="income"] { background: var(--green); }
 :root :is(.recurrence-week-days, .recurrence-calendar-grid) > button[aria-pressed="true"] .recurrence-dots i { background: currentColor; }
 :root .recurrence-week-list, :root .recurrence-calendar-day { display: grid; }
-:root .recurrence-week-list-title { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: 13px; font-weight: 800; color: var(--muted); }
+:root .recurrence-week-list-title { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: var(--text-small); font-weight: 800; color: var(--muted); }
 :root .recurrence-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 0;
   border: 0; border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); background: transparent;
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
 :root .recurrence-row > span:not(.merchant-icon, .category-icon) { display: grid; flex: 1; min-width: 0; }
-:root .recurrence-row strong { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:root .recurrence-row small { font-size: 12px; font-weight: 700; color: var(--muted); }
-:root .recurrence-row > b { font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root .recurrence-row strong { font-size: var(--text-body); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .recurrence-row small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
+:root .recurrence-row > b { font-size: var(--text-body); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .recurrence-week-more { justify-self: start; min-height: 44px; }
-:root .recurrence-week-none { margin: 0; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--muted); }
+:root .recurrence-week-none { margin: 0; min-height: 44px; display: flex; align-items: center; font-size: var(--text-body); font-weight: 700; color: var(--muted); }
 :root .recurrence-week-empty { display: grid; gap: 4px; justify-items: start; }
 :root .recurrence-calendar { display: grid; gap: 8px; padding: 12px 14px 14px; margin-bottom: 16px; }
 :root .recurrence-calendar-head { display: flex; align-items: center; justify-content: space-between; }
-:root .recurrence-calendar-head h2 { margin: 0; font-size: 17px; font-weight: 900; }
+:root .recurrence-calendar-head h2 { margin: 0; font-size: var(--text-row); font-weight: 900; }
 :root .recurrence-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-:root .recurrence-calendar-weekday { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding-bottom: 2px; }
-:root .recurrence-calendar-legend { display: flex; justify-content: center; gap: 16px; font-size: 12px; font-weight: 700; color: var(--muted); }
+:root .recurrence-calendar-weekday { text-align: center; font-size: var(--text-caption); font-weight: 800; color: var(--muted); padding-bottom: 2px; }
+:root .recurrence-calendar-legend { display: flex; justify-content: center; gap: 16px; font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
 :root .recurrence-calendar-legend span { display: flex; align-items: center; gap: 6px; }
 :root .recurrence-calendar-legend i { width: 8px; height: 8px; }
-:root .recurrence-calendar-day h3 { margin: 4px 0; font-size: 15px; font-weight: 900; }
+:root .recurrence-calendar-day h3 { margin: 4px 0; font-size: var(--text-body); font-weight: 900; }
 @media (min-width: 761px) {
   :root .recurrence-calendar { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 32px; align-items: start; padding: 16px 20px; }
   :root .recurrence-calendar > :not(.recurrence-calendar-day) { grid-column: 1; }
@@ -503,44 +503,44 @@
 :root .wallet-dashboard .clarte-recent .clarte-transaction { padding-inline: 0; }
 :root .wallet-dashboard .clarte-recent > .operation-gesture { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
 :root .wallet-dashboard button.secondary.full-width {
-  border: 0; border-radius: 99px; background: var(--glass-tint); color: var(--blue); font-weight: 800;
+  border: 0; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--blue); font-weight: 800;
   box-shadow: inset 0 1px 1px var(--glass-edge);
 }
 /* Each sits apart from the card above it; « Créer un objectif » is the dashed « add » plate, like the add tiles. */
 :root .wallet-dashboard [role="tabpanel"] > button.secondary.full-width { margin-top: 12px; min-height: 52px; }
 :root .wallet-dashboard [role="tabpanel"] > button.wallet-goal-create {
-  min-height: 60px; gap: 8px; border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 24px;
+  min-height: 60px; gap: 8px; border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: var(--radius-xl);
   box-shadow: none;
 }
 
 /* Noms lisibles: proposed names (Réglages and the import review), and the bank label under an operation's name. */
-:root .readable-names { list-style: none; margin: 0; padding: 4px 14px; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge); }
+:root .readable-names { list-style: none; margin: 0; padding: 4px 14px; border-radius: var(--radius-xl); background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge); }
 :root .readable-names > li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }
 :root .readable-names > li + li { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
 :root .readable-names > li > input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--action-to); }
 :root .readable-names-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
-:root .readable-names-text > strong { font-size: 15px; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
+:root .readable-names-text > strong { font-size: var(--text-body); font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
 :root .readable-names-name {
   width: 100%; min-height: 36px; box-sizing: border-box; padding: 4px 8px; margin-left: -8px;
-  border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink);
-  font: inherit; font-size: 15px; font-weight: 800;
+  border: 1px solid transparent; border-radius: var(--radius-s); background: transparent; color: var(--ink);
+  font: inherit; font-size: var(--text-body); font-weight: 800;
 }
 :root .readable-names-name:hover { border-color: color-mix(in srgb, var(--muted) 30%, transparent); }
 :root .readable-names-name:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); }
 :root .readable-names-text > small, :root .bank-label-origin > code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-caption); font-weight: 600; letter-spacing: .02em;
   color: var(--muted); overflow-wrap: anywhere;
 }
 :root .readable-names > li[data-off] .readable-names-text > small { display: none; }
-:root .readable-names-count { flex: none; font-size: 12px; font-weight: 800; color: var(--muted); }
+:root .readable-names-count { flex: none; font-size: var(--text-caption); font-weight: 800; color: var(--muted); }
 :root .readable-names-sheet, :root .import-names { display: grid; gap: 12px; }
 :root .readable-names-sheet .form-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 :root .readable-names-sheet .form-actions > .text-button { justify-self: auto; align-self: center; }
 :root .import-names h3 { margin: 0; }
 :root .import-names > .text-button, :root .readable-names-sheet .text-button { justify-self: start; min-height: 44px; }
-:root .bank-label-origin { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--muted) 8%, transparent); }
-:root .bank-label-origin > span { font-size: 12px; font-weight: 800; color: var(--muted); }
-:root .bank-label-origin > code { font-size: 14px; color: var(--ink); }
+:root .bank-label-origin { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--muted) 8%, transparent); }
+:root .bank-label-origin > span { font-size: var(--text-caption); font-weight: 800; color: var(--muted); }
+:root .bank-label-origin > code { font-size: var(--text-body); color: var(--ink); }
 :root .bank-label-origin > .text-button { min-height: 40px; }
 @media (forced-colors: active) { :root .readable-names, :root .bank-label-origin { border: 1px solid CanvasText; } }
 
@@ -552,7 +552,7 @@
 :root .home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 :root .home-tile {
   display: flex; flex-direction: column; align-items: stretch; gap: 7px; min-width: 0; min-height: 150px; padding: 14px;
-  border: 0; border-radius: 24px; color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
+  border: 0; border-radius: var(--radius-xl); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
   background: linear-gradient(160deg,
     color-mix(in srgb, var(--glass-base) calc(var(--glass-a) * 100%), transparent),
     color-mix(in srgb, var(--glass-base) calc(var(--glass-b) * 100%), transparent));
@@ -561,33 +561,33 @@
   transition: transform var(--motion-state, 160ms) ease;
 }
 :root .home-tile:active { transform: scale(.97); }
-:root .home-tile-title { font-size: 13px; font-weight: 800; color: var(--muted); }
-:root .home-tile-sub { font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--muted); }
+:root .home-tile-title { font-size: var(--text-small); font-weight: 800; color: var(--muted); }
+:root .home-tile-sub { font-size: var(--text-caption); font-weight: 700; line-height: 1.35; color: var(--muted); }
 :root .home-tile-sub b { color: var(--ink); font-weight: 900; }
-:root .home-tile-account { display: grid; padding: 8px 10px; border-radius: 14px; background: var(--wallet-color); color: var(--wallet-ink); }
-:root .home-tile-account small { font-size: 11px; font-weight: 700; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:root .home-tile-account b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root .home-tile-account { display: grid; padding: 8px 10px; border-radius: var(--radius-m); background: var(--wallet-color); color: var(--wallet-ink); }
+:root .home-tile-account small { font-size: var(--text-caption); font-weight: 700; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .home-tile-account b { font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root .home-tile-list { display: grid; gap: 5px; }
-:root .home-tile-list > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; font-size: 13px; line-height: 1.3; }
-:root .home-tile-list > span > small { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: var(--muted); }
+:root .home-tile-list > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; font-size: var(--text-small); line-height: 1.3; }
+:root .home-tile-list > span > small { grid-column: 1 / -1; font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
 :root .home-tile-name { min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root .home-tile-list > span > b { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .home-tile-figure { display: grid; }
-:root .home-tile-figure small { font-size: 11px; font-weight: 700; color: var(--muted); }
-:root .home-tile-figure b { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root .home-tile-track { display: block; height: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--muted) 18%, transparent); }
-:root .home-tile-track > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--action-from), var(--action-to)); }
+:root .home-tile-figure small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
+:root .home-tile-figure b { font-size: var(--text-row); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root .home-tile-track { display: block; height: 8px; border-radius: var(--radius-pill); overflow: hidden; background: color-mix(in srgb, var(--muted) 18%, transparent); }
+:root .home-tile-track > i { display: block; height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--action-from), var(--action-to)); }
 :root .home-tile-goal-body { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
 :root .home-tile-ring {
   display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%;
   background: conic-gradient(var(--lavender-accent) 0 var(--share), color-mix(in srgb, var(--muted) 18%, transparent) var(--share) 100%);
 }
-:root .home-tile-ring > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--glass-solid); font-size: 12px; font-weight: 900; }
+:root .home-tile-ring > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--glass-solid); font-size: var(--text-caption); font-weight: 900; }
 :root .home-tile-goal-text { display: grid; flex: 1 1 84px; min-width: 0; }
-:root .home-tile-goal-text b { font-size: 13px; font-weight: 800; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
-:root .home-tile-goal-text small { font-size: 11px; font-weight: 700; color: var(--muted); }
+:root .home-tile-goal-text b { font-size: var(--text-small); font-weight: 800; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+:root .home-tile-goal-text small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
 :root .home-tile-add {
-  align-items: center; justify-content: center; text-align: center; color: var(--blue); font-weight: 800; font-size: 14px;
+  align-items: center; justify-content: center; text-align: center; color: var(--blue); font-weight: 800; font-size: var(--text-body);
   background: var(--glass-tint); box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent);
 }
 :root .home-forecast-body { display: grid; gap: 12px; padding-top: 8px; }
@@ -600,33 +600,33 @@
 :root .savings-overview { display: grid; gap: 14px; margin-bottom: 18px; }
 :root .savings-accounts-switch { justify-self: start; }
 :root .savings-hero {
-  display: grid; gap: 4px; padding: 20px; border-radius: 26px; background: linear-gradient(160deg, var(--wallet-reflect), transparent 55%), var(--wallet-color);
+  display: grid; gap: 4px; padding: 20px; border-radius: var(--radius-xl); background: linear-gradient(160deg, var(--wallet-reflect), transparent 55%), var(--wallet-color);
   color: var(--wallet-ink); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5), 0 12px 26px var(--glass-shadow);
 }
-:root .savings-hero > span { font-size: 13px; font-weight: 800; }
+:root .savings-hero > span { font-size: var(--text-small); font-weight: 800; }
 :root .savings-hero > strong { font-size: clamp(34px, 9vw, 48px); font-weight: 900; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-:root .savings-hero > small { justify-self: start; margin-top: 6px; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--wallet-ink) 12%, transparent); font-size: 13px; font-weight: 800; }
+:root .savings-hero > small { justify-self: start; margin-top: 6px; padding: 4px 10px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--wallet-ink) 12%, transparent); font-size: var(--text-small); font-weight: 800; }
 :root .savings-overview > .card { display: grid; gap: 12px; padding: 16px; margin: 0; }
 :root .savings-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-:root .savings-section-title h2, :root .savings-cushion h2 { margin: 0; font-size: 16px; font-weight: 900; }
-:root .savings-section-title > span { font-size: 12px; font-weight: 700; color: var(--muted); }
+:root .savings-section-title h2, :root .savings-cushion h2 { margin: 0; font-size: var(--text-row); font-weight: 900; }
+:root .savings-section-title > span { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
 :root .savings-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 130px; align-items: end; }
 :root .savings-bars > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
-:root .savings-bars i { display: block; width: 100%; border-radius: 10px 10px 4px 4px; background: color-mix(in srgb, var(--muted) 22%, transparent); transform-origin: bottom; animation: savings-grow 700ms var(--motion-settle) both; }
+:root .savings-bars i { display: block; width: 100%; border-radius: var(--radius-s) var(--radius-s) var(--radius-s) var(--radius-s); background: color-mix(in srgb, var(--muted) 22%, transparent); transform-origin: bottom; animation: savings-grow 700ms var(--motion-settle) both; }
 :root .savings-bars > span[data-current] i { background: #f0b43c; }
-:root .savings-bars small { font-size: 11px; font-weight: 700; color: var(--muted); }
+:root .savings-bars small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
 @keyframes savings-grow { from { transform: scaleY(0); } }
 :root .savings-cushion { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
-:root .savings-cushion p { margin: 2px 0 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--muted); }
+:root .savings-cushion p { margin: 2px 0 0; font-size: var(--text-small); font-weight: 600; line-height: 1.45; color: var(--muted); }
 :root .savings-ring, :root .home-tile-ring { --ring: var(--green); }
 :root .savings-ring {
   display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%;
   background: conic-gradient(var(--ring) 0 var(--share), color-mix(in srgb, var(--muted) 18%, transparent) var(--share) 100%);
 }
 :root .savings-ring > span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--glass-solid); line-height: 1; }
-:root .savings-ring b { font-size: 18px; font-weight: 900; }
-:root .savings-ring small { font-size: 10px; font-weight: 800; color: var(--muted); }
-:root .savings-share-bar { display: flex; gap: 3px; height: 16px; border-radius: 99px; overflow: hidden; }
+:root .savings-ring b { font-size: var(--text-row); font-weight: 900; }
+:root .savings-ring small { font-size: var(--text-caption); font-weight: 800; color: var(--muted); }
+:root .savings-share-bar { display: flex; gap: 3px; height: 16px; border-radius: var(--radius-pill); overflow: hidden; }
 :root .savings-share-bar > i { display: block; min-width: 6px; }
 :root .savings-share-bar > i[data-free] { background: color-mix(in srgb, var(--muted) 30%, transparent); }
 :root .savings-envelope-list { list-style: none; margin: 0; padding: 0; }
@@ -636,31 +636,31 @@
   color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
 :root .savings-envelope-free { cursor: default; }
-:root .savings-envelope-list i { flex: none; width: 14px; height: 14px; border-radius: 5px; }
+:root .savings-envelope-list i { flex: none; width: 14px; height: 14px; border-radius: var(--radius-s); }
 :root .savings-envelope-list li[data-free] i { background: color-mix(in srgb, var(--muted) 35%, transparent); }
 :root .savings-envelope-list span { display: grid; flex: 1; min-width: 0; }
-:root .savings-envelope-list strong { font-size: 15px; font-weight: 800; }
-:root .savings-envelope-list small { font-size: 12px; font-weight: 700; color: var(--muted); }
-:root .savings-envelope-list b { font-size: 15px; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root .savings-envelope-list strong { font-size: var(--text-body); font-weight: 800; }
+:root .savings-envelope-list small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
+:root .savings-envelope-list b { font-size: var(--text-body); font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .savings-add {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 99px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: var(--radius-pill);
   border: 1.5px dashed color-mix(in srgb, var(--ink) 25%, transparent); background: var(--glass-tint); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer;
 }
-:root .savings-migrate { display: grid; gap: 8px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--muted) 8%, transparent); }
-:root .savings-migrate p, :root .savings-warning, :root .savings-empty { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--muted); }
-:root .savings-warning { color: var(--caution-ink); background: var(--caution-bg); padding: 8px 12px; border-radius: 12px; }
+:root .savings-migrate { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--muted) 8%, transparent); }
+:root .savings-migrate p, :root .savings-warning, :root .savings-empty { margin: 0; font-size: var(--text-small); font-weight: 600; line-height: 1.45; color: var(--muted); }
+:root .savings-warning { color: var(--caution-ink); background: var(--caution-bg); padding: 8px 12px; border-radius: var(--radius-m); }
 :root .savings-transfer {
-  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 16px;
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
 :root .savings-transfer > svg { color: var(--green); flex: none; }
 :root .savings-transfer span { display: grid; }
 :root .savings-transfer strong { font-weight: 900; }
-:root .savings-transfer small { font-size: 12px; font-weight: 700; color: var(--muted); }
+:root .savings-transfer small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
 :root .savings-move { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
 :root .savings-move span { display: grid; flex: 1; min-width: 0; }
-:root .savings-move strong { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:root .savings-move small { font-size: 12px; color: var(--muted); }
+:root .savings-move strong { font-size: var(--text-body); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .savings-move small { font-size: var(--text-caption); color: var(--muted); }
 :root .savings-move b { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .savings-loose-title { margin-top: 6px; }
 :root .savings-setup { display: grid; gap: 14px; }
@@ -669,7 +669,7 @@
 :root .savings-setup-transfer { display: grid; gap: 10px; }
 :root .savings-setup .form-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 :root .savings-setup .form-actions > .text-button { align-self: center; min-height: 44px; }
-:root .home-tile-pill { justify-self: start; align-self: flex-start; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+:root .home-tile-pill { justify-self: start; align-self: flex-start; padding: 3px 8px; border-radius: var(--radius-pill); font-size: var(--text-caption); font-weight: 800; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
 :root .home-tile-pill[data-tone="down"] { background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
 :root .home-tile-spark { width: 100%; height: 34px; margin-top: auto; overflow: visible; }
 :root .home-tile-spark polyline { fill: none; stroke: #f0b43c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -682,50 +682,50 @@
 
 /* « Pourquoi ce montant ? » (app/calculation-sheet.tsx) and the budget checks (app/budget-checks.tsx). */
 :root .calculation-sheet { display: grid; gap: 14px; }
-:root .calculation-payday { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--muted) 8%, transparent); }
+:root .calculation-payday { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--muted) 8%, transparent); }
 :root .calculation-payday > svg { flex: none; color: var(--blue); }
-:root .calculation-payday p { flex: 1; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
+:root .calculation-payday p { flex: 1; margin: 0; font-size: var(--text-small); font-weight: 600; line-height: 1.45; }
 :root .calculation-payday .text-button { min-height: 40px; }
 :root .calculation-line { display: flex; align-items: center; gap: 12px; }
 :root .calculation-line > span, :root .calculation-charges li > span { display: grid; flex: 1; min-width: 0; }
-:root .calculation-line strong { font-size: 15px; font-weight: 800; }
-:root .calculation-line small, :root .calculation-charges small { font-size: 12px; font-weight: 600; color: var(--muted); }
-:root .calculation-line > b { font-size: 17px; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root .calculation-line strong { font-size: var(--text-body); font-weight: 800; }
+:root .calculation-line small, :root .calculation-charges small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
+:root .calculation-line > b { font-size: var(--text-row); font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .calculation-charges { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); padding-top: 6px; }
-:root .calculation-charges h3 { margin: 4px 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+:root .calculation-charges h3 { margin: 4px 0; font-size: var(--text-small); font-weight: 800; color: var(--muted); }
 :root .calculation-charges ul { list-style: none; margin: 0; padding: 0; }
 :root .calculation-charges li { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 4px 0; }
 :root .calculation-charges li + li { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
-:root .calculation-charges li[data-doubled] { margin-inline: -10px; padding-inline: 10px; border-radius: 12px; background: var(--caution-bg); }
+:root .calculation-charges li[data-doubled] { margin-inline: -10px; padding-inline: 10px; border-radius: var(--radius-m); background: var(--caution-bg); }
 :root .calculation-charges li[data-doubled] :is(small, b) { color: var(--caution-ink); font-weight: 700; }
-:root .calculation-charges strong { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:root .calculation-charges li > b { font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root .calculation-charges strong { font-size: var(--text-body); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .calculation-charges li > b { font-size: var(--text-body); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .calculation-sheet .calculation-total { display: flex; align-items: baseline; justify-content: space-between; padding-top: 10px; border-top: 2px solid var(--ink); }
-:root .calculation-sheet .calculation-total span { font-size: 16px; font-weight: 900; }
-:root .calculation-sheet .calculation-total strong { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .calculation-sheet .calculation-total span { font-size: var(--text-row); font-weight: 900; }
+:root .calculation-sheet .calculation-total strong { font-size: var(--text-title); font-weight: 900; font-variant-numeric: tabular-nums; }
 :root .budget-checks { display: grid; gap: 12px; margin-block: 12px; }
 :root .calculation-sheet .budget-checks { margin: 0; }
 :root .budget-check {
-  display: grid; gap: 10px; padding: 14px 16px; border-radius: 22px; background: var(--caution-bg); color: var(--caution-ink);
+  display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-xl); background: var(--caution-bg); color: var(--caution-ink);
   box-shadow: inset 0 1px 1px var(--glass-edge), 0 8px 20px var(--glass-shadow);
 }
-:root .budget-check h3 { margin: 0; font-size: 15px; font-weight: 900; }
-:root .budget-check p { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
+:root .budget-check h3 { margin: 0; font-size: var(--text-body); font-weight: 900; }
+:root .budget-check p { margin: 0; font-size: var(--text-small); font-weight: 600; line-height: 1.45; }
 :root .budget-check-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-:root .budget-check-pair > div { display: grid; gap: 2px; align-content: start; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--glass-solid) 75%, transparent); color: var(--ink); }
-:root .budget-check-pair strong { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
-:root .budget-check-pair small { font-size: 12px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
-:root .budget-check-pair .budget-check-bank { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+:root .budget-check-pair > div { display: grid; gap: 2px; align-content: start; padding: 10px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--glass-solid) 75%, transparent); color: var(--ink); }
+:root .budget-check-pair strong { font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .budget-check-pair small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
+:root .budget-check-pair .budget-check-bank { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-caption); }
 :root .budget-check-pair button { margin-top: 6px; min-height: 40px; }
 :root .budget-check .text-button { justify-self: center; min-height: 44px; color: var(--caution-ink); }
-:root .budget-checks-done { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--ink); font-size: 13px; font-weight: 700; }
+:root .budget-checks-done { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 14px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--ink); font-size: var(--text-small); font-weight: 700; }
 :root .budget-checks-done svg { color: var(--green); }
 @media (forced-colors: active) { :root .budget-check { border: 1px solid CanvasText; } }
 
 /* Foldable home cards (app/fold-button.tsx, app/use-collapsed.ts) and « Mon accueil » (app/home-layout-editor.tsx). */
 :root .fold-button {
   display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: -6px -6px 0 auto; padding: 0;
-  border: 0; border-radius: 99px; background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; cursor: pointer;
+  border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; cursor: pointer;
 }
 :root .fold-button svg { transition: transform var(--motion-state, 200ms) ease; }
 :root .fold-button[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -742,37 +742,37 @@
 :root .home-tiles-layout > .home-block { display: grid; }
 :root .home-edit-button {
   justify-self: center; align-self: center; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
-  border: 0; border-radius: 99px; background: var(--glass-tint); color: var(--ink); font: inherit; font-weight: 800;
+  border: 0; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--ink); font: inherit; font-weight: 800;
   box-shadow: inset 0 1px 1px var(--glass-edge); cursor: pointer;
 }
 :root .home-layout-editor { display: grid; gap: 12px; }
 :root .home-layout-fixed {
-  display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border-radius: 16px;
-  border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); color: var(--muted); font-size: 14px;
+  display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border-radius: var(--radius-l);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); color: var(--muted); font-size: var(--text-body);
 }
 :root .home-layout-fixed strong { color: var(--ink); }
 :root .home-layout-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 :root .home-layout-list li {
-  display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 4px 6px 4px 12px; border-radius: 18px;
+  display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 4px 6px 4px 12px; border-radius: var(--radius-l);
   background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 6px 14px var(--glass-shadow);
 }
 :root .home-layout-list li > svg { flex: none; color: var(--muted); }
 :root .home-layout-list li > span { display: grid; flex: 1; min-width: 0; }
-:root .home-layout-list strong { font-size: 14px; font-weight: 800; }
-:root .home-layout-list small { font-size: 12px; font-weight: 600; color: var(--muted); }
+:root .home-layout-list strong { font-size: var(--text-body); font-weight: 800; }
+:root .home-layout-list small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
 :root .home-layout-list button {
-  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 99px;
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--muted) 10%, transparent); color: var(--ink); cursor: pointer;
 }
 :root .home-layout-list button:disabled { opacity: .35; cursor: default; }
 :root .home-layout-list .home-layout-remove { background: var(--error-bg); color: var(--error-ink); }
 :root .home-layout-hidden { display: grid; gap: 8px; }
-:root .home-layout-hidden h3 { margin: 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+:root .home-layout-hidden h3 { margin: 0; font-size: var(--text-small); font-weight: 800; color: var(--muted); }
 :root .home-layout-hidden > div { display: flex; flex-wrap: wrap; gap: 8px; }
 :root .home-layout-hidden button {
-  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px;
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill);
   border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); background: var(--glass-tint); color: var(--ink);
-  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  font: inherit; font-size: var(--text-small); font-weight: 800; cursor: pointer;
 }
 :root .home-layout-editor .form-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 :root .home-layout-editor .form-actions > .text-button { align-self: center; min-height: 44px; }
@@ -782,57 +782,57 @@
 
 /* Operations Pécule added from a recurrence, and the ones the statement does not show (lib/statement-check.ts). */
 :root .operation-origin { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-:root .origin-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-style: normal; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+:root .origin-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--text-caption); font-style: normal; font-weight: 800; line-height: 1.4; white-space: nowrap; }
 :root .origin-badge[data-kind="added"] { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--ink); }
 :root .origin-badge[data-kind="missing"] { background: var(--caution-bg); color: var(--caution-ink); }
 :root .origin-badge[data-kind="advice"] { justify-self: start; background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--ink); }
 :root .origin-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 16px 0; }
-:root .origin-filter button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 99px; background: color-mix(in srgb, var(--glass-solid) 45%, transparent); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 22%, transparent); }
+:root .origin-filter button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--glass-solid) 45%, transparent); color: var(--ink); font-size: var(--text-small); font-weight: 800; white-space: nowrap; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 22%, transparent); }
 :root .origin-filter button[aria-pressed="true"] { background: var(--glass-solid); box-shadow: inset 0 0 0 2px var(--action-to); }
-:root .statement-banner { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px 14px; border-radius: 18px; background: var(--caution-bg); color: var(--caution-ink); text-align: left; }
+:root .statement-banner { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px 14px; border-radius: var(--radius-l); background: var(--caution-bg); color: var(--caution-ink); text-align: left; }
 :root .statement-banner > span:first-child { display: grid; flex: 1; gap: 2px; }
-:root .statement-banner strong { font-size: 14px; font-weight: 900; }
-:root .statement-banner small { font-size: 12px; font-weight: 600; }
-:root .statement-banner-action { flex: none; padding: 8px 14px; border-radius: 99px; background: color-mix(in srgb, var(--glass-solid) 80%, transparent); color: var(--ink); font-size: 13px; font-weight: 800; }
+:root .statement-banner strong { font-size: var(--text-body); font-weight: 900; }
+:root .statement-banner small { font-size: var(--text-caption); font-weight: 600; }
+:root .statement-banner-action { flex: none; padding: 8px 14px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--glass-solid) 80%, transparent); color: var(--ink); font-size: var(--text-small); font-weight: 800; }
 :root .not-on-statement { display: grid; gap: 12px; }
 :root .not-on-statement .form-intro, :root .past-recurrences > p { margin: 0; }
-:root .not-on-statement-list { list-style: none; margin: 0; padding: 4px 14px; border-radius: 22px; background: var(--glass-solid); }
+:root .not-on-statement-list { list-style: none; margin: 0; padding: 4px 14px; border-radius: var(--radius-xl); background: var(--glass-solid); }
 :root .not-on-statement-list > li { display: grid; gap: 8px; padding: 12px 0; }
 :root .not-on-statement-list > li + li { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
 :root .not-on-statement-row { display: flex; align-items: baseline; gap: 10px; }
 :root .not-on-statement-row > span { display: grid; flex: 1; min-width: 0; gap: 2px; }
-:root .not-on-statement-row strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
-:root .not-on-statement-row small { font-size: 12px; font-weight: 600; color: var(--muted); }
-:root .not-on-statement-row > b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root .not-on-statement-row strong { font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+:root .not-on-statement-row small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
+:root .not-on-statement-row > b { font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
 :root .not-on-statement-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 :root .not-on-statement-actions button { min-height: 44px; }
 :root .not-on-statement .form-actions { margin-top: 0; }
 :root .not-on-statement .form-actions .primary { flex: 1; }
 :root .not-on-statement > .text-button { justify-self: center; min-height: 44px; text-align: center; }
-:root .danger-soft { display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: var(--error-bg); color: var(--error-ink); font-weight: 800; }
+:root .danger-soft { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--error-bg); color: var(--error-ink); font-weight: 800; }
 :root .past-recurrences { display: grid; gap: 12px; }
 :root .past-recurrences-choices { display: grid; gap: 10px; }
-:root .past-recurrences-choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 20px; border: 2px solid transparent; background: color-mix(in srgb, var(--glass-solid) 60%, transparent); cursor: pointer; }
+:root .past-recurrences-choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: var(--radius-xl); border: 2px solid transparent; background: color-mix(in srgb, var(--glass-solid) 60%, transparent); cursor: pointer; }
 :root .past-recurrences-choice[data-selected] { border-color: var(--action-to); background: var(--glass-solid); }
 :root .past-recurrences-choice > input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--action-to); }
 :root .past-recurrences-choice > span { display: grid; gap: 4px; }
-:root .past-recurrences-choice strong { font-size: 15px; font-weight: 900; }
-:root .past-recurrences-choice small { font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--muted); }
+:root .past-recurrences-choice strong { font-size: var(--text-body); font-weight: 900; }
+:root .past-recurrences-choice small { font-size: var(--text-small); font-weight: 600; line-height: 1.45; color: var(--muted); }
 :root .past-recurrences > .text-button { justify-self: start; text-align: left; min-height: 44px; }
-:root .statement-after-import { display: grid; gap: 6px; padding: 12px 14px; border-radius: 18px; background: var(--caution-bg); color: var(--caution-ink); text-align: left; }
-:root .statement-after-import strong { font-size: 14px; font-weight: 900; }
-:root .statement-after-import small { font-size: 12px; font-weight: 600; }
+:root .statement-after-import { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius-l); background: var(--caution-bg); color: var(--caution-ink); text-align: left; }
+:root .statement-after-import strong { font-size: var(--text-body); font-weight: 900; }
+:root .statement-after-import small { font-size: var(--text-caption); font-weight: 600; }
 @media (forced-colors: active) { :root .origin-badge, :root .statement-banner, :root .past-recurrences-choice { border: 1px solid CanvasText; } }
 
 /* Pécule plus lisible (docs/DESIGN.md) — Opérations: one opaque plate for the whole list, days as separators. */
-:root .app-shell .transactions-card .date-blocks { padding: 2px 14px 6px; overflow: hidden; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); --card: var(--glass-solid); }
+:root .app-shell .transactions-card .date-blocks { padding: 2px 14px 6px; overflow: hidden; border-radius: var(--radius-xl); background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); --card: var(--glass-solid); }
 :root .app-shell .transactions-card .date-blocks .date-block { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
 :root .app-shell .transactions-card .transaction-groups > .date-blocks > .date-block + .date-block { margin-top: 0; border-top: 1px solid var(--line); }
 :root .app-shell .transactions-card .date-blocks .date-group { padding: 14px 2px 4px; align-items: baseline; }
-:root .app-shell .transactions-card .date-blocks .date-group > strong { font-size: 13px; font-weight: 800; color: var(--muted); }
+:root .app-shell .transactions-card .date-blocks .date-group > strong { font-size: var(--text-small); font-weight: 800; color: var(--muted); }
 :root .app-shell .transactions-card .date-blocks .day-summary { flex-direction: row; align-items: baseline; gap: 8px; max-width: none; }
-:root .app-shell .transactions-card .date-blocks .day-summary small { font-size: 12px; color: var(--muted); }
-:root .app-shell .transactions-card .date-blocks .day-summary b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+:root .app-shell .transactions-card .date-blocks .day-summary small { font-size: var(--text-caption); color: var(--muted); }
+:root .app-shell .transactions-card .date-blocks .day-summary b { font-size: var(--text-small); font-weight: 800; font-variant-numeric: tabular-nums; }
 :root .app-shell .transactions-card .date-blocks .transaction-row { border-color: color-mix(in srgb, var(--muted) 12%, transparent); }
 :root .origin-filter button { min-height: 44px; }
 :root .transaction-amount strong { font-variant-numeric: tabular-nums; }
@@ -843,50 +843,50 @@
 @media (min-width: 761px) { :root .transaction-title > small .transaction-mobile-category { display: none; } }
 
 /* Récurrences: one opaque list per section, one line per recurrence; its actions open in a sheet. */
-:root .rule-list { list-style: none; margin: 0; padding: 0 14px; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
+:root .rule-list { list-style: none; margin: 0; padding: 0 14px; border-radius: var(--radius-xl); background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
 :root .rule-list > .rule-card.rule-row { all: unset; display: block; }
 :root .rule-list > .rule-row + .rule-row { border-top: 1px solid color-mix(in srgb, var(--muted) 12%, transparent); }
 :root .rule-row > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
-:root .rule-row > button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+:root .rule-row > button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: var(--radius-m); }
 :root .rule-row-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
-:root .rule-row-text > strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
-:root .rule-row-text > small { font-size: 12px; font-weight: 600; color: var(--muted); }
-:root .rule-row > button > b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root .rule-row-text > strong { font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+:root .rule-row-text > small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
+:root .rule-row > button > b { font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
 :root .rule-row > button > b.positive { color: var(--green); }
 :root .rule-row > button > svg { flex: none; color: var(--muted); }
 :root .rule-row[data-rule-state="paused"] > button, :root .rule-row[data-rule-state="ended"] > button { color: var(--muted); }
 :root .rule-actions-sheet { display: grid; gap: 10px; }
 :root .rule-actions-summary { display: grid; gap: 2px; margin: 0 0 4px; }
-:root .rule-actions-summary > b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .rule-actions-summary > b { font-size: var(--text-subtitle); font-weight: 900; font-variant-numeric: tabular-nums; }
 :root .rule-actions-summary > b.positive { color: var(--green); }
-:root .rule-actions-summary > small { font-size: 13px; font-weight: 600; color: var(--muted); }
+:root .rule-actions-summary > small { font-size: var(--text-small); font-weight: 600; color: var(--muted); }
 :root .rule-actions-sheet > button { min-height: 48px; }
 :root .rule-actions-sheet > .rule-actions-delete { justify-self: center; min-height: 44px; margin-top: 4px; }
 @media (forced-colors: active) { :root .rule-list { border: 1px solid CanvasText; } }
 
 /* Accueil: account names in full, nothing under 12 px, goals visible on the savings tile. */
-:root .home-tile-account small { font-size: 12px; white-space: normal; overflow: visible; line-height: 1.25; overflow-wrap: anywhere; }
-:root .home-tile-list > span > small, :root .home-tile-figure small, :root .home-tile-goal-text small { font-size: 12px; }
-:root .home-tile-figure b.home-tile-date { font-size: 16px; white-space: normal; }
+:root .home-tile-account small { font-size: var(--text-caption); white-space: normal; overflow: visible; line-height: 1.25; overflow-wrap: anywhere; }
+:root .home-tile-list > span > small, :root .home-tile-figure small, :root .home-tile-goal-text small { font-size: var(--text-caption); }
+:root .home-tile-figure b.home-tile-date { font-size: var(--text-row); white-space: normal; }
 :root .home-tile-goal-line { display: grid; gap: 4px; }
-:root .home-tile-goal-line > small { font-size: 12px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .home-tile-goal-line > small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root .home-tile-goal-line > .home-tile-track { height: 6px; }
 
 /* Épargne: one line per goal, a ring, « Mettre de côté » at hand; the rest in the goal's detail sheet. */
-:root .goal-list { list-style: none; margin: 0 0 12px; padding: 0 14px; border-radius: 22px; background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
+:root .goal-list { list-style: none; margin: 0 0 12px; padding: 0 14px; border-radius: var(--radius-xl); background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
 :root .goal-list > .goal-card.goal-row { all: unset; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 0; }
 :root .goal-list > .goal-row + .goal-row { border-top: 1px solid color-mix(in srgb, var(--muted) 12%, transparent); }
 :root .goal-ring { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--action-to) var(--share), color-mix(in srgb, var(--muted) 18%, transparent) 0); }
-:root .goal-ring > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--glass-solid); font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+:root .goal-ring > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--glass-solid); font-size: var(--text-caption); font-weight: 900; font-variant-numeric: tabular-nums; }
 :root .goal-row-open { display: grid; flex: 1; min-width: 0; min-height: 44px; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
-:root .goal-row-open > strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
-:root .goal-row-open > small { font-size: 12px; font-weight: 600; color: var(--muted); }
-:root .goal-row-open:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+:root .goal-row-open > strong { font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+:root .goal-row-open > small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
+:root .goal-row-open:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: var(--radius-m); }
 :root .goal-row-give { flex: none; min-height: 44px; white-space: nowrap; }
-:root .goal-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-bottom: 12px; border: 2px dashed color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 22px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+:root .goal-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-bottom: 12px; border: 2px dashed color-mix(in srgb, var(--muted) 35%, transparent); border-radius: var(--radius-xl); background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
 :root .rule-actions-summary .goal-remaining { color: var(--ink); }
 :root .origin-filter { gap: 6px; }
-:root .origin-filter button { padding: 0 13px; font-size: 13px; }
+:root .origin-filter button { padding: 0 13px; font-size: var(--text-small); }
 :root .home-tile-goal-line > small { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
 :root .home-tile-goal-line > small > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root .home-tile-goal-line > small > b { color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { Check, ChevronRight, Plus, Star, Upload, Wallet } from "lucide-react";
-import { money, shortDate, shiftDate, type Budget, type Transaction } from "../lib/budget";
+import { money, shortDate, shiftDate, type Budget, type Transaction, longDate } from "../lib/budget";
 import {
   captureAccount,
   lastReview,
@@ -51,7 +51,7 @@ export function CaptureRoutine({
         {state === "changed"
           ? "Des données ont changé depuis votre vérification."
           : last
-            ? `Dernière journée passée en revue : ${shortDate(last.date)}.`
+            ? `Dernière journée passée en revue : ${longDate(last.date)}.`
             : "Un petit point régulier suffit pour garder le fil."}
       </p>
       <div className="capture-actions">

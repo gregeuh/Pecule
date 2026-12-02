@@ -151,6 +151,8 @@ export const shiftDate = (s: string, days: number) => {
 export const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
 export const shortDate = (s: string) => parseDate(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+/** « 1 décembre »: for the end of a sentence, where « 1 déc. » would end with two periods. */
+export const longDate = (s: string) => parseDate(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 export function emptyBudget(name = ""): Budget {
   return {
     version: 1,
