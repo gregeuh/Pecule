@@ -10,7 +10,7 @@
 :root .app-shell .ios-group { margin: 0; min-width: 0; }
 :root .app-shell .ios-group-title {
   margin: 0 0 6px 16px;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0;
@@ -18,13 +18,13 @@
 }
 :root .app-shell .ios-group-footer {
   margin: 6px 16px 0;
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.45;
   color: var(--muted);
 }
 :root .app-shell .ios-plate {
   background: var(--card);
-  border-radius: 14px;
+  border-radius: var(--radius-m);
   overflow: hidden;
 }
 :root .app-shell .ios-row {
@@ -43,7 +43,7 @@
   box-shadow: none;
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-row);
   font-weight: 400;
   letter-spacing: -.01em;
   text-align: left;
@@ -70,7 +70,7 @@
   flex: none;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   display: grid;
   place-items: center;
   color: #fff;
@@ -84,11 +84,11 @@
   place-items: center;
   background: var(--action-bg);
   color: var(--on-action);
-  font-size: 22px;
+  font-size: var(--text-subtitle);
   font-weight: 700;
 }
 :root .app-shell .ios-row:has(.ios-avatar) { min-height: 76px; }
-:root .app-shell .ios-row:has(.ios-avatar) .ios-label { font-size: 19px; font-weight: 600; }
+:root .app-shell .ios-row:has(.ios-avatar) .ios-label { font-size: var(--text-subtitle); font-weight: 600; }
 :root .app-shell .ios-row:has(.ios-avatar) .ios-label small { font-weight: 400; }
 :root .app-shell .ios-label {
   flex: 1;
@@ -100,7 +100,7 @@
   line-height: 1.25;
 }
 :root .app-shell .ios-label small {
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.35;
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -111,7 +111,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: var(--text-body);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -122,12 +122,12 @@
   height: 22px;
   padding: 0 7px;
   box-sizing: border-box;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   display: inline-grid;
   place-items: center;
   background: var(--action-bg);
   color: var(--on-action);
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 :root .app-shell .ios-row-action { color: var(--blue); }
@@ -135,7 +135,7 @@
 :root .app-shell .ios-row-danger { justify-content: center; color: var(--danger); }
 :root .app-shell .ios-row-danger .ios-label { flex: none; }
 :root .app-shell .ios-static { cursor: default; }
-:root .app-shell .ios-note { padding: 12px 16px; font-size: 15px; line-height: 1.45; }
+:root .app-shell .ios-note { padding: 12px 16px; font-size: var(--text-body); line-height: 1.45; }
 
 /* Choices: a check mark on the chosen line. */
 :root .app-shell .ios-check { flex: none; color: var(--blue); opacity: 0; }
@@ -157,7 +157,7 @@
   box-shadow: none;
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--text-body);
   cursor: pointer;
 }
 :root .app-shell .ios-mode-phone {
@@ -165,14 +165,14 @@
   height: 112px;
   box-sizing: border-box;
   padding: 10px 7px;
-  border-radius: 13px;
+  border-radius: var(--radius-m);
   display: flex;
   flex-direction: column;
   gap: 6px;
   box-shadow: 0 0 0 1px var(--line);
 }
 :root .app-shell .ios-mode-phone[data-preview="system"] { background: linear-gradient(90deg, #f4f2ee 50%, #000000 50%); }
-:root .app-shell .ios-mode-phone i { display: block; height: 16px; border-radius: 4px; }
+:root .app-shell .ios-mode-phone i { display: block; height: 16px; border-radius: var(--radius-s); }
 :root .app-shell .ios-mode-phone i:first-child { height: 7px; }
 :root .app-shell .ios-mode[aria-checked="true"] .ios-mode-phone { box-shadow: 0 0 0 2.5px var(--blue); }
 :root .app-shell .ios-mode-dot {
@@ -199,7 +199,7 @@
   box-shadow: none;
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-row);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -207,7 +207,7 @@
 :root .app-shell .ios-amount input:focus { outline: none; }
 :root .app-shell .ios-amount:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
 :root .app-shell .ios-amount input[aria-invalid="true"] { color: var(--danger); }
-:root .app-shell .ios-row-error { margin: 0; padding: 0 16px 10px; font-size: 13px; color: var(--error-ink); }
+:root .app-shell .ios-row-error { margin: 0; padding: 0 16px 10px; font-size: var(--text-small); color: var(--error-ink); }
 
 /* Sub-pages: back link, large title. */
 :root .app-shell .ios-back {
@@ -223,10 +223,10 @@
   box-shadow: none;
   color: var(--blue);
   font: inherit;
-  font-size: 17px;
+  font-size: var(--text-row);
   cursor: pointer;
 }
-:root .app-shell .ios-subpage-title { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+:root .app-shell .ios-subpage-title { margin: 0; font-size: var(--text-large); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 
 /* Older blocks kept inside a sub-page (reminder, categories, statement choice, versions): one plain plate each. */
 :root .app-shell .ios-embedded { display: flex; flex-direction: column; gap: 20px; }
@@ -234,21 +234,21 @@
   margin: 0;
   padding: 18px 16px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-m);
   background: var(--card);
   box-shadow: none;
 }
 :root .app-shell .ios-subpage :is(.settings-card, .settings-panel) > h3:first-child { margin-top: 0; }
-:root .app-shell .ios-versions .budget-versions { padding: 4px 16px; border-radius: 14px; background: var(--card); }
+:root .app-shell .ios-versions .budget-versions { padding: 4px 16px; border-radius: var(--radius-m); background: var(--card); }
 :root .app-shell .ios-trust {
   display: flex;
   gap: 12px;
   align-items: flex-start;
   margin: 0;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-m);
   background: var(--card);
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.45;
 }
 :root .app-shell .ios-trust svg { flex: none; color: var(--green); }
@@ -258,23 +258,23 @@
   align-items: center;
   gap: 2px;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: var(--muted);
 }
-:root .app-shell .ios-version span { font-family: var(--font-brand); font-weight: 800; font-size: 18px; color: var(--blue); }
+:root .app-shell .ios-version span { font-family: var(--font-brand); font-weight: 800; font-size: var(--text-row); color: var(--blue); }
 
 /* « Quand compter une récurrence ? » inside its sub-page: plain lines, the radio shows the choice. */
 :root .app-shell .ios-subpage .past-recurrences-choices { gap: 0; margin: 4px -16px -18px; border-top: .5px solid var(--line); }
 :root .app-shell .ios-subpage .past-recurrences-choice { padding: 14px 16px; border: 0; border-radius: 0; background: none; }
 :root .app-shell .ios-subpage .past-recurrences-choice + .past-recurrences-choice { border-top: .5px solid var(--line); }
-:root .app-shell .ios-subpage .past-recurrences-choice strong { font-size: 16px; font-weight: 600; }
+:root .app-shell .ios-subpage .past-recurrences-choice strong { font-size: var(--text-row); font-weight: 600; }
 :root .app-shell .ios-subpage .past-recurrences-choice small { font-weight: 400; }
 
 /* Rappel du soir: one calm block, a real link to sign in. */
 :root .app-shell .ios-subpage .reminder-settings { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 :root .app-shell .ios-subpage .reminder-settings > :is(h3, p) { margin: 0; }
 :root .app-shell .ios-subpage .reminder-settings > h3 svg { color: var(--blue); }
-:root .app-shell .ios-subpage .reminder-settings .field-hint { font-size: 13px; line-height: 1.45; color: var(--muted); }
-:root .app-shell .ios-subpage .reminder-settings .field-hint > a { display: flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0; color: var(--blue); font-size: 16px; font-weight: 600; text-decoration: none; }
+:root .app-shell .ios-subpage .reminder-settings .field-hint { font-size: var(--text-small); line-height: 1.45; color: var(--muted); }
+:root .app-shell .ios-subpage .reminder-settings .field-hint > a { display: flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0; color: var(--blue); font-size: var(--text-row); font-weight: 600; text-decoration: none; }
 /* Nothing under 12 px: the « Conseillé » badge in Récurrences. */
-:root .app-shell .origin-badge { font-size: 12px; }
+:root .app-shell .origin-badge { font-size: var(--text-caption); }

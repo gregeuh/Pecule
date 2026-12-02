@@ -10,7 +10,7 @@ import {
   reconciliationHints,
   reconciliationRows,
 } from "../lib/bank-reconciliation";
-import { accountBalance, money, shortDate, type Budget, type Transaction } from "../lib/budget";
+import { accountBalance, money, shortDate, type Budget, type Transaction, longDate } from "../lib/budget";
 import { parseBankAmount } from "../lib/bank-import";
 import { FormField, ValidatedForm } from "./validated-form";
 export type ReconciliationDraft = { date: string; balance: string; checked: string[]; query: string };
@@ -222,7 +222,7 @@ export default function BankReconciliation({
             </div>
           </dl>
           <p className="field-hint">
-            Référence du compte : {m(account.openingBalance)} au {shortDate(account.openingDate)}. L’historique déjà
+            Référence du compte : {m(account.openingBalance)} au {longDate(account.openingDate)}. L’historique déjà
             inclus dans cette référence n’est pas recompté. Les opérations postérieures à la date choisie sont exclues.
           </p>
           {difference !== null && difference !== 0 && (

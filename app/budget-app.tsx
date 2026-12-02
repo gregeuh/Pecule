@@ -150,6 +150,8 @@ import { MerchantIcon } from "./merchant-fields";
 import { revealFormControl } from "./validated-form";
 import { csvCell, parseAmount } from "../lib/csv";
 
+/** The button that opened the current sheet, noted when it is tapped (the page behind becomes inert right after). */
+const opener: { element: HTMLElement | null } = { element: null };
 type Page = "plan" | "overview" | "transactions" | "recurring" | "accounts" | "goals" | "settings";
 
 const nav: { id: Page; label: string; short: string; icon: LucideIcon }[] = [
@@ -527,13 +529,16 @@ function BudgetAppContent({ user }: BudgetAppProps) {
           heading.setAttribute("tabindex", "-1");
           heading.focus({ preventScroll: true });
         } else if (previousFocus.current?.isConnected) previousFocus.current.focus({ preventScroll: true });
+        previousFocus.current = null;
       }
       headingAfterClose.current = false;
       modalSession.current = false;
       return;
     }
     if (!modalSession.current) {
-      previousFocus.current = document.activeElement as HTMLElement;
+      // open() notes the button that was used; by now the page behind may already be inert and have lost it.
+      previousFocus.current = opener.element ?? (document.activeElement as HTMLElement);
+      opener.element = null;
       modalSession.current = true;
     }
     const prev = document.body.style.overflow;
@@ -638,6 +643,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         accountId:
           page === "transactions" && b.accounts.some((a) => a.id === accountFilter) ? accountFilter : captureAccount(b),
       };
+    if (!modal && document.activeElement instanceof HTMLElement && document.activeElement !== document.body)
+      opener.element = document.activeElement;
     setError("");
     resetDirection(value);
     if (value.type === "transaction" || value.type === "rule") {

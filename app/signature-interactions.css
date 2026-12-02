@@ -29,11 +29,11 @@
 
 .sidebar nav, .mobile-dock .mobile-nav.floating-nav { position: relative; isolation: isolate; }
 .mobile-dock .mobile-nav.floating-nav { inset: auto; }
-.navigation-indicator { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; z-index: -1; border-radius: 14px; background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.navigation-indicator { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; z-index: -1; border-radius: var(--radius-m); background: color-mix(in srgb, var(--blue) 12%, transparent); }
 .navigation-indicator[data-ready="true"] { opacity: 1; transition: transform var(--motion-layout) var(--motion-settle), width var(--motion-layout) var(--motion-settle), height var(--motion-layout) var(--motion-settle); }
 .sidebar nav:has(> .navigation-indicator[data-ready="true"]) > .nav-item.active,
 .mobile-dock .mobile-nav.floating-nav:has(> .navigation-indicator[data-ready="true"]) > button.active { background: transparent; }
-.mobile-dock .navigation-indicator { border-radius: 18px; z-index: 0; }
+.mobile-dock .navigation-indicator { border-radius: var(--radius-l); z-index: 0; }
 .mobile-dock .mobile-nav.floating-nav > button { position: relative; z-index: 1; }
 
 .goal-illustration { width: 80px; height: 80px; flex-shrink: 0; overflow: visible; }
@@ -45,8 +45,8 @@
 .import-journey { display: flex; align-items: center; gap: 14px; padding-block: 0 20px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
 .import-journey-art { width: 88px; height: 76px; flex: 0 0 88px; }
 .import-journey-copy { flex: 1; min-width: 0; }
-.import-journey-copy > strong { color: var(--ink); font-size: 13px; line-height: 1.5; }
-.import-journey-copy ol { display: flex; flex-wrap: wrap; list-style: none; gap: 5px 12px; padding: 0; margin: 7px 0 0; font-size: 11px; color: var(--muted); }
+.import-journey-copy > strong { color: var(--ink); font-size: var(--text-small); line-height: 1.5; }
+.import-journey-copy ol { display: flex; flex-wrap: wrap; list-style: none; gap: 5px 12px; padding: 0; margin: 7px 0 0; font-size: var(--text-caption); color: var(--muted); }
 .import-journey-copy li[aria-current="step"] { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .import-journey-copy li[data-passed="true"] { color: var(--blue); }
 .import-journey-copy progress { display: block; width: 100%; height: 6px; margin-top: 12px; accent-color: var(--blue); }
@@ -58,7 +58,7 @@
 .import-journey[data-phase="review"] .journey-page,
 .import-journey[data-phase="saving"] .journey-page { transform: translate(26px, 8px); }
 .calendar-receipt > svg { width: 72px; height: 72px; }
-.calendar-date, .calendar-next { font-size: 11px; line-height: 1.4; margin-top: 3px; }
+.calendar-date, .calendar-next { font-size: var(--text-caption); line-height: 1.4; margin-top: 3px; }
 .calendar-old { transform-origin: 48px 39px; animation: calendar-next-page var(--motion-illustration) var(--motion-settle) 260ms both; }
 .calendar-stamp { transform-origin: 70px 73px; animation: calendar-stamp-in var(--motion-arrival) var(--motion-settle) 120ms both; }
 @keyframes calendar-next-page { from { opacity: 1; transform: rotateX(0); } to { opacity: 0; transform: rotateX(-65deg); } }

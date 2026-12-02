@@ -26,14 +26,18 @@ Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans 
 ## Typographie
 
 - La police de l’iPhone (`-apple-system`, SF Pro) pour tout le texte ; le logo garde Nunito.
-- Échelle : 12 (mentions), 13 (libellés), 15–17 (texte et lignes de liste), 20–22 (montants de carte), 34 (grand titre de page, date au-dessus), 40+ (« Ce qu’il vous reste »). Rien sous 12 px.
+- Échelle fixe, définie dans `app/theme.css` et seule utilisée par les feuilles de style :
+  `--text-caption` 12 (mentions, badges) · `--text-small` 13 (détails, titres de groupe) · `--text-body` 15 (texte courant) ·
+  `--text-row` 17 (lignes de liste, boutons, champs) · `--text-subtitle` 20 (titres de bloc) · `--text-title` 28 (titres, montants moyens) ·
+  `--text-large` 34 (grands titres). Seuls les très grands montants (36 px et plus, « Ce qu’il vous reste ») gardent leur taille. Rien sous 12 px.
+  Une nouvelle règle utilise un de ces noms, jamais une taille en px.
 - Titres de page simples (« Opérations », « Récurrences ») : pas de slogan.
 - Montants : `font-variant-numeric: tabular-nums`, signe moins typographique « − ».
-- Pas de libellés en majuscules ; phrases en casse normale.
+- Pas de libellés en majuscules, sauf les petits titres de groupe au-dessus d’une liste (« AUJOURD’HUI », « CETTE SEMAINE »), comme sur l’iPhone ; phrases en casse normale.
 
 ## Formes et espacement
 
-- Arrondis : 99px (boutons, pastilles), 14px (listes groupées), 16px (tuiles et cartes de comptes), 8px (icônes de catégorie), 28px (fenêtres du bas).
+- Arrondis, quatre plus la pastille : `--radius-s` 8 (icônes, petits éléments) · `--radius-m` 12 (champs, tuiles compactes) · `--radius-l` 16 (cartes, listes groupées) · `--radius-xl` 24 (grandes surfaces, fenêtres du bas) · `--radius-pill` 99 (boutons, pastilles) ; 50 % pour les ronds.
 - Grille de 4 px ; marges latérales de 16 px sur iPhone.
 - Profondeur : aucune ombre, aucun flou, aucune tache de couleur en fond. Des surfaces blanches sur le gris chaud, et des filets fins à l’intérieur des listes.
 

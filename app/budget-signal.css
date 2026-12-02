@@ -43,7 +43,7 @@
   align-items: center;
   gap: 5px;
   color: var(--budget-signal-ink);
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1.5;
 }

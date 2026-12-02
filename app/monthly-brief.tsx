@@ -1,6 +1,6 @@
 "use client";
 import { monthlyBrief } from "../lib/monthly-brief";
-import { money, shortDate, type Budget } from "../lib/budget";
+import { money, type Budget, longDate } from "../lib/budget";
 export default function MonthlyBrief({
   budget,
   month,
@@ -19,7 +19,7 @@ export default function MonthlyBrief({
       <h3>Votre bilan en quelques repères</h3>
       <p className="field-hint">
         {brief.partial
-          ? `Comparaison au même stade du mois précédent, jusqu’au ${shortDate(brief.comparisonEnd)}.`
+          ? `Comparaison au même stade du mois précédent, jusqu’au ${longDate(brief.comparisonEnd)}.`
           : "Comparaison avec le mois précédent terminé."}{" "}
         Selon les opérations présentes dans Pécule.
       </p>

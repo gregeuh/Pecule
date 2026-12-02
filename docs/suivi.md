@@ -45,13 +45,15 @@ Dernière mise à jour : 1er décembre 2026.
 
 - PR 61 : conseils UX animés partout (pulsation des confirmations et des choix, pages qui grandissent depuis la carte touchée, œil flouté et montants dévoilés, fenêtre qui se ferme tout de suite si le serveur tarde). Test `npm run test:e2e:ux-motion`.
 
+- PR 62 : « D’ici la paie » en tête des Récurrences et « Mon épargne » en cartes à anneau avec phrase de prévision.
+
 ## En cours
 
-- PR « D’ici la paie et Mon épargne » (branche `paie-epargne`), maquettes 6 et 7 de https://claude.ai/artifact/CprPhtixeQ8X4gehky9PTR :
-  - Récurrences : bloc « D’ici la paie » en tête (`app/payday-agenda.tsx`, calcul `lib/until-payday.ts`) : encore à payer jusqu’à la prochaine paie (ou la fin du mois), barre par catégorie (3 plus grosses + Autres), liste « Cette semaine » / « Plus tard », puis la paie en vert. Toucher une ligne ouvre sa récurrence.
-  - Mon épargne : le livret sur une carte blanche avec la barre « Réservé aux objectifs / Libre », puis les objectifs en cartes à anneau (`app/goal-card.tsx`) avec une phrase (`lib/goal-forecast.ts`) : « Prêt en juin à 125 €/mois », « En retard de 2 mois », « 100 €/mois pour décembre 2027 »… Les objectifs suivis à part ont les mêmes cartes, avec le bouton « Mettre de côté ». Puis mouvements du livret, historique et coussin.
-  - Tests `tests/paie-epargne.test.mjs` ; `tests/e2e/savings.mjs` vérifie les cartes, les phrases et le bloc « D’ici la paie ».
-- Note : `tests/e2e/mobile-navigation.mjs` (hors CI) attend encore l’ancien menu « Comptes / Plus » et échoue ; à mettre à jour un jour.
+- PR « Ménage du style » (branche `menage-style`) :
+  - Échelle fixe dans `app/theme.css` : 7 tailles de texte (`--text-*`) et 4 arrondis (`--radius-*`) plus la pastille. Toutes les feuilles de style ont été converties par script (1 260 tailles, 388 arrondis) ; seuls les très grands montants gardent leur taille. Effet visible : sur iPhone, le texte courant passe de 16 à 17 px et les petits textes de 14 à 15 px (pages un peu plus longues). Règles dans `docs/DESIGN.md`.
+  - Couleurs écrites en dur : pas touchées (surtout des ombres et transparences des anciennes couches, `reference.css` et `globals.css` compilés) ; à faire un jour, à la main, en vérifiant le mode sombre.
+  - Petits défauts : « depuis le 1 déc.. » → `longDate` (« 1 décembre ») en fin de phrase (4 endroits). Le salaire de démo reste en fin de mois (comme beaucoup de vrais salaires ; « D’ici la paie » en dépend).
+  - `tests/e2e/mobile-navigation.mjs` mis à jour (barre Accueil · Opérations · Budget · Épargne, accueil en tuiles) et ajouté à la CI (`npm run test:e2e:mobile`). Il a trouvé un vrai défaut corrigé : après la fermeture d’une fenêtre, le focus clavier revenait sur la page au lieu du bouton qui l’avait ouverte (le bouton est maintenant retenu dès `open()`).
 
 ## Pas encore construit
 

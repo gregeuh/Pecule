@@ -99,3 +99,20 @@
 :root[data-palette="lavande"]:not([data-theme="dark"]) {--blue:#5a3bbf;--blue-soft:#ece7fb;--action-bg:#5a3bbf;--action-hover:#4a2fa3;--action-from:#5a3bbf;--action-to:#5a3bbf;}
 :root[data-palette="menthe"]:not([data-theme="dark"]) {--blue:#1a6b5f;--blue-soft:#dff1ed;--action-bg:#1a6b5f;--action-hover:#145a50;--action-from:#1a6b5f;--action-to:#1a6b5f;}
 :root[data-palette="ocean"]:not([data-theme="dark"]) {--blue:#2a55c9;--blue-soft:#e3eafb;--action-bg:#2a55c9;--action-hover:#2148ad;--action-from:#2a55c9;--action-to:#2a55c9;}
+
+/* L'échelle de Pécule (docs/DESIGN.md) : 7 tailles de texte et 4 arrondis. Every stylesheet uses these names;
+   only the big amounts (36 px and more) keep their own size. */
+:root {
+  --text-caption: 12px;   /* légendes, badges, petites étiquettes */
+  --text-small: 13px;     /* détails sous une ligne, titres de groupe */
+  --text-body: 15px;      /* texte courant, valeurs */
+  --text-row: 17px;       /* lignes de liste, boutons, champs (16 px minimum pour iOS) */
+  --text-subtitle: 20px;  /* titres de bloc */
+  --text-title: 28px;     /* titres de page, montants moyens */
+  --text-large: 34px;     /* grands titres, montants principaux */
+  --radius-s: 8px;        /* petits éléments, pastilles d'icône */
+  --radius-m: 12px;       /* champs, tuiles compactes */
+  --radius-l: 16px;       /* cartes, plaques de liste */
+  --radius-xl: 24px;      /* grandes surfaces, fenêtres */
+  --radius-pill: 99px;    /* boutons ronds et pastilles */
+}

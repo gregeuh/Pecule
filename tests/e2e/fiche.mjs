@@ -70,8 +70,9 @@ try {
       mimeType: "text/csv",
       buffer: Buffer.from("Date;Libellé;Montant;Catégorie;Référence\n" + rows.join("\n") + "\n"),
     });
-    // Lines already in the account's reference balance: true on the 1st of the month, harmless on other days.
-    await dialog.locator("select[name=bank-balance-mode]").selectOption("history");
+    // The demo accounts start on the 1st of the month: that day, today's lines are already in the reference
+    // balance (« historique »); any other day they are new operations.
+    if (day.endsWith("-01")) await dialog.locator("select[name=bank-balance-mode]").selectOption("history");
     await dialog.getByRole("button", { name: /^Vérifier \d/ }).click();
     await page.locator(".bank-import-confirm input").check();
     await dialog.getByRole("button", { name: /^Importer \d+ opération/ }).click();
