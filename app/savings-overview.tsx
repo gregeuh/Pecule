@@ -1,7 +1,7 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import { ArrowRight, Plus, Repeat2 } from "lucide-react";
-import { parseDate, shiftDate, shortDate, type Budget } from "../lib/budget";
+import { parseDate, shiftDate, shortDate, type Budget, longDate } from "../lib/budget";
 import {
   averageMonthlyGrowth,
   averageMonthlySpending,
@@ -203,7 +203,7 @@ export default function SavingsOverview({ budget: b, today, hidden, m, open }: P
         </div>
         {history.length < 2 ? (
           <p className="savings-empty">
-            Pécule suit ce livret depuis le {shortDate(account.openingDate)}. La courbe apparaîtra à la fin du mois.
+            Pécule suit ce livret depuis le {longDate(account.openingDate)}. La courbe apparaîtra à la fin du mois.
           </p>
         ) : (
           <div
@@ -255,7 +255,6 @@ export default function SavingsOverview({ budget: b, today, hidden, m, open }: P
           </span>
         </section>
       )}
-
     </div>
   );
 }

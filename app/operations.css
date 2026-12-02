@@ -9,13 +9,13 @@
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 :root .modal.capture-modal .capture-amount .amount-input input {
-  min-height: 72px; padding-inline: 40px; border-radius: 16px; background: transparent; box-shadow: none;
+  min-height: 72px; padding-inline: 40px; border-radius: var(--radius-l); background: transparent; box-shadow: none;
   font-size: 52px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums;
 }
 :root .modal.capture-modal .capture-amount .amount-input input:focus { background: var(--card); }
-:root .modal.capture-modal .capture-amount .amount-input > span { font-size: 28px; font-weight: 600; color: var(--muted); }
+:root .modal.capture-modal .capture-amount .amount-input > span { font-size: var(--text-title); font-weight: 600; color: var(--muted); }
 :root .modal.capture-modal .quick-operation-form input[name="label"] {
-  text-align: center; font-size: 17px; background: var(--card); border: 0; box-shadow: none;
+  text-align: center; font-size: var(--text-row); background: var(--card); border: 0; box-shadow: none;
 }
 :root .modal.capture-modal .quick-operation-form .capture-body > .field:has(input[name="label"]) > span { text-align: center; }
 
@@ -24,10 +24,10 @@
 }
 :root .modal .category-chip {
   display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 68px;
-  padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 12px;
+  padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: var(--text-caption);
   font-weight: 500; line-height: 1.2; text-align: center; cursor: pointer;
 }
-:root .modal .category-chip .category-icon { width: 44px; height: 44px; border-radius: 12px; transition: box-shadow .15s; }
+:root .modal .category-chip .category-icon { width: 44px; height: 44px; border-radius: var(--radius-m); transition: box-shadow .15s; }
 :root .modal .category-chip[aria-checked="true"] .category-icon {
   box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--category-background, var(--blue));
 }
@@ -37,12 +37,12 @@
 /* Account and date: two small tiles side by side. */
 :root .modal.capture-modal .capture-context-grid { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 8px; }
 :root .modal.capture-modal .capture-context-grid .field {
-  margin: 0; padding: 6px 12px 4px; border-radius: 12px; background: var(--card);
+  margin: 0; padding: 6px 12px 4px; border-radius: var(--radius-m); background: var(--card);
 }
-:root .modal.capture-modal .capture-context-grid .field > span:first-child { font-size: 12px; font-weight: 500; color: var(--muted); }
+:root .modal.capture-modal .capture-context-grid .field > span:first-child { font-size: var(--text-caption); font-weight: 500; color: var(--muted); }
 :root .modal.capture-modal .capture-context-grid :is(select, input) {
   min-height: 32px; padding: 0; border: 0; background: transparent; box-shadow: none;
-  font-size: 16px; font-weight: 600; color: var(--ink);
+  font-size: var(--text-row); font-weight: 600; color: var(--ink);
 }
 :root .modal.capture-modal .operation-balance-preview { margin: 8px 0 14px; background: transparent; padding: 0 4px; }
 
@@ -50,29 +50,29 @@
 :root .modal .operation-summary { display: flex; flex-direction: column; gap: 18px; }
 :root .modal .operation-summary-head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 :root .modal .operation-summary-head .category-icon,
-:root .modal .operation-summary-head .merchant-icon { width: 64px; height: 64px; border-radius: 18px; }
+:root .modal .operation-summary-head .merchant-icon { width: 64px; height: 64px; border-radius: var(--radius-l); }
 :root .modal .operation-summary-amount { font-size: 44px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 :root .modal .operation-summary-amount[data-income="true"] { color: var(--green); }
-:root .modal .operation-summary-label { margin: 0; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
-:root .modal .operation-summary-meta { margin: 0; font-size: 15px; color: var(--muted); }
-:root .modal .operation-summary .ios-plate { background: var(--card); border-radius: 14px; overflow: hidden; }
+:root .modal .operation-summary-label { margin: 0; font-size: var(--text-subtitle); font-weight: 600; overflow-wrap: anywhere; }
+:root .modal .operation-summary-meta { margin: 0; font-size: var(--text-body); color: var(--muted); }
+:root .modal .operation-summary .ios-plate { background: var(--card); border-radius: var(--radius-m); overflow: hidden; }
 :root .modal .operation-summary .ios-row {
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0;
   padding: 0 16px; box-sizing: border-box; border: 0; border-radius: 0; background: none; box-shadow: none;
-  color: var(--ink); font: inherit; font-size: 16px; text-align: left; text-decoration: none; cursor: pointer;
+  color: var(--ink); font: inherit; font-size: var(--text-row); text-align: left; text-decoration: none; cursor: pointer;
 }
 :root .modal .operation-summary .ios-row + .ios-row::before {
   content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--line);
 }
 :root .modal .operation-summary .ios-row.static { cursor: default; }
 :root .modal .operation-summary .ios-label { flex: 1; min-width: 0; padding: 12px 0; }
-:root .modal .operation-summary .ios-value { flex: none; max-width: 55%; text-align: right; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
-:root .modal .operation-summary .ios-value code { font-size: 13px; }
+:root .modal .operation-summary .ios-value { flex: none; max-width: 55%; text-align: right; font-size: var(--text-body); color: var(--muted); overflow-wrap: anywhere; }
+:root .modal .operation-summary .ios-value code { font-size: var(--text-small); }
 :root .modal .operation-summary .ios-row-action { color: var(--blue); }
 :root .modal .operation-summary .ios-row-action svg { flex: none; }
 :root .modal .operation-summary .ios-row-danger { justify-content: center; color: var(--danger); }
 :root .modal .operation-summary .operation-summary-edit {
-  align-self: stretch; min-height: 50px; border-radius: 99px; font-size: 17px;
+  align-self: stretch; min-height: 50px; border-radius: var(--radius-pill); font-size: var(--text-row);
 }
 @media (hover: hover) { :root .modal .operation-summary button.ios-row:hover { background: var(--surface-inset); } }
 
@@ -81,69 +81,69 @@
 /* The card's head: a square 64 px icon and a readable name, whatever older list rules say. */
 :root .modal-backdrop .modal .operation-summary-head :is(.category-icon, .merchant-icon) {
   display: grid; place-items: center; flex: none; width: 64px !important; height: 64px !important; min-width: 64px;
-  border-radius: 18px; overflow: hidden;
+  border-radius: var(--radius-l); overflow: hidden;
 }
 :root .modal-backdrop .modal .operation-summary-head .merchant-icon img { width: 100%; height: 100%; object-fit: cover; }
-:root .modal-backdrop .modal .operation-summary .operation-summary-label { font-size: 19px; font-weight: 600; color: var(--ink); line-height: 1.3; }
-:root .modal-backdrop .modal .operation-summary .operation-summary-meta { font-size: 15px; }
+:root .modal-backdrop .modal .operation-summary .operation-summary-label { font-size: var(--text-subtitle); font-weight: 600; color: var(--ink); line-height: 1.3; }
+:root .modal-backdrop .modal .operation-summary .operation-summary-meta { font-size: var(--text-body); }
 
 /* « Combler le mois »: a top-up from savings (maquettes « Combler un mois serré »). */
 :root .modal-backdrop .modal:has(.savings-bridge) { background: var(--bg); }
 :root .modal-backdrop .modal:has(.savings-bridge) .modal-heading { background: var(--bg); }
 :root .modal .savings-bridge { display: flex; flex-direction: column; gap: 16px; }
 :root .modal .savings-bridge-head { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
-:root .modal .savings-bridge-head > span { font-size: 15px; color: var(--muted); }
+:root .modal .savings-bridge-head > span { font-size: var(--text-body); color: var(--muted); }
 :root .modal .savings-bridge-head > strong { font-size: 44px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-:root .modal .savings-bridge .ios-group-title { margin: 0 0 6px 16px; font-size: 13px; font-weight: 600; color: var(--muted); }
-:root .modal .savings-bridge .ios-plate { background: var(--card); border-radius: 14px; overflow: hidden; }
+:root .modal .savings-bridge .ios-group-title { margin: 0 0 6px 16px; font-size: var(--text-small); font-weight: 600; color: var(--muted); }
+:root .modal .savings-bridge .ios-plate { background: var(--card); border-radius: var(--radius-m); overflow: hidden; }
 :root .modal .savings-bridge .ios-row {
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 0;
   padding: 0 16px; box-sizing: border-box; border: 0; border-radius: 0; background: none; box-shadow: none;
-  color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+  color: var(--ink); font: inherit; font-size: var(--text-row); text-align: left; cursor: pointer;
 }
 :root .modal .savings-bridge .ios-row + .ios-row::before {
   content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--line);
 }
 :root .modal .savings-bridge .ios-label { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 0; font-weight: 600; }
-:root .modal .savings-bridge .ios-label small { font-size: 13px; font-weight: 400; color: var(--muted); }
-:root .modal .savings-bridge .ios-value { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+:root .modal .savings-bridge .ios-label small { font-size: var(--text-small); font-weight: 400; color: var(--muted); }
+:root .modal .savings-bridge .ios-value { font-size: var(--text-row); font-weight: 700; font-variant-numeric: tabular-nums; }
 :root .modal .savings-bridge .ios-check { flex: none; color: var(--blue); opacity: 0; }
 :root .modal .savings-bridge .ios-choice[aria-checked="true"] .ios-check { opacity: 1; }
 :root .modal .savings-bridge-impact {
-  display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--card); font-size: 14px;
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: var(--radius-m); background: var(--card); font-size: var(--text-body);
 }
 :root .modal .savings-bridge-impact > span:first-child { display: flex; justify-content: space-between; gap: 12px; }
 :root .modal .savings-bridge-impact > span:first-child > span:first-child { color: var(--muted); }
 :root .modal .savings-bridge-ok { color: var(--green); font-weight: 600; }
 :root .modal .savings-bridge-warning { color: var(--caution-ink); font-weight: 600; }
-:root .modal .savings-bridge-remind { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; font-size: 15px; cursor: pointer; }
+:root .modal .savings-bridge-remind { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; font-size: var(--text-body); cursor: pointer; }
 :root .modal .savings-bridge-remind input { width: 22px; height: 22px; margin: 0; accent-color: var(--blue); }
-:root .modal .savings-bridge-note, :root .modal .savings-bridge-done { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
-:root .modal .savings-bridge-done { font-size: 15px; color: var(--ink); }
-:root .modal .savings-bridge .primary.full-width { min-height: 52px; border-radius: 99px; font-size: 17px; }
+:root .modal .savings-bridge-note, :root .modal .savings-bridge-done { margin: 0; text-align: center; font-size: var(--text-small); color: var(--muted); }
+:root .modal .savings-bridge-done { font-size: var(--text-body); color: var(--ink); }
+:root .modal .savings-bridge .primary.full-width { min-height: 52px; border-radius: var(--radius-pill); font-size: var(--text-row); }
 
 /* The home card. */
 :root .month-assist-card.savings-bridge-card .month-assist-icon.savings-bridge-icon { background: #f2b33d; color: #2a1d05; }
 :root .savings-bridge-card .savings-bridge-negative { color: var(--danger); }
 :root .savings-bridge-card .savings-bridge-preview {
-  display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
-  background: var(--surface-inset); font-size: 14px; color: var(--muted);
+  display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-m);
+  background: var(--surface-inset); font-size: var(--text-body); color: var(--muted);
 }
 :root .savings-bridge-card .savings-bridge-preview b { color: var(--ink); }
 
 /* 8 · La fiche : « Vérifiée sur le relevé » and « Toujours classer … ? » (maquettes 5 à 8). */
 :root .modal .operation-summary-head .operation-verified {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 12px; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 12px; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--green) 14%, var(--card)); color: color-mix(in srgb, var(--green) 62%, var(--ink));
-  font-size: 14px; font-weight: 600;
+  font-size: var(--text-body); font-weight: 600;
 }
 :root .modal .classify-suggestion {
-  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px;
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--blue) 9%, var(--card));
 }
 :root .modal .classify-suggestion p { margin: 0; }
-:root .modal .classify-suggestion-title { font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
-:root .modal .classify-suggestion-detail { font-size: 14px; color: var(--muted); }
+:root .modal .classify-suggestion-title { font-size: var(--text-row); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+:root .modal .classify-suggestion-detail { font-size: var(--text-body); color: var(--muted); }
 :root .modal .classify-suggestion-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
-:root .modal .classify-suggestion-actions button { min-height: 44px; border-radius: 99px; font-size: 15px; }
+:root .modal .classify-suggestion-actions button { min-height: 44px; border-radius: var(--radius-pill); font-size: var(--text-body); }
 :root .modal .classify-suggestion-actions .secondary { background: var(--card); color: var(--ink); }

@@ -6,23 +6,23 @@
 
 /* Large titles, with the date above, like the iPhone's own apps. */
 :root .app-shell .page-heading { align-items: flex-end; margin: 8px 0 20px; }
-:root .app-shell .page-heading h1 { font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
-:root .app-shell .page-heading .page-date { order: -1; margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+:root .app-shell .page-heading h1 { font-family: var(--font-display); font-size: var(--text-large); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
+:root .app-shell .page-heading .page-date { order: -1; margin: 0 0 2px; font-size: var(--text-small); font-weight: 600; color: var(--muted); }
 :root .app-shell .page-heading > div { display: flex; flex-direction: column; }
 
 /* Surfaces: white, 14px corners, no shadow; a hairline only where two greys would otherwise meet. */
 :root :is(.date-blocks, .rule-list, .goal-list, .home-tile, .home-hero, .budget-check, .card, .metric-strip, .ledger-tools, .settings-card, .recurrence-calendar, .wallet-capture) { box-shadow: none !important; }
-:root .app-shell :is(.date-blocks, .rule-list, .goal-list) { border-radius: 14px; }
-:root .app-shell :is(.home-tile, .home-hero) { border-radius: 16px; }
+:root .app-shell :is(.date-blocks, .rule-list, .goal-list) { border-radius: var(--radius-m); }
+:root .app-shell :is(.home-tile, .home-hero) { border-radius: var(--radius-l); }
 
 /* Category icons: a white glyph on its colour, in a rounded square. */
-:root .category-icon { border-radius: 8px; background: var(--category-background); color: var(--category-color); }
+:root .category-icon { border-radius: var(--radius-s); background: var(--category-background); color: var(--category-color); }
 
 /* Titles start at the left with their date, on every width. */
 :root .app-shell .page-heading, :root .app-shell .page-heading > div { text-align: left; align-items: flex-start; }
 :root .app-shell .page-heading > div { width: 100%; }
 :root .app-shell .page-heading .page-date { display: block !important; }
-@media (max-width: 760px) { :root .app-shell .page-heading h1 { font-size: 34px; } :root .app-shell .page-heading { margin-block: 4px 16px; } }
+@media (max-width: 760px) { :root .app-shell .page-heading h1 { font-size: var(--text-large); } :root .app-shell .page-heading { margin-block: 4px 16px; } }
 
 /* « Ce qu’il vous reste »: the figure speaks; no mascot, a quiet pill. */
 :root .home-hero .piggy { display: none; }
@@ -53,13 +53,13 @@
 @media (max-width: 760px) {
   /* « pécule. » sits in the page like on the home screen: no band, no line, it leaves with the content. */
   :root .app-shell .topbar { position: relative; top: auto; height: auto; min-height: 0; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: transparent; box-shadow: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root .app-shell .topbar .mobile-brand { font-size: 27px; }
+  :root .app-shell .topbar .mobile-brand { font-size: var(--text-title); }
   :root .app-shell .topbar .topbar-actions { gap: 2px; }
   /* Like the home screen: no cloud while everything is in sync (it shows when offline or saving). */
   :root .app-shell .topbar .sync-state[data-quiet="true"] { display: none; }
 }
 /* Nothing under 12 px. */
-:root :is(.nav-count, .file-drop > span, .import-journey-copy li, .recurrence-week-days small, .sync-state > span, .clarte-transaction small, .clarte-account small, .clarte-recent small, .account-activity-row small) { font-size: 12px !important; }
+:root :is(.nav-count, .file-drop > span, .import-journey-copy li, .recurrence-week-days small, .sync-state > span, .clarte-transaction small, .clarte-account small, .clarte-recent small, .account-activity-row small) { font-size: var(--text-caption) !important; }
 :root .nav-count { min-width: 20px; height: 20px; }
 /* Brand search: a full-size field. */
 :root input[aria-label="Rechercher une marque"] { min-height: 44px; }
@@ -69,9 +69,9 @@
 
 /* Home: a thin bar under « Ce qu'il vous reste », from the last pay to the next (maquette C). */
 :root .home-hero .home-hero-period { align-self: stretch; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 2px; }
-:root .home-hero .home-hero-track { display: block; height: 6px; border-radius: 3px; background: var(--surface-inset); overflow: hidden; }
+:root .home-hero .home-hero-track { display: block; height: 6px; border-radius: var(--radius-s); background: var(--surface-inset); overflow: hidden; }
 :root[data-theme="dark"] .home-hero .home-hero-track { background: var(--glass-tint); }
-:root .home-hero .home-hero-track > span { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--blue); }
-:root .home-hero .home-hero-period-text { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+:root .home-hero .home-hero-track > span { display: block; height: 100%; min-width: 6px; border-radius: var(--radius-s); background: var(--blue); }
+:root .home-hero .home-hero-period-text { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-small); font-weight: 500; color: var(--muted); }
 :root .home-hero .home-hero-period-text > span::first-letter { text-transform: uppercase; }
 :root .home-hero .home-hero-period-text b { color: var(--blue); font-weight: 700; white-space: nowrap; }

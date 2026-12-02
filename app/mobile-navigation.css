@@ -1,6 +1,6 @@
 /* Mobile shell: four destinations, a separate add action, one row. */
 .mobile-dock, .clarte-calculation-link { display: none; }
-.clarte-upcoming-empty { color: var(--apricot-muted); font-size: 13px; line-height: 1.6; }
+.clarte-upcoming-empty { color: var(--apricot-muted); font-size: var(--text-small); line-height: 1.6; }
 
 @media (max-width: 760px) {
   /* The dock sits just above the iPhone's home indicator, like Apple's own tab bars; 8 px on phones without one. */
@@ -42,7 +42,7 @@
     height: var(--dock-height);
     padding: var(--dock-padding);
     border: 1px solid var(--line);
-    border-radius: 24px;
+    border-radius: var(--radius-xl);
     transform: none;
 
   }
@@ -50,9 +50,9 @@
     min-height: var(--dock-button-height);
     min-width: 0;
     padding: 5px 0;
-    border-radius: 18px;
+    border-radius: var(--radius-l);
     gap: var(--dock-button-gap);
-    font-size: 10px;
+    font-size: var(--text-caption);
     transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease;
   }
   .mobile-dock .mobile-nav.floating-nav > button > span {
@@ -82,15 +82,15 @@
   .clarte-available-title > .icon-button { display: none; }
   .clarte-amount-row { margin: 12px 0 6px; }
   .clarte-mobile-period { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .clarte-mobile-period > strong { font-size: 17px; }
-  .clarte-mobile-period > span { font-size: 12px; }
+  .clarte-mobile-period > strong { font-size: var(--text-row); }
+  .clarte-mobile-period > span { font-size: var(--text-caption); }
   .clarte-calculation-link {
     display: flex;
     align-items: center;
     gap: 7px;
     margin-top: 10px;
     min-height: 36px;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
   .budget-alerts { order: 1; margin: 0; }
   .clarte-upcoming { order: 2; }

@@ -16,7 +16,7 @@
   }
   /* Avoid automatic focus zoom in wide phone orientations as well. */
   .field input:not([type="checkbox"]):not([type="radio"]), .field select,
-  .field textarea, .filter-select, .search-input input { font-size: 16px; }
+  .field textarea, .filter-select, .search-input input { font-size: var(--text-row); }
 }
 /* Shared mobile geometry. Palette and financial states stay owned by Atelier. */
 @media (max-width: 760px) {
@@ -37,7 +37,7 @@
     max-width: 100%;
     min-height: var(--mobile-control);
     padding: 10px 12px;
-    font-size: 16px;
+    font-size: var(--text-row);
     line-height: 1.5;
   }
   .field input[type="date"] { inline-size: 100%; min-inline-size: 0; }
@@ -121,7 +121,7 @@
     padding-block: 8px 12px;
     margin-bottom: 20px;
   }
-  .modal-heading h2 { font-size: 22px; line-height: 1.35; }
+  .modal-heading h2 { font-size: var(--text-subtitle); line-height: 1.35; }
   .modal-heading > .icon-button { margin: 0; }
   .modal.operation-modal { scroll-padding-block: 20px 24px; }
   .modal.operation-modal .modal-heading { position: static; }
@@ -131,20 +131,20 @@
   .toolbar .search-input, .bank-tools .search-input {
     display: flex; align-items: center; gap: 8px; min-height: 48px; min-width: 0;
     width: 100%; padding: 8px 12px; background: var(--bg);
-    border: 1px solid var(--line); border-radius: 12px;
+    border: 1px solid var(--line); border-radius: var(--radius-m);
   }
-  .search-input input { flex: 1; width: 100%; min-width: 0; min-height: 28px; font-size: 16px; line-height: 1.5; }
+  .search-input input { flex: 1; width: 100%; min-width: 0; min-height: 28px; font-size: var(--text-row); line-height: 1.5; }
   .transactions-card .toolbar-actions {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%;
   }
-  .toolbar-actions .compact { min-height: 48px; padding: 10px; font-size: 12px; }
+  .toolbar-actions .compact { min-height: 48px; padding: 10px; font-size: var(--text-caption); }
   .filter-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
   .segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 2px; padding: 4px; }
-  .segmented button { min-height: 44px; padding: 8px 4px; font-size: 12px; text-align: center; }
-  .filter-select { width: 100%; min-width: 0; max-width: none; min-height: 48px; font-size: 16px; }
+  .segmented button { min-height: 44px; padding: 8px 4px; font-size: var(--text-caption); text-align: center; }
+  .filter-select { width: 100%; min-width: 0; max-width: none; min-height: 48px; font-size: var(--text-row); }
   .month-control { width: 100%; margin-left: 0; justify-content: space-between; gap: 8px; }
   .month-control button { min-width: 44px; min-height: 44px; }
-  .month-control strong { font-size: 13px; }
+  .month-control strong { font-size: var(--text-small); }
   .selection-toolbar { padding-inline: 0; }
   .transaction-select-row { padding-left: 0; }
   .transaction-row.full { min-height: 72px; gap: 10px; }
@@ -159,8 +159,8 @@
   .metric-strip > div, .metric-strip > div + div {
     flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px;
   }
-  .metric-strip span { flex: 1; font-size: 12px; }
-  .metric-strip strong { flex: 0 1 auto; max-width: 60%; margin-top: 0; font-size: 20px; line-height: 1.4; text-align: right; }
+  .metric-strip span { flex: 1; font-size: var(--text-caption); }
+  .metric-strip strong { flex: 0 1 auto; max-width: 60%; margin-top: 0; font-size: var(--text-subtitle); line-height: 1.4; text-align: right; }
   .clarte-transaction > b, .clarte-account > b, .clarte-due > b {
     flex-shrink: 1; max-width: 48%; white-space: normal; overflow-wrap: anywhere; text-align: right;
   }
