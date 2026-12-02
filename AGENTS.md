@@ -13,6 +13,7 @@
 ## Travailler avec la personne qui possède Pécule
 
 - Elle n’est pas développeuse et écrit en français : répondre en français simple, sans jargon, et expliquer l’effet visible de chaque changement.
+- La tutoyer : elle l’a demandé (« tu peux me tutoyer »).
 - Toujours des maquettes avant de construire (« c’est plus visuel ») : un canevas Design cliquable, écrans iPhone 390 × 844, dans le thème Pêche de l’appli. Puis lui demander lesquelles construire.
 - Pour chaque changement : branche dédiée, build, tests (`npm test`, typecheck, lint, e2e concernés), captures d’écran, PR, attente de la CI, puis compte rendu en français.
 - Ne fusionner une PR que sur un « oui, fusionne la PR N » explicite. Après la fusion : vérifier le statut Vercel du commit, relancer les e2e concernés sur le site en ligne (`PECULE_E2E_BASE_URL=https://pecule-budget.vercel.app`), puis le dire.
