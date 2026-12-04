@@ -47,13 +47,17 @@ Dernière mise à jour : 1er décembre 2026.
 
 - PR 62 : « D’ici la paie » en tête des Récurrences et « Mon épargne » en cartes à anneau avec phrase de prévision.
 
+- PR 63 : `AGENTS.md` — tutoyer la propriétaire.
+- PR 64 : ménage du style (7 tailles de texte, 4 arrondis, `docs/DESIGN.md`), dates en fin de phrase, test du menu mobile dans la CI, focus rendu au bouton qui ouvre une fenêtre.
+
 ## En cours
 
-- PR « Ménage du style » (branche `menage-style`) :
-  - Échelle fixe dans `app/theme.css` : 7 tailles de texte (`--text-*`) et 4 arrondis (`--radius-*`) plus la pastille. Toutes les feuilles de style ont été converties par script (1 260 tailles, 388 arrondis) ; seuls les très grands montants gardent leur taille. Effet visible : sur iPhone, le texte courant passe de 16 à 17 px et les petits textes de 14 à 15 px (pages un peu plus longues). Règles dans `docs/DESIGN.md`.
-  - Couleurs écrites en dur : pas touchées (surtout des ombres et transparences des anciennes couches, `reference.css` et `globals.css` compilés) ; à faire un jour, à la main, en vérifiant le mode sombre.
-  - Petits défauts : « depuis le 1 déc.. » → `longDate` (« 1 décembre ») en fin de phrase (4 endroits). Le salaire de démo reste en fin de mois (comme beaucoup de vrais salaires ; « D’ici la paie » en dépend).
-  - `tests/e2e/mobile-navigation.mjs` mis à jour (barre Accueil · Opérations · Budget · Épargne, accueil en tuiles) et ajouté à la CI (`npm run test:e2e:mobile`). Il a trouvé un vrai défaut corrigé : après la fermeture d’une fenêtre, le focus clavier revenait sur la page au lieu du bouton qui l’avait ouverte (le bouton est maintenant retenu dès `open()`).
+- PR « Nettoyage du CSS » (branche `nettoyage-css`), points 3 et 4 :
+  - 541 règles mortes retirées (classes absentes de tout le code), surtout dans `reference.css` et `globals.css` (≈ 52 Ko de moins). Script : une règle n’est retirée que si toutes ses classes ont disparu du code ; les sélecteurs `:is()`, `:where()`, `:has()`, `:not()` sont toujours gardés. Captures avant/après de 36 écrans identiques au pixel.
+  - Couleurs : l’ancien gris-bleu (`#707d93` et voisins), les gris froids et le contour de focus lavande remplacés par `--muted`, `--surface-inset` et `--blue` (125 occurrences). Seuls changements visibles : texte d’aide de la recherche, cadenas de l’espace démo, contour au clavier. Couleurs en dur hors `theme.css` : 740 → 543 (le reste : ombres, transparences, couleurs de comptes et de logos).
+  - Mode sombre balayé écran par écran : aucune surface claire non voulue (seuls restent le fond blanc des logos de commerçants et les aperçus du thème clair).
+- Maquettes du point 5 : https://claude.ai/artifact/L2LTEW2dQusDeKw6eS33yw (recherches récentes et raccourcis, rappel la veille d’un gros prélèvement, bilan en PDF).
+- Maquettes du bilan de fin de mois : https://claude.ai/artifact/QeZf1BVNsrfSguvZuzQyU4 (pas encore construit).
 
 ## Pas encore construit
 

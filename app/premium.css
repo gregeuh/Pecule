@@ -64,7 +64,6 @@
 /* Brand search: a full-size field. */
 :root input[aria-label="Rechercher une marque"] { min-height: 44px; }
 /* The settings footer: only the word mark keeps the logo font. */
-:root .settings-brand small { font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif); }
 
 
 /* Home: a thin bar under « Ce qu'il vous reste », from the last pay to the next (maquette C). */

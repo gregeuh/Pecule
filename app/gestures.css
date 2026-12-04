@@ -30,10 +30,6 @@ button[data-holding="true"] { position:relative;z-index:2;transform:perspective(
 .gesture-context-actions > .destructive-action { color:var(--danger);border-top:1px solid var(--line);margin-top:6px; }
 .gesture-context-actions > button:disabled { opacity:.5; }
 .modal-heading[data-panel-gesture] { touch-action:none;user-select:none; }
-.gesture-help { padding:16px; }
-.gesture-help summary { display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:650;cursor:pointer;list-style:none; }
-.gesture-help ul { padding-left:20px;margin:12px 0;font-size:var(--text-small);line-height:1.6; }
-.gesture-help li+li { margin-top:10px; }
 .quick-add-gesture { position:relative;flex:0 0 var(--dock-add-size);height:var(--dock-add-size); }
 .quick-add-gesture .mobile-add { touch-action:none; }
 .quick-add-palette { position:absolute;right:0;bottom:calc(100% + 18px);display:grid;gap:4px;width:190px;padding:6px;background:var(--card);border-radius:var(--radius-l);box-shadow:0 12px 32px #00000030;animation:gesture-actions-in var(--motion-release) var(--motion-settle); }
