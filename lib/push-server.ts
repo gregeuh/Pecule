@@ -20,16 +20,22 @@ export function ensurePush() {
       throw e;
     }));
 }
-export async function sendReminder(subscription: webpush.PushSubscription, test = false) {
+/** A message other than the evening review: « Demain : Loyer −780 € » (lib/big-debit.ts). */
+export type ReminderMessage = { title: string; body: string; url: string; tag: string };
+export async function sendReminder(subscription: webpush.PushSubscription, test = false, message?: ReminderMessage) {
   if (!pushAvailable()) throw new Error("Notifications non configurées.");
   return webpush.sendNotification(
     subscription,
-    JSON.stringify({
-      title: "Pécule",
-      body: test ? "Le rappel fonctionne sur cet appareil." : "Un petit moment pour faire le point sur votre journée ?",
-      url: "/?daily-review=1",
-      tag: test ? "pecule-reminder-test" : "pecule-daily-review",
-    }),
+    JSON.stringify(
+      message ?? {
+        title: "Pécule",
+        body: test
+          ? "Le rappel fonctionne sur cet appareil."
+          : "Un petit moment pour faire le point sur votre journée ?",
+        url: "/?daily-review=1",
+        tag: test ? "pecule-reminder-test" : "pecule-daily-review",
+      },
+    ),
     {
       vapidDetails: {
         subject: process.env.VAPID_SUBJECT || "https://pecule-budget.vercel.app",

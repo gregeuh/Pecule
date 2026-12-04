@@ -1,7 +1,14 @@
-import { dailyReminderClaimStatement } from "../../../../../lib/budget-storage";
+import { bigDebitClaimStatement, dailyReminderClaimStatement } from "../../../../../lib/budget-storage";
+import { bigDebitMessage } from "../../../../../lib/big-debit";
 import { timingSafeEqual } from "node:crypto";
 import { getPool, tablePrefix } from "../../../../../lib/postgres";
-import { ensurePush, pushAvailable, pushTable, sendReminder } from "../../../../../lib/push-server";
+import {
+  ensurePush,
+  pushAvailable,
+  pushTable,
+  sendReminder,
+  type ReminderMessage,
+} from "../../../../../lib/push-server";
 import { parisClock, reminderHours, walkReminderDevices, dailyReminderSuppressed } from "../../../../../lib/reminders";
 import { budgetSchema } from "../../../../../lib/validation";
 export const runtime = "nodejs";
@@ -53,21 +60,32 @@ export async function GET(request: Request, { params }: { params: Promise<{ hour
           return;
         }
         const budget = budgetSchema.safeParse(data);
-        if (!budget.success || dailyReminderSuppressed(budget.data, clock.date, row.last_operation_at)) {
+        if (!budget.success) {
           skipped++;
           return;
         }
-        const claim = await getPool().query(dailyReminderClaimStatement(pushTable, `${tablePrefix}budgets`), [
-          row.id,
-          clock.date,
-          row.revision,
-        ]);
+        // A big debit tomorrow takes the place of the evening review, even on a day already reviewed.
+        const big = bigDebitMessage(budget.data, clock.date);
+        const message: ReminderMessage | undefined = big
+          ? { title: big.title, body: big.body, url: "/", tag: "pecule-big-debit" }
+          : undefined;
+        if (!big && dailyReminderSuppressed(budget.data, clock.date, row.last_operation_at)) {
+          skipped++;
+          return;
+        }
+        const claim = big
+          ? await getPool().query(bigDebitClaimStatement(pushTable), [row.id, clock.date])
+          : await getPool().query(dailyReminderClaimStatement(pushTable, `${tablePrefix}budgets`), [
+              row.id,
+              clock.date,
+              row.revision,
+            ]);
         if (!claim.rowCount) {
           skipped++;
           return;
         }
         try {
-          await sendReminder(JSON.parse(row.subscription));
+          await sendReminder(JSON.parse(row.subscription), false, message);
           await getPool().query(`UPDATE ${pushTable} SET last_status='sent' WHERE id=$1`, [row.id]);
           sent++;
         } catch (cause) {

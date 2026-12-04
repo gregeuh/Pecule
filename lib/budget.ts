@@ -89,6 +89,8 @@ export type Budget = {
      */
     pastRecurrences?: "date" | "statement";
     dailyComfortCents?: number;
+    /** « Prévenir la veille d'un gros prélèvement »: from what amount, and only when the account gets tight. */
+    bigDebitAlert?: { enabled: boolean; threshold: number; onlyTight: boolean };
     categoryLimits?: Record<string, number>;
     horizon: "salary" | "month";
     reserve: number;
