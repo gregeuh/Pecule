@@ -83,6 +83,7 @@ type Props = {
   onSearch: () => void;
   onPaydaySavings: (plan: PaydayPlan | null, owed: BridgeOwed | null) => void;
   onBridge: () => void;
+  onReview: (month: string) => void;
   onPostpone: (item: Transaction, date: string) => void;
   onAddAccount: () => void;
   chart: ReactNode;
@@ -451,6 +452,7 @@ export default function ClarteDashboard(p: Props) {
         onPaydaySavings={p.onPaydaySavings}
         onPostpone={p.onPostpone}
         onBridge={p.onBridge}
+        onReview={p.onReview}
       />
     ),
     alertes: !p.loadError && (
