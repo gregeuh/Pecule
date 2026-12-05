@@ -14,6 +14,7 @@ import EmptyState from "./empty-state";
 import { PrivacyShutter, GoalIllustration, NavigationIndicator } from "./signature-interactions";
 import BudgetAlerts from "./budget-alerts";
 import MonthAssist, { type BridgeOwed } from "./month-assist";
+import type { PriceChange } from "../lib/price-change";
 import HomeHero from "./home-hero";
 import RecurrenceWeek from "./recurrence-week";
 import HomeTiles from "./home-tiles";
@@ -84,6 +85,8 @@ type Props = {
   onPaydaySavings: (plan: PaydayPlan | null, owed: BridgeOwed | null) => void;
   onBridge: () => void;
   onReview: (month: string) => void;
+  onPriceUpdate: (change: PriceChange) => void;
+  onPriceDismiss: (change: PriceChange) => void;
   onPostpone: (item: Transaction, date: string) => void;
   onAddAccount: () => void;
   chart: ReactNode;
@@ -453,6 +456,8 @@ export default function ClarteDashboard(p: Props) {
         onPostpone={p.onPostpone}
         onBridge={p.onBridge}
         onReview={p.onReview}
+        onPriceUpdate={p.onPriceUpdate}
+        onPriceDismiss={p.onPriceDismiss}
       />
     ),
     alertes: !p.loadError && (

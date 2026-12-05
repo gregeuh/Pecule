@@ -53,7 +53,10 @@ export type Rule = {
   active: boolean;
   holidays: "FR" | "none";
   excludedDates: string[];
+  /** Price changes of this recurrence (« 29,99 → 34,99 € »), recorded when its amount was updated. */
+  priceHistory?: PriceStep[];
 };
+export type PriceStep = { date: string; from: number; to: number };
 export type Goal = {
   /** An envelope: this goal is a share of the balance of that savings account. */
   accountId?: string;

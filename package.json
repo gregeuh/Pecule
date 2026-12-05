@@ -62,7 +62,8 @@
     "test:e2e:ux-motion": "node tests/e2e/ux-motion.mjs",
     "test:e2e:recherche": "node tests/e2e/recherche-rappel.mjs",
     "test:e2e:simulateur": "node tests/e2e/simulateur.mjs",
-    "test:e2e:bilan": "node tests/e2e/bilan.mjs"
+    "test:e2e:bilan": "node tests/e2e/bilan.mjs",
+    "test:e2e:hausses": "node tests/e2e/hausses.mjs"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-web": "^0.81.0",

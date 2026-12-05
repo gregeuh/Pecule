@@ -113,6 +113,10 @@ const rule = z
     active: z.boolean(),
     holidays: z.enum(["FR", "none"]),
     excludedDates: z.array(date).max(1000),
+    priceHistory: z
+      .array(z.object({ date, from: cents.refine((n) => n !== 0), to: cents.refine((n) => n !== 0) }).strict())
+      .max(60)
+      .optional(),
   })
   .refine((r) => !r.endDate || r.endDate >= r.startDate, "La fin précède le début")
   .refine(

@@ -2,11 +2,12 @@
 import { useId, useState, useSyncExternalStore } from "react";
 import FoldButton from "./fold-button";
 import { useCollapsed } from "./use-collapsed";
-import { AlertTriangle, ArrowUp, CalendarClock, PiggyBank, TrendingUp } from "lucide-react";
-import { money, shortDate, type Budget, type Transaction } from "../lib/budget";
+import { AlertTriangle, ArrowUp, CalendarClock, PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
+import { money, shiftDate, shortDate, type Budget, type Transaction } from "../lib/budget";
 import { paydaySalary, paydaySavings, tightPeriod, type PaydayPlan } from "../lib/month-assist";
 import { bridgeOutstanding, savingsBridge, type SavingsBridge } from "../lib/savings-bridge";
 import { monthName, reviewToOffer, type MonthReview } from "../lib/month-review";
+import { priceChanges, type PriceChange } from "../lib/price-change";
 
 export type BridgeOwed = NonNullable<ReturnType<typeof bridgeOutstanding>>;
 
@@ -30,6 +31,24 @@ const readLater = () => {
   }
 };
 
+/** « Plus tard » on a price change: hidden for a week, per change, on this device. */
+const PRICE_LATER_KEY = "pecule-price-later";
+const readPriceLater = () => {
+  try {
+    return localStorage.getItem(PRICE_LATER_KEY) ?? "{}";
+  } catch {
+    return "{}";
+  }
+};
+const parsePriceLater = (raw: string): Record<string, string> => {
+  try {
+    const v: unknown = JSON.parse(raw);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+};
+
 const subscribeNothing = () => () => {};
 
 /** Home helpers: savings on payday, and the planned expenses that can wait when the end of the period is tight. */
@@ -42,6 +61,8 @@ export default function MonthAssist({
   onPostpone,
   onBridge,
   onReview,
+  onPriceUpdate,
+  onPriceDismiss,
 }: {
   budget: Budget;
   today: string;
@@ -53,6 +74,10 @@ export default function MonthAssist({
   onBridge: () => void;
   /** Opens the review of a finished month. */
   onReview: (month: string) => void;
+  /** « Mettre à jour la récurrence » with the new price. */
+  onPriceUpdate: (change: PriceChange) => void;
+  /** « Ce n’est pas le même prélèvement »: never shown again for that payment. */
+  onPriceDismiss: (change: PriceChange) => void;
 }) {
   const stored = useSyncExternalStore(subscribeNothing, readLater, () => "");
   const [dismissed, setLater] = useState("");
@@ -60,6 +85,8 @@ export default function MonthAssist({
   const later = dismissed || stored;
   const storedReview = useSyncExternalStore(subscribeNothing, readReviewLater, () => "");
   const [reviewLater, setReviewLater] = useState("");
+  const storedPrice = useSyncExternalStore(subscribeNothing, readPriceLater, () => "{}");
+  const [priceLater, setPriceLater] = useState<Record<string, string> | null>(null);
   if (hidden) return null;
   const plan = paydaySavings(budget, today);
   const salary = plan?.salary ?? paydaySalary(budget, today);
@@ -70,9 +97,28 @@ export default function MonthAssist({
   const showTight = tight && (!bridge || postpone);
   const offer = reviewToOffer(budget, today);
   const review = offer && (reviewLater || storedReview) !== offer.month ? offer : null;
-  if (!showPayday && !tight && !bridge && !review) return null;
+  const laterUntil = priceLater ?? parsePriceLater(storedPrice);
+  const price = priceChanges(budget, today).find((c) => !(laterUntil[c.key] >= today));
+  if (!showPayday && !tight && !bridge && !review && !price) return null;
   return (
     <div className="month-assist">
+      {price && (
+        <PriceCard
+          change={price}
+          busy={busy}
+          onUpdate={() => onPriceUpdate(price)}
+          onDismiss={() => onPriceDismiss(price)}
+          onLater={() => {
+            // Kept for a week; expired entries are dropped so the list stays small.
+            const next = Object.fromEntries(Object.entries(laterUntil).filter(([, until]) => until >= today));
+            next[price.key] = shiftDate(today, 7);
+            setPriceLater(next);
+            try {
+              localStorage.setItem(PRICE_LATER_KEY, JSON.stringify(next));
+            } catch {}
+          }}
+        />
+      )}
       {review && (
         <ReviewCard
           review={review}
@@ -357,6 +403,75 @@ function ReviewCard({ review: r, onOpen, onLater }: { review: MonthReview; onOpe
           </button>
           <button type="button" className="month-assist-later" onClick={onLater}>
             Plus tard
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Maquette 8 · « Ça a augmenté » : a fixed debit was paid at a new price. */
+function PriceCard({
+  change: c,
+  busy,
+  onUpdate,
+  onLater,
+  onDismiss,
+}: {
+  change: PriceChange;
+  busy: boolean;
+  onUpdate: () => void;
+  onLater: () => void;
+  onDismiss: () => void;
+}) {
+  const up = c.yearly > 0;
+  const month = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return (
+    <section className="month-assist-card price-change-card" data-tone={up ? "up" : "down"} aria-labelledby="price-title">
+      <div className="month-assist-heading">
+        <span className="month-assist-icon price-change-icon" aria-hidden="true">
+          {up ? <TrendingUp size={19} /> : <TrendingDown size={19} />}
+        </span>
+        <div>
+          <h2 id="price-title">
+            {c.rule.label} {up ? "a augmenté" : "a baissé"}
+          </h2>
+          <p className="price-change-when">Prélevé le {shortDate(c.payment.date)}</p>
+        </div>
+      </div>
+      <div className="month-assist-body">
+        <div className="month-review-home-figures price-change-figures">
+          <span>
+            <small>Avant</small>
+            <b>{money(-c.from)}</b>
+          </span>
+          <span>
+            <small>Maintenant</small>
+            <b>{money(-c.to)}</b>
+          </span>
+          <span>
+            <small>Sur un an</small>
+            <b data-tone={up ? "up" : "down"}>
+              {up ? "+" : "−"}
+              {money(Math.abs(c.yearly), false)}
+            </b>
+          </span>
+        </div>
+        <p className="price-change-note">
+          {c.since ? `Ce prix tenait depuis ${month(c.since)}. ` : ""}
+          {up
+            ? "Une hausse après une offre de bienvenue se renégocie souvent en appelant le service client."
+            : "Les prochaines dates de cette récurrence peuvent passer au nouveau prix."}
+        </p>
+        <div className="month-assist-actions">
+          <button type="button" className="primary" disabled={busy} onClick={onUpdate}>
+            Mettre à jour la récurrence
+          </button>
+          <button type="button" className="month-assist-later" onClick={onLater}>
+            Me le rappeler dans une semaine
+          </button>
+          <button type="button" className="month-assist-later price-change-dismiss" disabled={busy} onClick={onDismiss}>
+            Ce n’est pas le même prélèvement
           </button>
         </div>
       </div>

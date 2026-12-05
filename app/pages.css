@@ -421,3 +421,27 @@
   :root body .month-review :is(.month-review-pdf, .month-review-actions) { display: none !important; }
   :root body .month-review :is(.month-review-card, .month-review-list, .month-review-advice) { border: 1px solid #ddd6cd; break-inside: avoid; }
 }
+
+/* Maquette 8 · « Ça a augmenté » : home card and « Hausses de l’année » on Récurrences. */
+:root .price-change-card .price-change-icon { background: var(--caution-bg); color: var(--caution-ink); }
+:root .price-change-card[data-tone="down"] .price-change-icon { background: color-mix(in srgb, var(--green) 14%, var(--card)); color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
+:root .price-change-card .price-change-when { margin: 0; font-size: var(--text-small); color: var(--muted); }
+:root .price-change-figures b[data-tone="up"] { color: var(--caution-ink); }
+:root .price-change-figures b[data-tone="down"] { color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
+:root .price-change-card .price-change-note { margin: 0 0 12px; font-size: var(--text-body); line-height: 1.45; color: var(--muted); }
+:root .price-change-card .month-assist-actions { flex-wrap: wrap; }
+:root .app-shell .price-history { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+:root .app-shell .price-history-list { margin: 0; padding: 0; list-style: none; border-radius: var(--radius-m); background: var(--card); overflow: hidden; }
+:root .app-shell .price-history-list li + li { border-top: .5px solid var(--line); }
+:root .app-shell .price-history-list button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 8px 14px; border: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+@media (hover: hover) { :root .app-shell .price-history-list button:hover { background: var(--surface-inset); } }
+:root .app-shell .price-history-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+:root .app-shell .price-history-label strong { font-size: var(--text-row); font-weight: 600; overflow-wrap: anywhere; }
+:root .app-shell .price-history-label small { font-size: var(--text-small); color: var(--muted); }
+:root .app-shell .price-history-list b { flex: none; font-size: var(--text-row); font-weight: 600; font-variant-numeric: tabular-nums; }
+:root .app-shell .price-history-list b[data-tone="up"] { color: var(--caution-ink); }
+:root .app-shell .price-history-list b[data-tone="down"] { color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
+:root .app-shell .price-history-list svg { flex: none; color: var(--muted); }

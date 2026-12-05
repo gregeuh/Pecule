@@ -92,6 +92,8 @@ import GoalActions from "./goal-actions";
 import PastRecurrencesSetting from "./past-recurrences-setting";
 import CalculationSheet from "./calculation-sheet";
 import BudgetChecks from "./budget-checks";
+import { dismissCheck } from "../lib/budget-checks";
+import { acceptPriceChange, withPrice } from "../lib/price-change";
 import SavingsSetup from "./savings-setup";
 import { keepBankLabel } from "../lib/readable-names";
 import ConflictValue from "./conflict-value";
@@ -1369,6 +1371,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         active: modal.item?.active ?? true,
         holidays: v("holidays") as Rule["holidays"],
         excludedDates: modal.item?.excludedDates ?? [],
+        ...(modal.item?.priceHistory ? { priceHistory: modal.item.priceHistory } : {}),
         ...(v("merchantId") ? { merchantId: v("merchantId") } : {}),
         ...(v("customIconUrl") ? { customIconUrl: v("customIconUrl") } : {}),
       };
@@ -1387,7 +1390,12 @@ function BudgetAppContent({ user }: BudgetAppProps) {
           setError(error instanceof Error ? error.message : "Impossible de créer cette récurrence.");
           return;
         }
-      } else next.rules = editItem(next.rules, item);
+      } else
+        next.rules = editItem(
+          next.rules,
+          // A new amount for an existing recurrence is kept in its history (« Hausses de l’année »).
+          modal.item ? withPrice({ ...item, amount: modal.item.amount }, item.amount, today) : item,
+        );
       success = await save(
         next,
         modal.sourceTransactionId ? "Récurrence créée. L’opération d’origine est conservée." : undefined,
@@ -1816,6 +1824,13 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 onBridge={() => open({ type: "savings-bridge" })}
                 onPurchase={() => open({ type: "purchase" })}
                 onReview={(month) => open({ type: "month-review", month })}
+                onPriceUpdate={(change) =>
+                  void save(
+                    acceptPriceChange(b, change, today),
+                    `${change.rule.label} passe à ${money(-change.to)} pour les prochaines dates.`,
+                  )
+                }
+                onPriceDismiss={(change) => void save(dismissCheck(b, change.key), "C’est noté, cette carte ne reviendra pas.")}
                 onPostpone={(item, date) =>
                   void save(
                     postponeExpense(b, item, date),
