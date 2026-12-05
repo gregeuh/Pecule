@@ -158,7 +158,6 @@
 .page-heading h1 { font-size:var(--text-title);line-height:1.25;letter-spacing:-.03em; }
 .page-heading { margin-bottom:20px;gap:16px; }
 .settings-workspace { gap:32px; }
-.settings-group>header { margin-bottom:16px; }
 .goal-intro { padding:22px;margin-bottom:24px;border-radius:var(--surface-radius); }
 .goal-card>.goal-remaining { color:var(--lavender-muted); }
 .capture-type-picker input:not(:checked)+span { background:var(--surface-inset);color:var(--muted); }
@@ -167,20 +166,18 @@
 .merchant-icon img { width:26px;height:26px;object-fit:contain; }
 .transaction-title>strong { line-height:1.4; }
 .transaction-title>small { line-height:1.5; }
-.account-balance,.goal-amount>strong { font-size:var(--text-title); }
+.account-balance { font-size:var(--text-title); }
 @media(max-width:760px) {
  :root { --surface-padding:20px;--section-gap:20px; }
  .page-heading { gap:16px;margin-block:12px 20px; }
  .page-heading h1 { font-size:var(--text-title); }
  .settings-workspace { gap:24px; }
- .settings-group>.settings-grid { gap:20px; }
- .account-balance,.goal-amount>strong { font-size:var(--text-title); }
+ .account-balance { font-size:var(--text-title); }
  .transaction-row.full .transaction-title>strong { font-size:var(--text-small); }
  .transaction-row.full .transaction-title>small { font-size:var(--text-caption); }
  .transaction-row.full .transaction-mobile-category { display:inline; }
 }
 /* Privacy is immediate, including diagrams and accessible progress values. */
-.app-shell[data-private="true"] .progress-track>span,
 .app-shell[data-private="true"] .goal-illustration * { transition:none;animation:none; }
 
 /* Approved balance preview: read-only, immediately below the quick-capture amount. */
@@ -367,10 +364,6 @@
  .date-group { gap:12px; }
  #main-content :is(.account-kind,.account-type,.account-activity h4,.rule-identity p,.rule-amount small,.rule-bottom small,.goal-amount>span,.goal-progress-label,.goal-progress-label strong,.plan-usage>span,.month-control>strong,.plan-envelope dl,.plan-envelope dd,.plan-explanation,.plan-explanation a,.section-heading>span,.settings-index a) { font-size:var(--mobile-meta); }
  #main-content :is(.account-activity>summary,.ledger-tools>summary,.plan-settings>summary,.recurrence-help>summary,.goal-card .goal-remaining strong,.add-tile>strong) { font-size:var(--mobile-body); }
- .goal-progress-label,.rule-bottom { flex-wrap:wrap;gap:8px 12px; }
- .rule-card .rule-identity { min-width:0; }
- .rule-card .rule-identity h3 { overflow-wrap:anywhere; }
- .rule-card .status-pill { font-size:var(--mobile-meta); }
  .app-shell .suggestion-list :is(strong,b),.modal .suggestion-list :is(strong,b) { font-size:var(--mobile-body); }
  .app-shell .suggestion-list small,.modal .suggestion-list small,.modal .suggestion-heading>span { font-size:var(--mobile-meta); }
  .modal .suggestion-heading h3 { font-size:var(--mobile-body); }
@@ -594,15 +587,6 @@
 
 /* Lot 4: on desktop each recurrence fits on one line (name and amount | state and next date | actions).
    Modifier and Mettre en pause stay visible (30 October decision); Supprimer stays apart, behind its divider. */
-@media (min-width: 1100px) {
-  :root .rule-grid .rule-card { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(150px, .9fr) auto; align-items: center; column-gap: 28px; padding: 14px 8px; }
-  :root .rule-grid .rule-card .rule-heading { min-width: 0; }
-  :root .rule-grid .rule-card .rule-amount { font-size: var(--text-subtitle); white-space: nowrap; }
-  :root .rule-grid .rule-card h3 { font-size: var(--text-row); line-height: 1.4; }
-  :root .rule-grid .rule-card .rule-bottom { flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; padding: 0; border: 0; }
-  :root .rule-grid .rule-card .rule-actions { margin: 0; gap: 12px; flex-wrap: nowrap; }
-  :root .rule-grid .rule-card .rule-actions .record-danger { padding-left: 12px; }
-}
 
 /* Lot 4: explanations behind an "i". The title stays; the detail opens on tap. */
 :root .info-note { margin-top: 16px; border-radius: var(--radius-m); background: var(--surface-inset); color: var(--muted); }

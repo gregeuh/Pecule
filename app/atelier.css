@@ -20,7 +20,7 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
   background: var(--action-hover);
 }
 .floating-action-trigger { border-color: transparent; box-shadow: var(--dock-shadow); }
-.secondary, .nav-item.active, .avatar, .settings-icon, .empty-icon { background: var(--blue-soft); color: var(--blue); }
+.secondary, .nav-item.active, .avatar, .empty-icon { background: var(--blue-soft); color: var(--blue); }
 .secondary:hover, .nav-item:hover, .icon-button:hover, .quick-action:hover { background: var(--soft-hover); }
 .icon-button:hover { color: var(--blue); }
 .danger { background: #aa394e; color: #ffffff; }
@@ -49,21 +49,14 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
 .goal-intro p, .goal-intro h2 > span { color: var(--lavender-muted); }
 .clarte-goal > svg, .goal-intro-icon { color: var(--lavender-accent); }
 .goal-intro-icon { background: var(--lavender-track); }
-.goal-card .progress-track { background: var(--lavender-track); }
 
 /* Old screen-local literals must follow the same theme as the shared controls. */
-.account-balance, .goal-amount strong, .rule-amount, .detail-amount,
-.goal-intro h2, .settings-card h2, .settings-links a, .restore-backup,
-.sign-in-prompt h3, .calculation-detail > div strong, .install-content li strong,
-.import-row > span > strong, .import-row > strong { color: var(--ink); }
-.account-kind, .account-card > p, .goal-amount > span, .goal-progress-label, .rule-bottom > small, .settings-card > p, .settings-links, .restore-backup, .sign-in-prompt p, .sign-in-prompt small, .file-drop span, .import-row small, .install-content li p, .calculation-detail > p, .calculation-detail > div, .add-tile > small, .add-tile > strong, .quick-action > small, .segmented button { color: var(--muted); }
-.rule-amount small, .settings-brand small { color: var(--muted); }
+.account-balance, .detail-amount, .goal-intro h2, .settings-card h2, .sign-in-prompt h3, .calculation-detail > div strong, .install-content li strong, .import-row > span > strong, .import-row > strong { color: var(--ink); }
+.account-kind, .account-card > p, .settings-card > p, .sign-in-prompt p, .sign-in-prompt small, .file-drop span, .import-row small, .install-content li p, .calculation-detail > p, .calculation-detail > div, .quick-action > small, .segmented button { color: var(--muted); }
 .file-drop strong { color: var(--blue); }
-.settings-links button, .settings-links a { color: var(--blue); }
-.rule-bottom, .category-label, .date-group > span, .toolbar, .filter-bar, .toast { border-color: var(--line); }
+.category-label, .date-group > span, .toolbar, .filter-bar, .toast { border-color: var(--line); }
 .category-label { background: var(--bg); }
 .month-control, .quick-action, .import-row.disabled { background: var(--card); }
-.progress-track { background: var(--line); }
 /* Historical reference rules mark positive text !important; the canonical token must win. */
 .positive, .transaction-amount.positive strong, .transaction-amount > strong.positive, .clarte-transaction > b.positive { color: var(--green) !important; }
 .category-icon, .quick-action-icon {
@@ -73,13 +66,6 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
 :root[data-theme="dark"] .category-icon, :root[data-theme="dark"] .quick-action-icon {
   color: color-mix(in srgb, var(--category-color) 45%, var(--ink));
   background: color-mix(in srgb, var(--category-color) 20%, var(--card));
-}
-.bank-icon, .goal-icon {
-  color: color-mix(in srgb, var(--item-color) 70%, var(--ink));
-  background: color-mix(in srgb, var(--item-color) 15%, var(--card));
-}
-.goal-card .progress-track > span {
-  background: color-mix(in srgb, var(--item-color) 75%, var(--ink));
 }
 .clarte-dashboard .clarte-budget { background: var(--card); }
 .custom-icon-fields { border-top: 1px solid var(--line); padding-top: 18px; }
@@ -103,8 +89,7 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
 }
 
 @media (forced-colors: active) {
-  .clarte-forecast, .clarte-upcoming, .clarte-goal, .goal-intro,
-  .category-icon, .quick-action-icon, .bank-icon, .goal-icon {
+  .clarte-forecast, .clarte-upcoming, .clarte-goal, .goal-intro, .category-icon, .quick-action-icon {
     background: Canvas; color: CanvasText;
   }
   .clarte-forecast *, .clarte-upcoming *, .clarte-goal *, .goal-intro * {
@@ -155,7 +140,7 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 .transaction-row { border-color: var(--line); gap: 14px; }
 .transaction-title > strong { font-size: var(--text-body); line-height: 1.5; }
 .transaction-title > small { line-height: 1.7; }
-.transaction-amount strong, .rule-amount, .account-balance, .goal-amount strong, .metric-strip strong, .clarte-amount, .clarte-formula dd, .clarte-daily-desktop > strong, .clarte-mobile-period > strong, .day-summary b, .projection dd, .chart-summary > strong {
+.transaction-amount strong, .account-balance, .metric-strip strong, .clarte-amount, .clarte-formula dd, .clarte-daily-desktop > strong, .clarte-mobile-period > strong, .day-summary b, .projection dd, .chart-summary > strong {
   font-variant-numeric: tabular-nums;
   letter-spacing: -.025em;
 }
@@ -245,22 +230,16 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 .page-heading p { font-size: var(--text-body); margin-top: 10px; max-width: 65ch; }
 .page-heading > .primary { flex-shrink: 0; }
 .section-heading { gap: 16px; margin-block: 30px 18px; }
-.section-heading h2, .settings-group > header h2 { font-size: var(--text-subtitle); line-height: 1.4; letter-spacing: -.025em; }
+.section-heading h2 { font-size: var(--text-subtitle); line-height: 1.4; letter-spacing: -.025em; }
 .section-heading > span { color: var(--muted); font-size: var(--text-small); }
-.account-grid, .goal-grid, .rule-grid { gap: 24px; align-items: start; }
+.account-grid, .goal-grid { gap: 24px; align-items: start; }
 .account-card, .goal-card, .rule-card, .settings-card, .settings-panel { padding: 26px; }
 .account-card h3, .goal-card h3, .rule-card h3, .settings-card h2, .settings-card h3, .settings-panel h2, .settings-panel h3 { font-size: var(--text-subtitle); line-height: 1.45; letter-spacing: -.025em; }
 .account-card > p, .goal-card > p, .rule-card > p, .settings-card > p, .settings-panel > p { color: var(--muted); font-size: var(--text-small); line-height: 1.75; }
-.account-balance, .goal-amount > strong, .rule-amount { font-family: var(--font-display); font-size: var(--text-large); line-height: 1.35; overflow-wrap: anywhere; }
+.account-balance { font-family: var(--font-display); font-size: var(--text-large); line-height: 1.35; overflow-wrap: anywhere; }
 .account-kind { color: var(--muted); text-transform: none; letter-spacing: normal; font-size: var(--text-caption); }
 .account-card .account-kind { display: block; margin-block: 18px 6px; }
-.rule-bottom { padding-top: 18px; margin-top: 18px; }
-.card-actions { gap: 4px; }
-.card-actions > button { min-height: 44px; min-width: 44px; }
 .rule-card.paused { opacity: 1; background: var(--surface-inset); }
-.rule-card[data-rule-state="ended"] .status-pill { color: var(--muted); background: var(--line); }
-.rule-bottom { flex-wrap: wrap; gap: 12px; }
-.rule-bottom > small { line-height: 1.7; }
 .goal-remaining { color: var(--lavender-muted); background: var(--goal-surface); border-radius: var(--radius-s); padding: 12px 14px; line-height: 1.6; }
 .goal-remaining strong { color: var(--lavender-ink); font-variant-numeric: tabular-nums; }
 .goal-intro { padding: 28px; margin-bottom: 28px; }
@@ -276,17 +255,8 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 
 /* Settings are real sections, navigated by native links without remounting forms. */
 .settings-workspace { display: flex; flex-direction: column; gap: 40px; }
-.settings-index { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.settings-index a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border-radius: var(--radius-s); color: var(--blue); background: var(--blue-soft); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
-.settings-index a:hover { background: var(--soft-hover); }
-.settings-group { min-width: 0; scroll-margin-top: 92px; }
-.settings-group > header { margin-bottom: 20px; }
-.settings-group > header p { margin-top: 7px; color: var(--muted); font-size: var(--text-small); line-height: 1.7; }
-.settings-group > .settings-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; align-items: start; }
-.settings-group .settings-card { min-width: 0; }
 .settings-card > .secondary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 12px 18px; text-decoration: none; }
 .settings-card .account-email { overflow-wrap: anywhere; }
-.settings-workspace .settings-brand { margin-top: 0; }
 
 /* Native disclosures keep optional fields in the form and reveal invalid controls. */
 .form-options { margin-block: 20px; border-block: 1px solid var(--line); }
@@ -328,16 +298,11 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
   .page-heading > .primary { align-self: flex-start; min-height: 48px; }
   .section-heading { margin-top: 26px; flex-wrap: wrap; }
   .section-heading h2 { font-size: var(--text-row); }
-  .account-grid, .goal-grid, .rule-grid { gap: 20px; }
+  .account-grid, .goal-grid { gap: 20px; }
   .account-card, .goal-card, .rule-card, .settings-card, .settings-panel { padding: 22px; }
   .account-card h3, .goal-card h3, .rule-card h3 { font-size: var(--text-subtitle); }
-  .account-balance, .goal-amount > strong, .rule-amount { font-size: var(--text-title); }
+  .account-balance { font-size: var(--text-title); }
   .settings-workspace { gap: 32px; }
-  .settings-index { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .settings-index a { padding: 12px; min-height: 48px; }
-  .settings-group > .settings-grid { grid-template-columns: minmax(0,1fr); gap: 20px; }
-  .settings-group > header h2 { font-size: var(--text-subtitle); }
-  .settings-group { scroll-margin-top: 88px; }
   .active-filters { padding: 16px; }
   .recurrence-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .recurrence-filters > button { justify-content: space-between; min-height: 48px; }
@@ -346,7 +311,7 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 }
 @media (prefers-reduced-motion:reduce) { .form-options > summary > svg, .account-activity > summary > svg { transition: none; } }
 @media (forced-colors:active) {
-  .goal-remaining, .rule-card.paused, .settings-index a, .active-filters > button, .recurrence-filters > button { color: CanvasText; background: Canvas; }
+  .goal-remaining, .rule-card.paused, .active-filters > button, .recurrence-filters > button { color: CanvasText; background: Canvas; }
   .recurrence-filters > button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
 
@@ -385,9 +350,8 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 .form-section > legend { padding: 0; margin-bottom: 18px; color: var(--ink); font-size: var(--text-row); font-weight: 700; }
 .operation-value-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 18px; align-items: start; }
 .operation-amount-field .field input:not([type="radio"]):not([type="checkbox"]) { min-height: 74px; font-size: var(--text-large); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.03em; }
-.form-danger-zone, .record-danger { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 12px; }
+.form-danger-zone { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 12px; }
 .destructive-action { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 8px 2px; color: var(--danger); background: transparent; border: 0; font-size: var(--text-small); cursor: pointer; }
-.record-edit { min-height: 44px; }
 .filter-type, .filter-period { min-width: 0; }
 .operation-filter-fields { display: grid; gap: 26px; padding-block: 8px 24px; }
 .filter-field-title { display: block; margin-bottom: 10px; font-size: var(--text-body); font-weight: 600; }
@@ -400,24 +364,9 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 .ledger-tools-desktop { margin-left: auto; }
 .operation-filter-trigger { white-space: nowrap; min-height: 48px; }
 .filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: 4px; border-radius: 50%; background: var(--action-bg); color: var(--on-action); font-variant-numeric: tabular-nums; }
-.rule-grid { grid-template-columns: minmax(0,1fr); gap: 0; border-block: 1px solid var(--line); }
-.rule-grid .rule-card { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 24px 8px; background: transparent; opacity: 1; }
-.rule-grid .rule-card:last-child { border-bottom: 0; }
-.rule-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.rule-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.rule-identity > div { min-width: 0; }
-.rule-identity h3 { overflow-wrap: anywhere; }
-.rule-identity p { color: var(--muted); font-size: var(--text-caption); margin-top: 4px; }
-.rule-grid .rule-amount { font-size: var(--text-title); text-align: right; flex-shrink: 0; margin: 0; font-variant-numeric: tabular-nums; }
-.rule-amount small { display: block; color: var(--muted); font-size: var(--text-caption); font-weight: 400; margin-top: 4px; }
-.rule-bottom { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
-.rule-bottom > small { color: var(--muted); }
 .rule-actions { display: flex; gap: 18px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
-.rule-actions .record-danger { margin: 0 0 0 auto; padding: 0 0 0 18px; border-top: 0; border-left: 1px solid var(--line); }
 .goal-grid .goal-card { position: relative; overflow: hidden; }
 .goal-card .goal-illustration { width: 88px; height: 88px; }
-.goal-card .goal-amount > strong { font-size: clamp(28px,3vw,40px); letter-spacing: -.035em; }
-.goal-card .progress-track { height: 9px; }
 @media (min-width:1100px) { .goal-grid .goal-card:first-child { grid-column: span 2; } }
 :is(.primary,.secondary,.text-button,.destructive-action,.icon-button):enabled { transition: background-color 140ms ease, color 140ms ease, transform 140ms ease; }
 :is(.primary,.secondary):enabled:active { transform: translateY(1px); }
@@ -433,21 +382,12 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
   .ledger-tools .toolbar-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding-block: 8px 16px; }
   .ledger-tools .toolbar-actions button { white-space: normal; min-width: 0; min-height: 48px; padding-inline: 8px; }
   .transaction-row.full { min-height: 70px; padding-block: 12px; }
-  .rule-grid .rule-card { padding: 22px 0; }
-  .rule-heading { align-items: flex-start; gap: 12px; }
-  .rule-grid .rule-amount { font-size: var(--text-subtitle); }
-  .rule-identity h3 { font-size: var(--text-row); }
-  .rule-identity { gap: 10px; }
   .rule-actions { gap: 10px; }
-  .rule-actions .record-danger { padding-left: 10px; }
   .rule-actions button { font-size: var(--text-caption); }
   .form-section { margin-bottom: 26px; }
 }
 @media (max-width:360px) {
   .operation-value-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
-  .rule-heading { flex-wrap: wrap; }
-  .rule-grid .rule-amount { margin-left: 50px; text-align: left; }
-  .rule-actions .record-danger { flex-basis: 100%; margin-left: 0; padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 8px; }
 }
 @media (prefers-reduced-motion:reduce) {
   :is(.primary,.secondary,.text-button,.destructive-action,.icon-button):enabled { transition: none; }
@@ -457,7 +397,6 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
   .filter-count { color: HighlightText; background: Highlight; }
   .destructive-action { color: LinkText; }
 }
-.goal-card .goal-icon { width: 88px; height: 88px; background: var(--goal-surface); color: var(--lavender-accent); }
 .modal form .brand-picker { background: transparent; padding: 0; }
 .modal form .brand-picker > summary { background: var(--surface-inset); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 12px 14px; }
 .ledger-tools-desktop { padding-block: 0 20px; }

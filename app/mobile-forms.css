@@ -164,8 +164,6 @@
   .clarte-transaction > b, .clarte-account > b, .clarte-due > b {
     flex-shrink: 1; max-width: 48%; white-space: normal; overflow-wrap: anywhere; text-align: right;
   }
-  .goal-amount { flex-wrap: wrap; gap: 6px; }
-  .goal-amount strong, .rule-amount { max-width: 100%; overflow-wrap: anywhere; }
   .bank-tools-list > li { flex-wrap: wrap; }
   .bank-tools-list > li > .bank-tools-check { flex: 1 1 180px; }
   .bank-tools-summary { padding: 16px; }
