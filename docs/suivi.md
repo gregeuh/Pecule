@@ -60,14 +60,21 @@ Dernière mise à jour : 1er décembre 2026.
   - B · Réglages › Rappel du soir › « Gros prélèvements » : prévenir la veille (montant à partir duquel, 100 € par défaut ; option « seulement si le compte devient juste »), dans `settings.bigDebitAlert`. Le soir, `lib/big-debit.ts` remplace le rappel habituel par « Demain : Loyer −780 € » et ce qu’il restera (ou « le compte passerait à −85 € »). Envoyé une fois par jour, même si la journée est déjà saisie (`bigDebitClaimStatement`). Le service worker affiche maintenant le titre envoyé et n’ouvre que des liens connus.
   - Tests `tests/search-memory.test.mjs`, `tests/big-debit.test.mjs`, `npm run test:e2e:recherche` (CI). L’envoi réel de la notification ne se vérifie qu’en production avec un appareil abonné.
 
-## En cours
-
-- PR « Bilan de fin de mois » (branche `bilan-mois`), maquettes https://claude.ai/artifact/QeZf1BVNsrfSguvZuzQyU4 et C de https://claude.ai/artifact/L2LTEW2dQusDeKw6eS33yw :
+- PR 67 : bilan de fin de mois, maquettes https://claude.ai/artifact/QeZf1BVNsrfSguvZuzQyU4 et C de https://claude.ai/artifact/L2LTEW2dQusDeKw6eS33yw :
   - Calcul `lib/month-review.ts` (`monthReview`, `reviewToOffer`) : dépensé contre le mois d’avant (mois complets), revenus, épargné (virements vers un livret et versements aux objectifs), ce qui restait la veille de la paie (ou en fin de mois), point le plus bas d’un compte courant, catégories qui ont le plus bougé (± 5 € au moins), objectifs, prélèvements fixes. Verdict « Mois réussi », « Un mois plus chargé » ou « Un mois serré » (un compte sous zéro), raconté sans reproche.
   - Un conseil : un repère mensuel pour la catégorie qui a le plus augmenté (le mois d’avant arrondi à 10 €, enregistré dans `settings.categoryLimits`), ou, après un mois serré, 30 €/mois vers le livret (ouvre la récurrence proposée).
   - Accueil : carte du 1er au 7 du mois (bloc « conseils »), « Plus tard » retenu pour ce mois sur l’appareil. Aussi « Voir le bilan de … » dans « Comprendre mes dépenses » pour un mois fini.
   - Fenêtre « Bilan » (`app/month-review-sheet.tsx`) et « Enregistrer en PDF » : impression A4 du bilan seul, avec en-tête, tableau des catégories et mention en bas (règles `@media print` dans `app/pages.css`).
   - Tests `tests/month-review.test.mjs` et `npm run test:e2e:bilan` (CI ; l’horloge du navigateur est mise au 3 du mois et le compte de démo reculé de trois mois).
+
+## En cours
+
+- PR « Simulateur d’achat » (branche `simulateur-achat`), maquettes https://claude.ai/artifact/PGVZZrcVcc2sW3VKzpnnwc :
+  - « Est-ce que je peux me le permettre ? » : `lib/purchase-sim.ts` refait le calcul de « Ce qu’il vous reste » comme si l’achat était fait (aujourd’hui ou le jour de la paie), sans rien enregistrer : ce qui resterait, par jour, verdict (sans souci / juste / pas avant la paie) et le point le plus bas du compte (« le 8, après le loyer, … »).
+  - Quand ce n’est pas « sans souci » : payer avec le livret (objectifs intacts ou non), attendre la paie, payer en 3 fois (propose une récurrence de 3 mois), en faire un objectif (4 mois). Chaque choix ouvre la fenêtre déjà remplie ; seul « Je l’achète » mène à l’enregistrement.
+  - Entrées : « Et si j’achète… ? » sous « Ce qu’il vous reste » sur l’accueil, et « Simuler » à côté de « Virement » dans la fenêtre d’ajout. Fenêtre `app/purchase-sheet.tsx`, objectif prérempli (`draft` du modal « goal »).
+  - Au passage : dans la fiche d’ajout et les saisies en attente, les montants préremplis s’écrivent à la française (« 24,90 », `textAmount`), ce qui vaut aussi pour « Dupliquer ». Les champs `type="number"` (solde d’un compte, objectifs) gardent le point (`inputAmount`) : ils refusent la virgule.
+  - Tests `tests/purchase-sim.test.mjs`, `npm run test:e2e:simulateur` (CI).
 
 
 ## Pas encore construit

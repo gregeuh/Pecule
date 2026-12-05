@@ -60,6 +60,7 @@ import {
   overview,
   shortDate,
   parseDate,
+  dateISO,
   shiftDate,
   todayISO,
   type Account,
@@ -111,6 +112,7 @@ import GlobalSearch from "./global-search";
 import { postponeExpense, recordPaydaySavings } from "../lib/month-assist";
 import { recordBridgeRepay, recordSavingsBridge } from "../lib/savings-bridge";
 import SavingsBridgeSheet from "./savings-bridge-sheet";
+import PurchaseSheet from "./purchase-sheet";
 import MonthReviewSheet from "./month-review-sheet";
 import { monthReview } from "../lib/month-review";
 import RecurringPage from "./recurring-page";
@@ -198,6 +200,7 @@ const modalTitles: Record<
   "past-recurrences": "Quand compter une récurrence ?",
   "savings-setup": "Ranger dans le livret",
   "savings-bridge": "Combler le mois",
+  purchase: "Et si j’achète… ?",
   "month-review": "Bilan",
   actions: "Ajouter",
   transfer: "Enregistrer un virement",
@@ -1811,6 +1814,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                   );
                 }}
                 onBridge={() => open({ type: "savings-bridge" })}
+                onPurchase={() => open({ type: "purchase" })}
                 onReview={(month) => open({ type: "month-review", month })}
                 onPostpone={(item, date) =>
                   void save(
@@ -2508,6 +2512,46 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                         setModal(null);
                     }}
                     onDelete={() => remove("rule", actionRule.id)}
+                  />
+                )}
+                {modal.type === "purchase" && (
+                  <PurchaseSheet
+                    budget={b}
+                    today={today}
+                    accountId={captureAccount(b)}
+                    hidden={hidden}
+                    onAction={(action) => {
+                      if (action.kind === "buy")
+                        open({
+                          type: "transaction",
+                          direction: "expense",
+                          initialAmount: action.amount,
+                          initialLabel: action.label,
+                          initialDate: action.date,
+                          ...(action.accountId ? { accountId: action.accountId } : {}),
+                        });
+                      else if (action.kind === "split") {
+                        const start = parseDate(today);
+                        open({
+                          type: "rule",
+                          proposal: {
+                            label: `${action.label} (en 3 fois)`,
+                            amount: -action.monthly,
+                            accountId: captureAccount(b),
+                            category: "Autres",
+                            startDate: today,
+                            endDate: dateISO(new Date(start.getFullYear(), start.getMonth() + 2, start.getDate(), 12)),
+                            frequency: "monthly",
+                            timing: "date",
+                            day: Math.min(28, start.getDate()),
+                            active: true,
+                            holidays: b.settings.holidayCalendar,
+                            excludedDates: [],
+                          },
+                        });
+                      } else
+                        open({ type: "goal", draft: { name: action.label, target: action.amount, monthly: action.monthly } });
+                    }}
                   />
                 )}
                 {modal.type === "savings-bridge" && (

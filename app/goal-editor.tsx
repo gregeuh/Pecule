@@ -12,7 +12,7 @@ import SubmitButton from "./submit-button";
 import { FormField, ValidatedForm } from "./validated-form";
 
 export type GoalEditorProps = {
-  modal: { type: "goal"; item?: Goal; accountId?: string };
+  modal: { type: "goal"; item?: Goal; accountId?: string; draft?: { name: string; target: number; monthly: number } };
   /** Savings accounts a goal can live in, as an envelope. */
   savings: Account[];
   /** Identifies the form and its saved draft. */
@@ -63,7 +63,7 @@ export default function GoalEditor({
             maxLength={120}
             required
             placeholder="Un voyage, une sécurité, une envie…"
-            defaultValue={modal.item?.name}
+            defaultValue={modal.item?.name ?? modal.draft?.name}
           />
         </FormField>
         {savings.length > 0 && (
@@ -90,7 +90,7 @@ export default function GoalEditor({
             <AmountInput
               name="target"
               required={!envelope}
-              defaultValue={modal.item?.target ? modal.item.target : undefined}
+              defaultValue={modal.item?.target ? modal.item.target : modal.draft?.target}
             />
           </FormField>
           <FormField label={envelope ? "Dans l’enveloppe aujourd’hui" : "Déjà mis de côté"}>
@@ -122,7 +122,7 @@ export default function GoalEditor({
               min="0"
               max="1000000000"
               required
-              defaultValue={inputAmount(modal.item?.monthly ?? 0)}
+              defaultValue={inputAmount(modal.item?.monthly ?? modal.draft?.monthly ?? 0)}
             />
             <span>€</span>
           </span>

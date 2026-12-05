@@ -258,6 +258,79 @@
 }
 @media (hover: hover) { :root .modal .global-search-shortcuts > div > button:hover { background: var(--line); } }
 
+/* « Est-ce que je peux me le permettre ? » (maquettes https://claude.ai/artifact/PGVZZrcVcc2sW3VKzpnnwc). */
+:root .app-shell .purchase-entry {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: flex-start; min-height: 44px;
+  margin: -4px 0 4px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--card);
+  box-shadow: none; color: var(--blue); font: inherit; font-size: var(--text-body); font-weight: 600; cursor: pointer;
+}
+@media (hover: hover) { :root .app-shell .purchase-entry:hover { background: var(--surface-inset); } }
+:root .modal-backdrop .modal:has(.purchase-sim), :root .modal-backdrop .modal:has(.purchase-sim) .modal-heading { background: var(--bg); }
+:root .modal .purchase-sim { display: flex; flex-direction: column; gap: 14px; }
+:root .modal .purchase-amount { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+:root .modal .purchase-amount > span:first-child { font-size: var(--text-body); color: var(--muted); }
+:root .modal .purchase-amount > span:last-child { display: flex; align-items: baseline; gap: 6px; }
+:root .modal-backdrop .modal .purchase-amount input {
+  width: 220px; min-height: 64px; padding: 0; border: 0; background: transparent; box-shadow: none; outline: none;
+  font: inherit; font-size: 52px; font-weight: 700; letter-spacing: -.03em; text-align: right; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+:root .modal-backdrop .modal .purchase-amount input:focus-visible { border-radius: var(--radius-m); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 35%, transparent); }
+:root .modal .purchase-amount b { font-size: var(--text-title); font-weight: 600; color: var(--muted); }
+:root .modal .purchase-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+:root .modal .purchase-chips button {
+  min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--card); box-shadow: none;
+  color: var(--ink); font: inherit; font-size: var(--text-body);
+}
+:root .modal .purchase-label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: var(--radius-m); background: var(--card); }
+:root .modal .purchase-label > span { font-size: var(--text-row); color: var(--muted); }
+:root .modal-backdrop .modal .purchase-label input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none; font: inherit; font-size: var(--text-row); color: var(--ink); }
+:root .modal .purchase-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px; border-radius: 11px; background: var(--surface-inset); }
+:root .modal .purchase-when button { min-height: 36px; border: 0; border-radius: 9px; background: transparent; box-shadow: none; color: var(--ink); font: inherit; font-size: var(--text-body); }
+:root .modal .purchase-when button[aria-pressed="true"] { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+:root .modal .purchase-hint { margin: 8px 0; text-align: center; font-size: var(--text-body); color: var(--muted); }
+:root .modal .purchase-result { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius-l); background: var(--card); }
+:root .modal .purchase-verdict { display: flex; align-items: center; gap: 12px; }
+:root .modal .purchase-verdict > span:first-child { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; }
+:root .modal .purchase-verdict > span:last-child { display: flex; flex-direction: column; }
+:root .modal .purchase-verdict strong { font-size: var(--text-subtitle); }
+:root .modal .purchase-verdict small { font-size: var(--text-small); color: var(--muted); }
+:root .modal .purchase-result[data-tone="good"] .purchase-verdict > span:first-child { background: color-mix(in srgb, var(--green) 14%, var(--card)); }
+:root .modal .purchase-result[data-tone="good"] :is(.purchase-verdict > span:first-child, strong) { color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
+:root .modal .purchase-result[data-tone="tight"] .purchase-verdict > span:first-child { background: var(--caution-bg); }
+:root .modal .purchase-result[data-tone="tight"] :is(.purchase-verdict > span:first-child, .purchase-verdict strong) { color: var(--caution-ink); }
+:root .modal .purchase-result[data-tone="no"] .purchase-verdict > span:first-child { background: var(--error-bg); }
+:root .modal .purchase-result[data-tone="no"] :is(.purchase-verdict > span:first-child, .purchase-verdict strong) { color: var(--error-ink); }
+:root .modal :is(.purchase-rest, .purchase-daily) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font-size: var(--text-body); }
+:root .modal :is(.purchase-rest, .purchase-daily) > span { color: var(--muted); }
+:root .modal .purchase-rest b { font-size: var(--text-subtitle); font-variant-numeric: tabular-nums; }
+:root .modal .purchase-daily { padding-top: 10px; border-top: .5px solid var(--line); }
+:root .modal .purchase-daily small { font-size: var(--text-small); font-weight: 400; color: var(--muted); }
+:root .modal .purchase-bar { height: 10px; border-radius: 5px; background: var(--surface-inset); overflow: hidden; }
+:root .modal .purchase-bar i { display: block; height: 100%; min-width: 2px; background: var(--green); }
+:root .modal .purchase-result[data-tone="tight"] .purchase-bar i { background: #d08a3a; }
+:root .modal .purchase-result[data-tone="no"] .purchase-bar i { background: var(--danger); }
+:root .modal .purchase-warning { margin: 0; padding: 10px 12px; border-radius: var(--radius-m); background: var(--caution-bg); color: var(--caution-ink); font-size: var(--text-small); font-weight: 600; line-height: 1.4; }
+:root .modal .purchase-alternatives h3 { margin: 0 4px 6px; font-size: var(--text-small); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+:root .modal .purchase-alternatives ul { margin: 0; padding: 0; list-style: none; border-radius: var(--radius-l); background: var(--card); overflow: hidden; }
+:root .modal .purchase-alternatives li { position: relative; }
+:root .modal .purchase-alternatives li + li::before { content: ""; position: absolute; top: 0; left: 62px; right: 0; height: .5px; background: var(--line); }
+:root .modal .purchase-alternatives button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+@media (hover: hover) { :root .modal .purchase-alternatives button:hover { background: var(--surface-inset); } }
+:root .modal .purchase-alternatives button > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:root .modal .purchase-alternatives strong { font-size: var(--text-row); font-weight: 600; }
+:root .modal .purchase-alternatives small { font-size: var(--text-small); line-height: 1.35; color: var(--muted); }
+:root .modal .purchase-alt-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; font-size: var(--text-small); font-weight: 700; }
+:root .modal .purchase-alt-icon[data-kind="savings"] { background: #f4ac36; color: #2a1d05; }
+:root .modal .purchase-alt-icon[data-kind="wait"] { background: color-mix(in srgb, var(--green) 14%, var(--card)); color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
+:root .modal .purchase-alt-icon[data-kind="split"] { background: var(--surface-inset); color: var(--ink); }
+:root .modal .purchase-alt-icon[data-kind="goal"] { background: #6b4bd1; color: #fff; }
+:root .modal .purchase-actions { display: flex; flex-direction: column; gap: 8px; }
+:root .modal .purchase-actions button { min-height: 50px; border-radius: var(--radius-pill); font-size: var(--text-row); }
+:root .modal .purchase-note { margin: 0; text-align: center; font-size: var(--text-small); line-height: 1.45; color: var(--muted); }
 /* Le bilan de fin de mois (maquettes https://claude.ai/artifact/QeZf1BVNsrfSguvZuzQyU4). */
 :root .modal-backdrop .modal:has(.month-review), :root .modal-backdrop .modal:has(.month-review) .modal-heading { background: var(--bg); }
 :root .modal .month-review { display: flex; flex-direction: column; gap: 16px; }

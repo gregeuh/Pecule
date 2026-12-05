@@ -138,6 +138,7 @@ export default function OperationEditor({
           onSubmit={submit}
           onCancel={onClose}
           onTransfer={() => open({ type: "transfer" })}
+          onSimulate={() => open({ type: "purchase" })}
           onFavorite={openFavorite}
           onFavorites={() => open({ type: "favorites" })}
           onOther={(target) => open({ type: target })}

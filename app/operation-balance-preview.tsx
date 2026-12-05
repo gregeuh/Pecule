@@ -1,5 +1,5 @@
 "use client";
-import { inputAmount } from "./download-file";
+import { textAmount } from "./download-file";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Wallet, CircleAlert } from "lucide-react";
 import { money, shortDate, type Budget } from "../lib/budget";
@@ -27,7 +27,7 @@ export default function OperationBalancePreview({
     surface = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState<OperationBalanceDraft>(() => ({
     accountId: saved?.account?.[0] ?? accountId,
-    amount: saved?.amount?.[0] ?? (amount === undefined ? "" : inputAmount(amount)),
+    amount: saved?.amount?.[0] ?? (amount === undefined ? "" : textAmount(amount)),
     date: saved?.date?.[0] ?? date,
     direction: saved?.direction?.[0] ?? direction,
   }));

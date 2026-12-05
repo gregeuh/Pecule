@@ -82,6 +82,7 @@ jobs:
           npm run test:e2e:ux-motion
           npm run test:e2e:mobile
           npm run test:e2e:recherche
+          npm run test:e2e:simulateur
           npm run test:e2e:bilan
       - uses: actions/upload-artifact@v4
         if: failure()
