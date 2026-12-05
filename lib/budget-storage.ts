@@ -61,6 +61,11 @@ export function dailyReminderClaimStatement(devices: string, budgets: string) {
  RETURNING d.id`;
 }
 
+/** The big-debit message goes out once a day, even when the evening review is not due (something recorded today). */
+export function bigDebitClaimStatement(devices: string) {
+  return `UPDATE ${devices} SET last_sent_date=$2,last_status='sending' WHERE id=$1 AND last_sent_date IS DISTINCT FROM $2 RETURNING id`;
+}
+
 /** Summaries only: the list never sends whole budgets. */
 export function budgetVersionsListStatement(versions: string) {
   return `SELECT revision, saved_at,

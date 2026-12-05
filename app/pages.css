@@ -244,3 +244,16 @@
 :root .app-shell .goal-tile .goal-forecast[data-tone="done"] { color: var(--green); font-weight: 600; }
 /* An older rule made the first goal span two columns on wide screens: every goal card is the same size now. */
 :root .app-shell ul.goal-grid > li.goal-tile:first-child { grid-column: auto; }
+
+/* A · La recherche avant de taper : récentes, raccourcis, souvent consultés (maquettes recherche, rappel, PDF). */
+:root .modal .global-search-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 4px; }
+:root .modal .global-search-heading h3 { margin: 0; }
+:root .modal .global-search-heading .text-button { min-height: 36px; padding: 0 4px; font-size: var(--text-small); }
+:root .modal .global-search-recent li button { justify-content: flex-start; gap: 12px; }
+:root .modal .global-search-recent li button svg { flex: none; color: var(--muted); }
+:root .modal .global-search-shortcuts > div { display: flex; flex-wrap: wrap; gap: 8px; }
+:root .modal .global-search-shortcuts > div > button {
+  min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface-inset);
+  box-shadow: none; color: var(--ink); font: inherit; font-size: var(--text-body); font-weight: 500;
+}
+@media (hover: hover) { :root .modal .global-search-shortcuts > div > button:hover { background: var(--line); } }

@@ -207,6 +207,14 @@ export const budgetSchema = z
         .object({ order: z.array(z.enum(HOME_BLOCKS)).max(20), hidden: z.array(z.enum(HOME_BLOCKS)).max(20) })
         .optional(),
       dailyComfortCents: z.number().int().min(1).max(100000000).optional(),
+      bigDebitAlert: z
+        .object({
+          enabled: z.boolean(),
+          threshold: z.number().int().min(100).max(100000000),
+          onlyTight: z.boolean(),
+        })
+        .strict()
+        .optional(),
       categoryLimits: z
         .record(
           z.string(),

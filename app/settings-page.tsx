@@ -77,6 +77,32 @@ export type SettingsPageProps = {
 };
 
 /** An amount saved when the field is left (or on Entrée): no « Enregistrer » button, iPhone style. */
+/** An on/off line, like the iPhone switches. */
+function ToggleRow({
+  label,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="ios-row ios-toggle">
+      <span className="ios-label">{label}</span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.currentTarget.checked)}
+      />
+    </label>
+  );
+}
+
 function AmountRow({
   label,
   cents,
@@ -124,7 +150,11 @@ function AmountRow({
           €
         </span>
       </label>
-      {invalid && <p className="ios-row-error" role="alert">{error}</p>}
+      {invalid && (
+        <p className="ios-row-error" role="alert">
+          {error}
+        </p>
+      )}
     </>
   );
 }
@@ -159,6 +189,7 @@ export default function SettingsPage({
   const m = (n: number, decimals = true, signed = false) => (hidden ? "•••• €" : money(n, decimals, signed));
   const confirmRestore = (title: string, message: string, next: Budget, done: string) =>
     open({ type: "confirm", tone: "restore", title, message, action: () => save(next, done) });
+  const alert = b.settings.bigDebitAlert ?? { enabled: false, threshold: 10000, onlyTight: false };
   const settings = (patch: Partial<Budget["settings"]>, message: string) =>
     save({ ...b, settings: { ...b.settings, ...patch } }, message);
   const go = (next: SettingsView) => {
@@ -252,7 +283,9 @@ export default function SettingsPage({
   if (view === "appearance")
     return (
       <SettingsSubpage title="Apparence" onBack={back}>
-        <ThemePicker onSaved={() => setToast("Votre apparence a été mise à jour sur cet appareil.", true, "settings")} />
+        <ThemePicker
+          onSaved={() => setToast("Votre apparence a été mise à jour sur cet appareil.", true, "settings")}
+        />
       </SettingsSubpage>
     );
 
@@ -364,15 +397,50 @@ export default function SettingsPage({
         <div className="ios-embedded">
           <ReminderSettings demo={demo} />
         </div>
+        <SettingsGroup
+          title="Gros prélèvements"
+          footer={`Le message arrive la veille, à l’heure du rappel du soir, à la place du rappel habituel. « Juste » veut dire sous votre seuil de confort de ${m(b.settings.dailyComfortCents ?? 1000, false)} par jour.`}
+        >
+          <ToggleRow
+            label="Prévenir la veille"
+            checked={alert.enabled}
+            disabled={busy}
+            onChange={(enabled) =>
+              void settings(
+                { bigDebitAlert: { ...alert, enabled } },
+                enabled
+                  ? "Pécule vous préviendra la veille des gros prélèvements."
+                  : "Rappel des gros prélèvements coupé.",
+              )
+            }
+          />
+          {alert.enabled && (
+            <>
+              <AmountRow
+                key={`big-${alert.threshold}`}
+                label="À partir de"
+                cents={alert.threshold}
+                min={100}
+                disabled={busy}
+                error="Indiquez un montant d’au moins 1 €."
+                onSave={(threshold) => void settings({ bigDebitAlert: { ...alert, threshold } }, "Montant enregistré.")}
+              />
+              <ToggleRow
+                label="Seulement si le compte devient juste"
+                checked={alert.onlyTight}
+                disabled={busy}
+                onChange={(onlyTight) => void settings({ bigDebitAlert: { ...alert, onlyTight } }, "C’est enregistré.")}
+              />
+            </>
+          )}
+        </SettingsGroup>
       </SettingsSubpage>
     );
 
   if (view === "offline")
     return (
       <SettingsSubpage title="Saisie hors connexion" onBack={back}>
-        <SettingsGroup
-          footer="Seuls les noms des comptes et les opérations en attente sont conservés sur l’appareil. Ouvrez Pécule avec le même compte pour synchroniser ; une déconnexion verrouille ce formulaire sans supprimer les saisies en attente."
-        >
+        <SettingsGroup footer="Seuls les noms des comptes et les opérations en attente sont conservés sur l’appareil. Ouvrez Pécule avec le même compte pour synchroniser ; une déconnexion verrouille ce formulaire sans supprimer les saisies en attente.">
           <div className="ios-row ios-static">
             <span className="ios-label">
               {demo ? "Pas encore préparée" : offlinePrepared ? "Prête sur cet appareil" : "En préparation"}
@@ -448,7 +516,10 @@ export default function SettingsPage({
             onClick={exportCSV}
           />
         </SettingsGroup>
-        <SettingsGroup title="Revenir en arrière" footer="Chacun demande une confirmation avant de remplacer quoi que ce soit.">
+        <SettingsGroup
+          title="Revenir en arrière"
+          footer="Chacun demande une confirmation avant de remplacer quoi que ce soit."
+        >
           <SettingsRow
             icon={<Upload size={19} aria-hidden="true" />}
             label="Restaurer une sauvegarde"
@@ -551,8 +622,18 @@ export default function SettingsPage({
       </SettingsGroup>
 
       <SettingsGroup title="Apparence">
-        <SettingsRow icon={<RowIcon icon={Sun} color="#3d4a5c" />} label="Thème" value={themeLabel} onClick={() => go("appearance")} />
-        <SettingsRow icon={<RowIcon icon={Palette} color="#9a5126" />} label="Couleur" value={colorLabel} onClick={() => go("appearance")} />
+        <SettingsRow
+          icon={<RowIcon icon={Sun} color="#3d4a5c" />}
+          label="Thème"
+          value={themeLabel}
+          onClick={() => go("appearance")}
+        />
+        <SettingsRow
+          icon={<RowIcon icon={Palette} color="#9a5126" />}
+          label="Couleur"
+          value={colorLabel}
+          onClick={() => go("appearance")}
+        />
       </SettingsGroup>
 
       <SettingsGroup title="Mon budget">
@@ -577,7 +658,11 @@ export default function SettingsPage({
         <SettingsRow
           icon={<RowIcon icon={Tag} color="#6d45b8" />}
           label="Catégories"
-          value={limits + rules ? `${limits} seuil${limits > 1 ? "s" : ""} · ${rules} règle${rules > 1 ? "s" : ""}` : undefined}
+          value={
+            limits + rules
+              ? `${limits} seuil${limits > 1 ? "s" : ""} · ${rules} règle${rules > 1 ? "s" : ""}`
+              : undefined
+          }
           onClick={() => go("categories")}
         />
       </SettingsGroup>
@@ -607,19 +692,29 @@ export default function SettingsPage({
           label="Noms lisibles"
           value={waiting ? undefined : "Tous lisibles"}
           badge={waiting}
-          onClick={() => (waiting ? open({ type: "readable-names" }) : setToast("Tous vos libellés sont lisibles.", true, "settings"))}
+          onClick={() =>
+            waiting ? open({ type: "readable-names" }) : setToast("Tous vos libellés sont lisibles.", true, "settings")
+          }
         />
       </SettingsGroup>
 
       <SettingsGroup title="Sur cet appareil">
-        <SettingsRow icon={<RowIcon icon={Bell} color="#c2412c" />} label="Rappel du soir" onClick={() => go("reminder")} />
+        <SettingsRow
+          icon={<RowIcon icon={Bell} color="#c2412c" />}
+          label="Rappel du soir"
+          onClick={() => go("reminder")}
+        />
         <SettingsRow
           icon={<RowIcon icon={Cloud} color="#2f6f9f" />}
           label="Saisie hors connexion"
           value={!demo && offlinePrepared ? "Prête" : undefined}
           onClick={() => go("offline")}
         />
-        <SettingsRow icon={<RowIcon icon={Hand} color="#6b5b4e" />} label="Gestes et raccourcis" onClick={() => go("gestures")} />
+        <SettingsRow
+          icon={<RowIcon icon={Hand} color="#6b5b4e" />}
+          label="Gestes et raccourcis"
+          onClick={() => go("gestures")}
+        />
         <SettingsRow
           icon={<RowIcon icon={Smartphone} color="#2e7d32" />}
           label="Installer sur l’écran d’accueil"
@@ -635,7 +730,11 @@ export default function SettingsPage({
             : "Vos données sont sur votre compte, synchronisées entre vos appareils, et ne sont partagées avec personne."
         }
       >
-        <SettingsRow icon={<RowIcon icon={Download} color="#4a5568" />} label="Sauvegarder et exporter" onClick={() => go("data")} />
+        <SettingsRow
+          icon={<RowIcon icon={Download} color="#4a5568" />}
+          label="Sauvegarder et exporter"
+          onClick={() => go("data")}
+        />
       </SettingsGroup>
 
       {user && (
