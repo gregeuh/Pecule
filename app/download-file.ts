@@ -1,5 +1,6 @@
 /** Amount in cents shown in a number field, always with cents when not zero (480 → "4.80", 0 → "0"). */
-export const inputAmount = (cents: number) => (cents === 0 ? "0" : (cents / 100).toFixed(2));
+/** An amount to put in a field, written the French way (« 24,90 »). */
+export const inputAmount = (cents: number) => (cents === 0 ? "0" : (cents / 100).toFixed(2).replace(".", ","));
 
 /** Hands the viewer a file generated in the browser. */
 export function downloadFile(content: string, name: string, type: string) {

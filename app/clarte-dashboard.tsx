@@ -38,6 +38,7 @@ import {
   ChevronDown,
   Plus,
   LayoutGrid,
+  ShoppingBag,
 } from "lucide-react";
 import {
   futureTransactions,
@@ -68,6 +69,8 @@ type Props = {
   onSettings: () => void;
   onAdd: () => void;
   onCalculate: () => void;
+  /** Opens « Est-ce que je peux me le permettre ? ». */
+  onPurchase: () => void;
   onAccounts: () => void;
   onAccount: (a: Account) => void;
   onAdjustAccount: (a: Account) => void;
@@ -519,12 +522,22 @@ export default function ClarteDashboard(p: Props) {
       onOpen={p.onCalculate}
     />
   );
+  // « Et si j'achète… ? »: the purchase simulator, right under what is left to spend.
+  const heroWithSimulator = hero && (
+    <>
+      {hero}
+      <button type="button" className="purchase-entry" onClick={p.onPurchase}>
+        <ShoppingBag size={16} aria-hidden="true" />
+        Et si j’achète… ?
+      </button>
+    </>
+  );
   const shown = visibleBlocks(b.settings.homeLayout, urgent);
   if (compact)
     return (
       <div className="clarte-dashboard wallet-dashboard home-tiles-layout">
         {header}
-        {hero}
+        {heroWithSimulator}
         {shown.map((id) => (
           <HomeBlockFrame key={id} onLongPress={p.onEditHome}>
             {blocks[id]}
@@ -542,7 +555,7 @@ export default function ClarteDashboard(p: Props) {
       {header}
       <div className="wallet-home-grid">
         <div className="wallet-home-accounts">
-          {hero}
+          {heroWithSimulator}
           {accounts}
           {shown.includes("conseils") && blocks.conseils}
           {shown.includes("verifications") && blocks.verifications}

@@ -57,6 +57,13 @@ Dernière mise à jour : 1er décembre 2026.
 
 ## En cours
 
+- PR « Simulateur d’achat » (branche `simulateur-achat`), maquettes https://claude.ai/artifact/PGVZZrcVcc2sW3VKzpnnwc :
+  - « Est-ce que je peux me le permettre ? » : `lib/purchase-sim.ts` refait le calcul de « Ce qu’il vous reste » comme si l’achat était fait (aujourd’hui ou le jour de la paie), sans rien enregistrer : ce qui resterait, par jour, verdict (sans souci / juste / pas avant la paie) et le point le plus bas du compte (« le 8, après le loyer, … »).
+  - Quand ce n’est pas « sans souci » : payer avec le livret (objectifs intacts ou non), attendre la paie, payer en 3 fois (propose une récurrence de 3 mois), en faire un objectif (4 mois). Chaque choix ouvre la fenêtre déjà remplie ; seul « Je l’achète » mène à l’enregistrement.
+  - Entrées : « Et si j’achète… ? » sous « Ce qu’il vous reste » sur l’accueil, et « Simuler » à côté de « Virement » dans la fenêtre d’ajout. Fenêtre `app/purchase-sheet.tsx`, objectif prérempli (`draft` du modal « goal »).
+  - Au passage : les montants préremplis s’écrivent à la française (« 24,90 », `inputAmount`), ce qui vaut aussi pour « Dupliquer ».
+  - Tests `tests/purchase-sim.test.mjs`, `npm run test:e2e:simulateur` (CI).
+
 - PR « Recherche et rappel » (branche `recherche-rappel`), maquettes A et B de https://claude.ai/artifact/L2LTEW2dQusDeKw6eS33yw :
   - A · la loupe, avant de taper : « Récentes » (5 dernières recherches qui ont mené à un résultat, ou validées), « Raccourcis » (catégories les plus utilisées du mois), « Souvent consultés » (3 éléments ouverts le plus souvent). Gardé sur l’appareil seulement (`localStorage`, `lib/search-memory.ts`).
   - B · Réglages › Rappel du soir › « Gros prélèvements » : prévenir la veille (montant à partir duquel, 100 € par défaut ; option « seulement si le compte devient juste »), dans `settings.bigDebitAlert`. Le soir, `lib/big-debit.ts` remplace le rappel habituel par « Demain : Loyer −780 € » et ce qu’il restera (ou « le compte passerait à −85 € »). Envoyé une fois par jour, même si la journée est déjà saisie (`bigDebitClaimStatement`). Le service worker affiche maintenant le titre envoyé et n’ouvre que des liens connus.

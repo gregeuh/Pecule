@@ -60,7 +60,8 @@
     "install:ci": "npm ci --include=dev --include=optional",
     "test:e2e:fiche": "node tests/e2e/fiche.mjs",
     "test:e2e:ux-motion": "node tests/e2e/ux-motion.mjs",
-    "test:e2e:recherche": "node tests/e2e/recherche-rappel.mjs"
+    "test:e2e:recherche": "node tests/e2e/recherche-rappel.mjs",
+    "test:e2e:simulateur": "node tests/e2e/simulateur.mjs"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-web": "^0.81.0",

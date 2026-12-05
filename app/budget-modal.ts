@@ -33,9 +33,16 @@ export type Modal =
     }
   | { type: "account"; item?: Account; returnAccountId?: string }
   | { type: "rule"; item?: Rule; proposal?: Omit<Rule, "id">; sourceTransactionId?: string }
-  | { type: "goal"; item?: Goal; accountId?: string }
+  | {
+      type: "goal";
+      item?: Goal;
+      accountId?: string;
+      /** A new goal already filled in (« En faire un objectif » from the purchase simulator). */
+      draft?: { name: string; target: number; monthly: number };
+    }
   | { type: "savings-setup"; accountId: string }
   | { type: "savings-bridge" }
+  | { type: "purchase" }
   | { type: "transfer"; goal?: Goal; accountId?: string }
   | { type: "contribution"; goal: Goal }
   | { type: "reconcile"; accountId: string }

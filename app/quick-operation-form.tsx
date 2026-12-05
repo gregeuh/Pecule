@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { captureSuggestions } from "../lib/capture-suggestions";
 import { normalize } from "../lib/merchants";
 import { parseAmount } from "../lib/csv";
-import { ArrowLeftRight, Check, Star } from "lucide-react";
+import { ArrowLeftRight, Check, Star, ShoppingBag } from "lucide-react";
 import { type Budget, money } from "../lib/budget";
 import type { Favorite } from "../lib/capture";
 import OperationSuggestions from "./operation-suggestions";
@@ -41,6 +41,8 @@ type Props = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
   onTransfer: () => void;
+  /** « Simuler »: is this purchase affordable? (records nothing) */
+  onSimulate?: () => void;
   onFavorite: (favorite: Favorite, context: { accountId: string; date: string }) => void;
   onFavorites: () => void;
   /** Other things to add from the same sheet (récurrence, objectif, compte, import). */
@@ -207,6 +209,18 @@ export default function QuickOperationForm(p: Props) {
             <ArrowLeftRight size={15} />
             <span>Virement</span>
           </button>
+          {p.onSimulate && (
+            <button
+              type="button"
+              disabled={p.saving}
+              aria-haspopup="dialog"
+              aria-label="Simuler un achat"
+              onClick={p.onSimulate}
+            >
+              <ShoppingBag size={15} />
+              <span>Simuler</span>
+            </button>
+          )}
         </div>
         <div className="capture-amount">
           <FormField label="Montant" error={amountError || undefined}>
