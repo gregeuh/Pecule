@@ -5,16 +5,20 @@ import AnimatedDetails from "./animated-details";
 import { useState } from "react";
 import { spendingInsights, spendingAlerts } from "../lib/spending-insights";
 import { money, parseDate, type Budget } from "../lib/budget";
+import { monthName as fullMonth, previousMonthOf } from "../lib/month-review";
 export default function SpendingInsights({
   budget,
   month,
   today,
   hidden,
+  onReview,
 }: {
   budget: Budget;
   month: string;
   today: string;
   hidden: boolean;
+  /** Opens the review of a finished month. */
+  onReview?: (month: string) => void;
 }) {
   const [shown, setShown] = useState(8),
     summary = spendingInsights(budget, month, today),
@@ -35,6 +39,19 @@ export default function SpendingInsights({
       </summary>
       <div className="insight-content">
         <MonthlyBrief budget={budget} month={month} today={today} hidden={hidden} />
+        {(() => {
+          // A finished month has its review; in the first week, the month that just ended too.
+          const current = today.slice(0, 7);
+          const target = month < current ? month : Number(today.slice(8)) <= 7 ? previousMonthOf(current) : null;
+          return (
+            target &&
+            onReview && (
+              <button type="button" className="secondary month-review-open" onClick={() => onReview(target)}>
+                Voir le bilan de {fullMonth(target)}
+              </button>
+            )
+          );
+        })()}
         <p>
           Opérations comptabilisées, remboursements déduits dans leur catégorie. Les virements internes, l’épargne et
           les revenus sont exclus.

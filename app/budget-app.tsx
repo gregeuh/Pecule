@@ -60,6 +60,7 @@ import {
   overview,
   shortDate,
   parseDate,
+  shiftDate,
   todayISO,
   type Account,
   type Goal,
@@ -110,6 +111,8 @@ import GlobalSearch from "./global-search";
 import { postponeExpense, recordPaydaySavings } from "../lib/month-assist";
 import { recordBridgeRepay, recordSavingsBridge } from "../lib/savings-bridge";
 import SavingsBridgeSheet from "./savings-bridge-sheet";
+import MonthReviewSheet from "./month-review-sheet";
+import { monthReview } from "../lib/month-review";
 import RecurringPage from "./recurring-page";
 import GoalEditor from "./goal-editor";
 import RuleEditor from "./rule-editor";
@@ -195,6 +198,7 @@ const modalTitles: Record<
   "past-recurrences": "Quand compter une récurrence ?",
   "savings-setup": "Ranger dans le livret",
   "savings-bridge": "Combler le mois",
+  "month-review": "Bilan",
   actions: "Ajouter",
   transfer: "Enregistrer un virement",
   contribution: "Faire grandir votre projet",
@@ -1807,6 +1811,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                   );
                 }}
                 onBridge={() => open({ type: "savings-bridge" })}
+                onReview={(month) => open({ type: "month-review", month })}
                 onPostpone={(item, date) =>
                   void save(
                     postponeExpense(b, item, date),
@@ -2519,6 +2524,53 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                         )
                       )
                         setModal(null);
+                    }}
+                  />
+                )}
+                {modal.type === "month-review" && (
+                  <MonthReviewSheet
+                    review={monthReview(b, modal.month)}
+                    hidden={hidden}
+                    busy={busy}
+                    onAdvice={async (advice) => {
+                      if (advice.kind === "limit") {
+                        if (
+                          await save(
+                            {
+                              ...b,
+                              settings: {
+                                ...b.settings,
+                                categoryLimits: {
+                                  ...(b.settings.categoryLimits ?? {}),
+                                  [advice.category]: advice.amount,
+                                },
+                              },
+                            },
+                            `Repère de ${money(advice.amount, false)} par mois pour ${advice.category.toLowerCase()}.`,
+                          )
+                        )
+                          setModal(null);
+                      } else {
+                        const from = captureAccount(b);
+                        open({
+                          type: "rule",
+                          proposal: {
+                            label: "Coussin pour les imprévus",
+                            amount: -advice.monthly,
+                            accountId: from,
+                            toAccountId: advice.savingsAccountId,
+                            category: "Épargne",
+                            startDate: shiftDate(today, 1),
+                            endDate: "",
+                            frequency: "monthly",
+                            timing: "date",
+                            day: Math.min(28, parseDate(shiftDate(today, 1)).getDate()),
+                            active: true,
+                            holidays: b.settings.holidayCalendar,
+                            excludedDates: [],
+                          },
+                        });
+                      }
                     }}
                   />
                 )}

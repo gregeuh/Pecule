@@ -36,6 +36,7 @@ export type Modal =
   | { type: "goal"; item?: Goal; accountId?: string }
   | { type: "savings-setup"; accountId: string }
   | { type: "savings-bridge" }
+  | { type: "month-review"; month: string }
   | { type: "transfer"; goal?: Goal; accountId?: string }
   | { type: "contribution"; goal: Goal }
   | { type: "reconcile"; accountId: string }
