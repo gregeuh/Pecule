@@ -97,28 +97,8 @@
 }
 
 /* Réglages: the theme picker, six glass tiles with a live preview of each palette. */
-:root .theme-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; }
-@media (min-width: 1100px) { :root .theme-choices { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-:root .theme-choice { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; border-radius: var(--radius-l); }
-:root .theme-preview { position: relative; display: block; height: 64px; border-radius: var(--radius-l); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--motion-feedback) ease, transform var(--motion-press) ease-out; }
-:root .theme-preview > i { position: absolute; width: 60%; height: 70%; border-radius: 50%; filter: blur(10px); opacity: .9; }
-:root .theme-preview > i:nth-child(1) { left: -14%; top: -20%; }
-:root .theme-preview > i:nth-child(2) { right: -16%; top: 20%; }
-:root .theme-preview > i:nth-child(3) { left: 10%; bottom: -36%; }
-:root .theme-preview > b { position: absolute; left: 14%; right: 14%; bottom: 10px; height: 14px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, .62); box-shadow: inset 0 1px 1px #fff; }
-:root .theme-preview[data-preview="peche"] { background: #fbeee3; }
-:root .theme-preview[data-preview="lavande"] { background: #efeaff; }
-:root .theme-preview[data-preview="menthe"] { background: #e8f5ef; }
-:root .theme-preview[data-preview="ocean"] { background: #dbe7f3; }
-:root .theme-preview[data-preview="nuit"] { background: #1a1216; }
-:root .theme-preview[data-preview="nuit"] > b { background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3); }
-:root .theme-preview[data-preview="auto"] { background: linear-gradient(110deg, #fbeee3 50%, #1a1216 50%); }
-:root .theme-name { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px; color: var(--ink); font-size: var(--text-body); font-weight: 600; }
 :root .theme-choice:has(input:checked) .theme-preview { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--action-bg); }
 :root .theme-choice:has(input:focus-visible) .theme-preview { outline: 3px solid var(--blue); outline-offset: 3px; }
-:root .theme-choice:active .theme-preview { transform: scale(.96); }
-@media (prefers-reduced-motion: reduce) { :root .theme-choice:active .theme-preview { transform: none; } }
-:root .theme-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 
 /* iPhone sticky header: the wash shows through instead of a flat grey band. */
 @media (max-width: 760px) {
@@ -362,8 +342,6 @@
 /* Status pills on glass: a near-opaque light base so the state colour keeps 4.5:1 over any wash. */
 :root:not([data-theme="dark"]) .app-shell .rule-bottom > .status-pill:not(.neutral) { background: rgba(255, 255, 255, .78); }
 /* Recurrences: the group is one glass plate; rows keep their dividers and padding, paused rows their grey tint. */
-:root .app-shell .rule-grid { padding: 4px 18px; border: 0; }
-:root .app-shell .rule-grid .rule-card.paused { background: color-mix(in srgb, var(--surface-inset) 70%, transparent); margin-inline: -18px; padding-inline: 18px; }
 /* Nuit: active bubbles take the main text colour; the accent on a light bubble over a bright wash fell to 3.3:1. */
 :root[data-theme="dark"] .app-shell :is(.recurrence-filters > button[aria-pressed="true"], .budget-switch > button[aria-current="page"]),
 :root[data-theme="dark"] :is(.operation-filter-fields, .filter-bar) .segmented > button.selected,
@@ -381,7 +359,6 @@
   border-radius: var(--radius-xl);
   box-shadow: inset 0 1px 1px var(--glass-edge), inset 0 -1px 1px rgba(255, 255, 255, .16), 0 10px 26px var(--glass-shadow);
 }
-:root .app-shell.page-settings .settings-index > a,
 :root .app-shell.page-settings :is(button, a).secondary,
 :root .auth-shell button.secondary {
   border: 0; border-radius: var(--radius-pill); background: var(--glass-tint); color: var(--blue); font-weight: 800;
@@ -410,17 +387,9 @@
 :root[data-transparency="reduced"] { --glass-base: var(--glass-solid); --glass-a: 1; --glass-b: 1; }
 :root[data-transparency="reduced"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root[data-transparency="reduced"] .glass-backdrop > i { animation: none; opacity: calc(var(--wash-opacity) * .7); }
-:root .transparency-switch { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--glass-tint); cursor: pointer; }
-:root .transparency-switch > input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--action-bg); }
-:root .transparency-switch > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-:root .transparency-switch strong { color: var(--ink); font-size: var(--text-body); font-weight: 800; }
-:root .transparency-switch small { color: var(--muted); font-size: var(--text-small); line-height: 1.5; }
 
 /* Small finishes. The add tile is a dashed glass plate; inactive recurrence filters react to the pointer;
    gauges fill with a clip (no squashed corners); every primary link and danger button is a pill. */
-:root .app-shell .add-tile { border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: var(--radius-xl); background: var(--glass-tint); }
-:root .app-shell .add-tile:hover { border-color: var(--blue); background: color-mix(in srgb, var(--glass-base) 50%, transparent); }
-:root .app-shell .add-tile > span { border: 0; background: var(--glass-tint); box-shadow: inset 0 1px 1px var(--glass-edge); color: var(--blue); }
 @media (hover: hover) {
   :root .app-shell .recurrence-filters > button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--glass-base) 45%, transparent); color: var(--ink); }
 }
@@ -629,19 +598,10 @@
 :root .savings-share-bar { display: flex; gap: 3px; height: 16px; border-radius: var(--radius-pill); overflow: hidden; }
 :root .savings-share-bar > i { display: block; min-width: 6px; }
 :root .savings-share-bar > i[data-free] { background: color-mix(in srgb, var(--muted) 30%, transparent); }
-:root .savings-envelope-list { list-style: none; margin: 0; padding: 0; }
-:root .savings-envelope-list > li + li { border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
 :root .savings-envelope-list :is(button, .savings-envelope-free) {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0; border: 0; background: transparent;
   color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
-:root .savings-envelope-free { cursor: default; }
-:root .savings-envelope-list i { flex: none; width: 14px; height: 14px; border-radius: var(--radius-s); }
-:root .savings-envelope-list li[data-free] i { background: color-mix(in srgb, var(--muted) 35%, transparent); }
-:root .savings-envelope-list span { display: grid; flex: 1; min-width: 0; }
-:root .savings-envelope-list strong { font-size: var(--text-body); font-weight: 800; }
-:root .savings-envelope-list small { font-size: var(--text-caption); font-weight: 700; color: var(--muted); }
-:root .savings-envelope-list b { font-size: var(--text-body); font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :root .savings-add {
   display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: var(--radius-pill);
   border: 1.5px dashed color-mix(in srgb, var(--ink) 25%, transparent); background: var(--glass-tint); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer;
@@ -876,8 +836,6 @@
 :root .goal-list { list-style: none; margin: 0 0 12px; padding: 0 14px; border-radius: var(--radius-xl); background: var(--glass-solid); box-shadow: inset 0 1px 1px var(--glass-edge), 0 10px 26px var(--glass-shadow); }
 :root .goal-list > .goal-card.goal-row { all: unset; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 0; }
 :root .goal-list > .goal-row + .goal-row { border-top: 1px solid color-mix(in srgb, var(--muted) 12%, transparent); }
-:root .goal-ring { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--action-to) var(--share), color-mix(in srgb, var(--muted) 18%, transparent) 0); }
-:root .goal-ring > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--glass-solid); font-size: var(--text-caption); font-weight: 900; font-variant-numeric: tabular-nums; }
 :root .goal-row-open { display: grid; flex: 1; min-width: 0; min-height: 44px; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
 :root .goal-row-open > strong { font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
 :root .goal-row-open > small { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
@@ -896,5 +854,4 @@
 :root .goal-row-open > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 480px) {
   :root .goal-row-give { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-  :root .goal-row-give-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
