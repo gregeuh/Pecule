@@ -348,7 +348,14 @@ export default function TransactionsPage({
       <p className="metric-note">
         Totaux des opérations enregistrées pour la période et les filtres choisis, hors virements et opérations futures.
       </p>
-      <SpendingInsights key={month} budget={b} month={month} today={today} hidden={hidden} />
+      <SpendingInsights
+        key={month}
+        budget={b}
+        month={month}
+        today={today}
+        hidden={hidden}
+        onReview={(target) => open({ type: "month-review", month: target })}
+      />
     </>
   );
 }

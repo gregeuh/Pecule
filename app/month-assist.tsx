@@ -2,16 +2,26 @@
 import { useId, useState, useSyncExternalStore } from "react";
 import FoldButton from "./fold-button";
 import { useCollapsed } from "./use-collapsed";
-import { ArrowUp, CalendarClock, PiggyBank } from "lucide-react";
+import { AlertTriangle, ArrowUp, CalendarClock, PiggyBank, TrendingUp } from "lucide-react";
 import { money, shortDate, type Budget, type Transaction } from "../lib/budget";
 import { paydaySalary, paydaySavings, tightPeriod, type PaydayPlan } from "../lib/month-assist";
 import { bridgeOutstanding, savingsBridge, type SavingsBridge } from "../lib/savings-bridge";
+import { monthName, reviewToOffer, type MonthReview } from "../lib/month-review";
 
 export type BridgeOwed = NonNullable<ReturnType<typeof bridgeOutstanding>>;
 
 type Tight = NonNullable<ReturnType<typeof tightPeriod>>;
 
 const LATER_KEY = "pecule-payday-later";
+/** « Plus tard » on the month's review: remembered for that month only. */
+const REVIEW_LATER_KEY = "pecule-review-later";
+const readReviewLater = () => {
+  try {
+    return localStorage.getItem(REVIEW_LATER_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
 const readLater = () => {
   try {
     return localStorage.getItem(LATER_KEY) ?? "";
@@ -31,6 +41,7 @@ export default function MonthAssist({
   onPaydaySavings,
   onPostpone,
   onBridge,
+  onReview,
 }: {
   budget: Budget;
   today: string;
@@ -40,11 +51,15 @@ export default function MonthAssist({
   onPostpone: (item: Transaction, date: string) => void;
   /** Opens « Combler le mois » (a top-up from savings). */
   onBridge: () => void;
+  /** Opens the review of a finished month. */
+  onReview: (month: string) => void;
 }) {
   const stored = useSyncExternalStore(subscribeNothing, readLater, () => "");
   const [dismissed, setLater] = useState("");
   const [postpone, setPostpone] = useState(false);
   const later = dismissed || stored;
+  const storedReview = useSyncExternalStore(subscribeNothing, readReviewLater, () => "");
+  const [reviewLater, setReviewLater] = useState("");
   if (hidden) return null;
   const plan = paydaySavings(budget, today);
   const salary = plan?.salary ?? paydaySalary(budget, today);
@@ -53,10 +68,31 @@ export default function MonthAssist({
   const bridge = savingsBridge(budget, today);
   const showPayday = salary && (plan || owed) && later !== salary.id;
   const showTight = tight && (!bridge || postpone);
-  if (!showPayday && !tight && !bridge) return null;
+  const offer = reviewToOffer(budget, today);
+  const review = offer && (reviewLater || storedReview) !== offer.month ? offer : null;
+  if (!showPayday && !tight && !bridge && !review) return null;
   return (
     <div className="month-assist">
-      {bridge && <BridgeCard bridge={bridge} busy={busy} onBridge={onBridge} onPostpone={tight && !postpone ? () => setPostpone(true) : undefined} />}
+      {review && (
+        <ReviewCard
+          review={review}
+          onOpen={() => onReview(review.month)}
+          onLater={() => {
+            setReviewLater(review.month);
+            try {
+              localStorage.setItem(REVIEW_LATER_KEY, review.month);
+            } catch {}
+          }}
+        />
+      )}
+      {bridge && (
+        <BridgeCard
+          bridge={bridge}
+          busy={busy}
+          onBridge={onBridge}
+          onPostpone={tight && !postpone ? () => setPostpone(true) : undefined}
+        />
+      )}
       {showPayday && (
         <PaydayCard
           salaryId={salary.id}
@@ -130,8 +166,8 @@ function PaydayCard({
           ))}
         </ul>
         <p className="month-assist-note">
-          De {(plan?.from ?? owed!.to).name} vers {(plan?.to ?? owed!.source).name}. Pécule l’enregistre ; le
-          virement reste à faire à votre banque.
+          De {(plan?.from ?? owed!.to).name} vers {(plan?.to ?? owed!.source).name}. Pécule l’enregistre ; le virement
+          reste à faire à votre banque.
         </p>
         <div className="month-assist-actions">
           <button type="button" className="primary" disabled={busy} onClick={() => onPaydaySavings(plan, owed)}>
@@ -237,14 +273,16 @@ function BridgeCard({
           <ArrowUp size={19} />
         </span>
         <div>
-          <h2 id="bridge-title">Combler avec votre {bridge.source.name.toLowerCase().startsWith("livret") ? "livret" : "épargne"} ?</h2>
+          <h2 id="bridge-title">
+            Combler avec votre {bridge.source.name.toLowerCase().startsWith("livret") ? "livret" : "épargne"} ?
+          </h2>
           <p>
             Le <b>{shortDate(bridge.lowestDate)}</b>
             {bridge.cause ? `, après « ${bridge.cause} »,` : ","} votre {bridge.account.name} passerait à{" "}
-            <b className="savings-bridge-negative">{money(bridge.lowest, false)}</b>. Virer <b>{money(first.amount, false)}</b>{" "}
-            depuis le {bridge.source.name}{" "}
-            {bridge.firstNegative > bridge.by ? `avant le ${shortDate(bridge.firstNegative)}` : "dès aujourd’hui"} suffit à
-            l’éviter.
+            <b className="savings-bridge-negative">{money(bridge.lowest, false)}</b>. Virer{" "}
+            <b>{money(first.amount, false)}</b> depuis le {bridge.source.name}{" "}
+            {bridge.firstNegative > bridge.by ? `avant le ${shortDate(bridge.firstNegative)}` : "dès aujourd’hui"}{" "}
+            suffit à l’éviter.
           </p>
         </div>
       </div>
@@ -264,6 +302,62 @@ function BridgeCard({
               Plutôt décaler des dépenses
             </button>
           )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Carte A : du 1er au 7 du mois, le verdict du mois fini, trois chiffres, et le bilan à un toucher. */
+function ReviewCard({ review: r, onOpen, onLater }: { review: MonthReview; onOpen: () => void; onLater: () => void }) {
+  const tight = r.verdict === "tight";
+  const percent = r.comparable && r.previousSpent > 0 ? Math.round((r.difference / r.previousSpent) * 100) : null;
+  const headline = r.verdict === "good" && r.saved > 0 ? `${r.title} : ${money(r.saved, false)} mis de côté` : r.title;
+  return (
+    <section
+      className="month-assist-card month-review-card-home"
+      data-verdict={r.verdict}
+      aria-labelledby="review-title"
+    >
+      <div className="month-assist-heading">
+        <span className="month-assist-icon month-review-home-icon" aria-hidden="true">
+          {tight ? <AlertTriangle size={19} /> : <TrendingUp size={19} />}
+        </span>
+        <div>
+          <p className="month-review-home-kicker">Votre mois de {monthName(r.month)}</p>
+          <h2 id="review-title">{headline}</h2>
+        </div>
+      </div>
+      <div className="month-assist-body">
+        <div className="month-review-home-figures">
+          <span>
+            <small>Dépensé</small>
+            <b>{money(r.spent, false)}</b>
+            {percent !== null && (
+              <small data-tone={percent <= 0 ? "good" : "warn"}>
+                {percent > 0 ? "+" : "−"}
+                {Math.abs(percent)} % vs{" "}
+                {new Date(`${r.previousMonth}-01T12:00:00`).toLocaleDateString("fr-FR", { month: "short" })}
+              </small>
+            )}
+          </span>
+          <span>
+            <small>Épargné</small>
+            <b>{money(r.saved, false)}</b>
+          </span>
+          <span>
+            <small>Restait</small>
+            <b>{money(r.left, false)}</b>
+            <small>{r.leftLabel}</small>
+          </span>
+        </div>
+        <div className="month-assist-actions">
+          <button type="button" className="primary" onClick={onOpen}>
+            Voir le bilan
+          </button>
+          <button type="button" className="month-assist-later" onClick={onLater}>
+            Plus tard
+          </button>
         </div>
       </div>
     </section>
