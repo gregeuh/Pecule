@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 1er décembre 2026.
+Dernière mise à jour : 5 décembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -67,19 +67,24 @@ Dernière mise à jour : 1er décembre 2026.
   - Fenêtre « Bilan » (`app/month-review-sheet.tsx`) et « Enregistrer en PDF » : impression A4 du bilan seul, avec en-tête, tableau des catégories et mention en bas (règles `@media print` dans `app/pages.css`).
   - Tests `tests/month-review.test.mjs` et `npm run test:e2e:bilan` (CI ; l’horloge du navigateur est mise au 3 du mois et le compte de démo reculé de trois mois).
 
-## En cours
-
-- PR « Simulateur d’achat » (branche `simulateur-achat`), maquettes https://claude.ai/artifact/PGVZZrcVcc2sW3VKzpnnwc :
+- PR 68 : simulateur d’achat, maquettes https://claude.ai/artifact/PGVZZrcVcc2sW3VKzpnnwc :
   - « Est-ce que je peux me le permettre ? » : `lib/purchase-sim.ts` refait le calcul de « Ce qu’il vous reste » comme si l’achat était fait (aujourd’hui ou le jour de la paie), sans rien enregistrer : ce qui resterait, par jour, verdict (sans souci / juste / pas avant la paie) et le point le plus bas du compte (« le 8, après le loyer, … »).
   - Quand ce n’est pas « sans souci » : payer avec le livret (objectifs intacts ou non), attendre la paie, payer en 3 fois (propose une récurrence de 3 mois), en faire un objectif (4 mois). Chaque choix ouvre la fenêtre déjà remplie ; seul « Je l’achète » mène à l’enregistrement.
   - Entrées : « Et si j’achète… ? » sous « Ce qu’il vous reste » sur l’accueil, et « Simuler » à côté de « Virement » dans la fenêtre d’ajout. Fenêtre `app/purchase-sheet.tsx`, objectif prérempli (`draft` du modal « goal »).
   - Au passage : dans la fiche d’ajout et les saisies en attente, les montants préremplis s’écrivent à la française (« 24,90 », `textAmount`), ce qui vaut aussi pour « Dupliquer ». Les champs `type="number"` (solde d’un compte, objectifs) gardent le point (`inputAmount`) : ils refusent la virgule.
   - Tests `tests/purchase-sim.test.mjs`, `npm run test:e2e:simulateur` (CI).
 
+## En cours
+
+- PR « Ça a augmenté » (branche `hausses`), maquette 8 de https://claude.ai/artifact/ALcpnHSHXDR5NvgbzJuGws :
+  - `lib/price-change.ts` (`priceChanges`) : pour chaque récurrence de dépense active (hors virements), les vrais paiements des 400 derniers jours (liés à la récurrence, ou avec un mot du nom à 5 jours d’une de ses dates ; jamais les dates comptées par Pécule `r:`). Si le dernier, de moins de 45 jours, diffère du montant de la récurrence d’au moins 50 centimes (entre la moitié et le double), c’est un nouveau prix. Ignoré si le montant varie tout le temps (plus de 2 montants sur les 6 paiements d’avant) ou si le paiement d’avant était déjà au nouveau prix.
+  - Accueil (bloc « conseils ») : carte « Forfait mobile a augmenté » (ou « a baissé ») avec Avant, Maintenant, Sur un an, et « Ce prix tenait depuis … ». « Mettre à jour la récurrence » change le prix des prochaines dates (`acceptPriceChange`) ; « Me le rappeler dans une semaine » est gardé sur l’appareil (`pecule-price-later`) ; « Ce n’est pas le même prélèvement » ne revient plus (`dismissedChecks`, clé `price:<récurrence>:<opération>`).
+  - Chaque changement de montant d’une récurrence (par la carte ou en la modifiant à la main) est gardé dans `rule.priceHistory` (nouveau champ facultatif, validé). Récurrences : « Hausses de l’année » liste les 12 derniers mois avec le coût sur un an ; un toucher ouvre la récurrence.
+  - Tests `tests/price-change.test.mjs`, `npm run test:e2e:hausses` (CI).
 
 ## Pas encore construit
 
-- Rien en attente : demander à la propriétaire ce qu’elle veut ensuite.
+- Maquettes proposées le 5 décembre, pas encore choisies : https://claude.ai/artifact/L9N8Squ3v38XBazcisRvX3 (1 Mon année, 2 Budget des fêtes, 3 On me doit, 4 Grosses dépenses de l’année, 5 Budget voyage) et https://claude.ai/artifact/ALcpnHSHXDR5NvgbzJuGws (6 Arrondi, 7 Défis, 9 Tickets et garanties, 10 Dépense à deux).
 
 ## À faire ensuite (proposé, pas encore validé)
 

@@ -9,7 +9,7 @@ const words = (label: string) =>
       .split(" ")
       .filter((w) => w.length >= 4 && !/\d/.test(w)),
   );
-const shareWord = (a: string, b: string) => {
+export const shareWord = (a: string, b: string) => {
   const left = words(a);
   return [...words(b)].some((w) => left.has(w));
 };

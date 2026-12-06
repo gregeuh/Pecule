@@ -7,6 +7,7 @@ import AnimatedDetails from "./animated-details";
 import Empty from "./budget-empty";
 import type { Modal } from "./budget-modal";
 import PaydayAgenda from "./payday-agenda";
+import PriceHistory from "./price-history";
 import RecurrenceCalendar from "./recurrence-calendar";
 import BudgetChecks from "./budget-checks";
 import RecurringItem, { type RuleState } from "./recurring-item";
@@ -60,6 +61,7 @@ export default function RecurringPage({
           if (rule) open({ type: "rule", item: rule });
         }}
       />
+      <PriceHistory budget={b} today={today} m={m} onOpen={(item) => open({ type: "rule", item })} />
       <SubscriptionOverview
         budget={b}
         today={today}
