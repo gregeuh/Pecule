@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { KeyRound, Laptop, Smartphone } from "lucide-react";
 import { authClient } from "../lib/auth-client";
+import { isLeakedPassword, LEAKED_PASSWORD } from "../lib/devices";
 import {
   biometryName,
   enableFaceId,
@@ -100,7 +101,14 @@ const created = (date: string | Date) =>
   new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
 /** Réglages › Sécurité: Face ID keys, the lock on return, the password. */
-export function SecuritySettings({ setToast }: { setToast: (message: string, success?: boolean) => void }) {
+export function SecuritySettings({
+  setToast,
+  children,
+}: {
+  setToast: (message: string, success?: boolean) => void;
+  /** Groups shown between the lock and the password. */
+  children?: ReactNode;
+}) {
   const [keys, setKeys] = useState<Passkey[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -264,6 +272,7 @@ export function SecuritySettings({ setToast }: { setToast: (message: string, suc
         </SettingsGroup>
       )}
 
+      {children}
       <PasswordChange setToast={setToast} />
     </>
   );
@@ -292,16 +301,21 @@ function PasswordChange({ setToast }: { setToast: (message: string, success?: bo
     if (!result) return setError("Impossible de joindre Pécule. Vérifiez votre connexion puis réessayez.");
     if (result.error)
       return setError(
-        result.error.status === 429
-          ? "Trop de tentatives. Patientez une minute avant de réessayer."
-          : "Le mot de passe actuel ne correspond pas. Si vous entrez avec Google, utilisez « Mot de passe oublié » pour en créer un.",
+        isLeakedPassword(result.error)
+          ? LEAKED_PASSWORD
+          : result.error.status === 429
+            ? "Trop de tentatives. Patientez une minute avant de réessayer."
+            : "Le mot de passe actuel ne correspond pas. Si vous entrez avec Google, utilisez « Mot de passe oublié » pour en créer un.",
       );
     form.reset();
     setOpen(false);
     setToast("Mot de passe changé. Vos autres appareils devront se reconnecter.", true);
   }
   return (
-    <SettingsGroup title="Mot de passe" footer="Il reste votre secours, par exemple sur un nouveau téléphone.">
+    <SettingsGroup
+      title="Mot de passe"
+      footer="Il reste votre secours, par exemple sur un nouveau téléphone. Un mot de passe déjà connu des pirates est refusé."
+    >
       {!open ? (
         <button type="button" className="ios-row" onClick={() => setOpen(true)}>
           <span className="ios-label">Changer le mot de passe</span>

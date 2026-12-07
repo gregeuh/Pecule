@@ -478,3 +478,26 @@
 :root .app-lock-preview strong { font-size: 38px; letter-spacing: .08em; color: var(--muted); }
 :root .app-lock-preview i { height: 6px; border-radius: 3px; background: var(--surface-inset); }
 :root .app-lock-password { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--blue); font-size: var(--text-body); font-weight: 600; text-decoration: none; }
+
+/* Sécurité du compte: shade in the app switcher, devices, history, deletion. */
+:root .privacy-shade { display: none; }
+:root[data-away] .privacy-shade { position: fixed; inset: 0; z-index: 2147483001; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+:root .privacy-shade-brand { font-family: var(--font-brand, inherit); font-size: 44px; font-weight: 900; color: var(--blue); letter-spacing: -.03em; }
+:root .privacy-shade small { font-size: var(--text-small); font-weight: 600; color: var(--muted); }
+:root .app-shell .security-intro { margin: 0 4px 18px; color: var(--muted); font-size: var(--text-body); line-height: 1.45; }
+:root .app-shell .security-here { color: color-mix(in srgb, var(--green) 62%, var(--ink)) !important; font-weight: 600; }
+:root .app-shell .security-key-alert { background: var(--error-bg); color: var(--error-ink); }
+:root .app-shell .security-callout { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; padding: 14px 16px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--blue) 8%, var(--card)); }
+:root .app-shell .security-callout strong { font-size: var(--text-row); }
+:root .app-shell .security-callout > span, :root .app-shell .security-callout li { color: var(--muted); font-size: var(--text-small); line-height: 1.45; }
+:root .app-shell .security-callout ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+:root .app-shell .security-callout li { color: var(--ink); }
+:root .app-shell .security-callout-link { align-self: flex-start; min-height: 44px; padding: 0; color: var(--blue); font: inherit; font-size: var(--text-body); font-weight: 600; cursor: pointer; }
+:root .app-shell .security-note { margin: -6px 4px 18px; color: var(--muted); font-size: var(--text-caption); line-height: 1.4; }
+:root .app-shell .security-confirm { display: flex; align-items: flex-start; gap: 12px; margin: 0 4px 16px; font-size: var(--text-body); line-height: 1.4; cursor: pointer; }
+:root .app-shell .security-confirm input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--danger); }
+:root .app-shell .security-delete-password { margin: 0 0 16px; }
+:root .app-shell .security-delete-password small { color: var(--muted); font-size: var(--text-caption); }
+:root .app-shell .security-delete { min-height: 54px; border-radius: var(--radius-pill); background: var(--danger); color: #fff; font-size: var(--text-row); font-weight: 700; cursor: pointer; }
+:root .app-shell .security-delete:disabled { opacity: .45; cursor: not-allowed; }
+:root .auth-shell .auth-button-link { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 8px; text-decoration: none; }

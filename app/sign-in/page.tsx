@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { authClient } from "../../lib/auth-client";
 import { useOAuthError } from "../browser-preferences";
+import { isLeakedPassword, LEAKED_PASSWORD } from "../../lib/devices";
 import {
   biometryName,
   conditionalSignInAvailable,
@@ -93,13 +94,15 @@ export default function SignIn() {
         : await authClient.signIn.email({ email, password });
       if (result.error) {
         fail(
-          result.error.status === 429
-            ? "Trop de tentatives. Patientez une minute avant de réessayer."
-            : result.error.status >= 500
-              ? "La connexion est temporairement indisponible. Réessayez dans un instant."
-              : signup
-                ? "Le compte n’a pas pu être créé. Si vous avez déjà un compte, connectez-vous."
-                : "Vérifiez votre adresse e-mail et votre mot de passe.",
+          isLeakedPassword(result.error)
+            ? LEAKED_PASSWORD
+            : result.error.status === 429
+              ? "Trop de tentatives. Patientez une minute avant de réessayer."
+              : result.error.status >= 500
+                ? "La connexion est temporairement indisponible. Réessayez dans un instant."
+                : signup
+                  ? "Le compte n’a pas pu être créé. Si vous avez déjà un compte, connectez-vous."
+                  : "Vérifiez votre adresse e-mail et votre mot de passe.",
         );
         return;
       }

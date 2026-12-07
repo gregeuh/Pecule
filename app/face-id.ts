@@ -39,6 +39,10 @@ const session = () => window.sessionStorage;
 
 export const faceIdOnDevice = () => read(local, DEVICE_KEY) === "1";
 export const rememberFaceIdOnDevice = (on: boolean) => write(local, DEVICE_KEY, on ? "1" : null);
+/** After the account is deleted: nothing of it stays on this device. */
+export function forgetFaceIdOnDevice() {
+  for (const key of [DEVICE_KEY, OFFERED_KEY, LOCK_KEY, HIDDEN_AT_KEY]) write(local, key, null);
+}
 export const markPasswordSignIn = () => write(session, JUST_SIGNED_IN_KEY, "1");
 export function takePasswordSignIn() {
   const value = read(session, JUST_SIGNED_IN_KEY) === "1";

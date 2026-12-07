@@ -116,6 +116,7 @@ import { recordBridgeRepay, recordSavingsBridge } from "../lib/savings-bridge";
 import SavingsBridgeSheet from "./savings-bridge-sheet";
 import PurchaseSheet from "./purchase-sheet";
 import { AppLock, FaceIdOffer } from "./face-id-ui";
+import { PrivacyShade } from "./account-security-ui";
 import { faceIdOffered, platformBiometricsAvailable, takePasswordSignIn } from "./face-id";
 import { authClient } from "../lib/auth-client";
 import MonthReviewSheet from "./month-review-sheet";
@@ -1563,6 +1564,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       >
         <LaunchTransition fromBoot={launchFromBoot} />
         <AppLock userId={!demo && user?.id ? user.id : null} />
+        <PrivacyShade />
         <aside aria-label="Navigation et espace personnel" className="sidebar" inert={!!modal}>
           <Link
             className="brand"
