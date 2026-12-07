@@ -42,6 +42,15 @@ const api = (page, pathname, method = "GET", body) =>
       ).status,
     { pathname, method, body },
   );
+// Sign-in and sign-up allow 3 tries per 10 seconds: wait like a person would, rather than hit the limit.
+const pause = () => new Promise((resolve) => setTimeout(resolve, 11_000));
+const authApi = async (page, pathname, body) => {
+  for (let attempt = 0; ; attempt++) {
+    const status = await api(page, pathname, "POST", body);
+    if (status !== 429 || attempt === 3) return status;
+    await pause();
+  }
+};
 const openSettings = async (page, row) => {
   await page.getByRole("button", { name: "Réglages", exact: true }).locator("visible=true").first().click();
   await page.getByRole("button", { name: row }).first().click();
@@ -56,18 +65,19 @@ try {
 
   const account = { email: `qa-securite-${randomUUID()}@pecule.example.invalid`, password: randomBytes(24).toString("base64url") };
   await page.goto(`${origin}/sign-in`);
-  assert.equal(await api(page, "/api/auth/sign-up/email", "POST", { name: "QA Compte", ...account }), 200);
+  assert.equal(await authApi(page, "/api/auth/sign-up/email", { name: "QA Compte", ...account }), 200);
   const budget = { ...demoBudget(new Date().toISOString().slice(0, 10)), name: "QA Compte" };
   assert.equal(await api(page, "/api/budget", "PUT", { budget, revision: 0 }), 200);
   assert.equal(await api(page, "/api/auth/sign-out", "POST", {}), 200);
   // One refused attempt, then the real sign-in on the iPhone and a second one on a Mac.
-  assert.notEqual(await api(page, "/api/auth/sign-in/email", "POST", { email: account.email, password: "pas le bon mot de passe" }), 200);
+  assert.notEqual(await authApi(page, "/api/auth/sign-in/email", { email: account.email, password: "pas le bon mot de passe" }), 200);
+  await pause();
   await page.getByLabel("Adresse e-mail").fill(account.email);
   await page.getByLabel("Mot de passe", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Me connecter", exact: true }).click();
   await waitForWallet(page);
   await other.goto(`${origin}/sign-in`);
-  assert.equal(await api(other, "/api/auth/sign-in/email", "POST", account), 200);
+  assert.equal(await authApi(other, "/api/auth/sign-in/email", account), 200);
   assert.equal(await api(other, "/api/budget"), 200);
 
   // 1 — leaving the screen hides the amounts; coming back shows them again.
@@ -127,7 +137,7 @@ try {
   await page.getByRole("heading", { name: "Votre compte est supprimé" }).waitFor();
   assert.deepEqual(await axe(page), []);
   assert.equal(await api(page, "/api/budget"), 401);
-  assert.notEqual(await api(page, "/api/auth/sign-in/email", "POST", account), 200, "The account no longer exists.");
+  assert.equal(await authApi(page, "/api/auth/sign-in/email", account), 401, "The account no longer exists.");
   console.log("PASS: privacy shade, devices, history, leaked password, account deletion");
 } finally {
   await browser.close();
