@@ -49,6 +49,8 @@ try {
     });
     await page.goto(origin);
     await waitForWallet(page);
+    // The server rendered today's date: wait until the page has redrawn itself on the 3rd, or a tap made meanwhile is
+    // lost in that redraw (seen on slower CI machines).
     const dialog = page.getByRole("dialog");
     const add = async (amount, label, date) => {
       await openOperationComposer(page);
@@ -60,12 +62,18 @@ try {
       await dialog.waitFor({ state: "hidden" });
     };
     // The demo account opens on the 1st of this month: move it back so the two months before can hold expenses.
-    if (mobile) {
-      await page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("button", { name: "Accueil" }).click();
-      await page.locator(".home-tile-accounts").click();
-    } else
-      await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("button", { name: /^Mes comptes/ }).click();
-    await page.getByRole("button", { name: "Modifier Compte du quotidien", exact: true }).click();
+    // The browser's date (the 3rd) differs from the server's, so the page redraws itself once after loading; a tap made
+    // during that redraw is lost on a slow machine. Tap again, as a person would, until the accounts show.
+    const editAccount = page.getByRole("button", { name: "Modifier Compte du quotidien", exact: true });
+    for (let tries = 0; tries < 5 && !(await editAccount.isVisible()); tries++) {
+      if (mobile) {
+        await page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("button", { name: "Accueil" }).click();
+        await page.locator(".home-tile-accounts").click();
+      } else
+        await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("button", { name: /^Mes comptes/ }).click();
+      await editAccount.waitFor({ timeout: 4000 }).catch(() => {});
+    }
+    await editAccount.click();
     await page.locator('input[name="date"]').fill(iso(new Date(now.getFullYear(), now.getMonth() - 3, 1, 12)));
     await page.getByRole("button", { name: "Enregistrer le compte", exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
