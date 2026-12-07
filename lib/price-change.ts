@@ -1,3 +1,4 @@
+import { perYear } from "./rhythm.ts";
 import { daysBetween, occurrences, shiftDate, type Budget, type PriceStep, type Rule, type Transaction } from "./budget.ts";
 import { shareWord } from "./budget-checks.ts";
 
@@ -17,7 +18,6 @@ export type PriceChange = {
 };
 
 const LOOK_BACK = 45;
-const perYear = (rule: Rule) => (rule.frequency === "weekly" ? 52 : rule.frequency === "yearly" ? 1 : 12);
 /** At least 50 centimes: a rounding or a currency change is not a new price. */
 const MIN_CHANGE = 50;
 

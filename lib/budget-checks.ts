@@ -54,6 +54,7 @@ export function duplicateRules(b: Budget): DuplicateRules[] {
         (a.toAccountId ?? "") === (c.toAccountId ?? "") &&
         a.amount > 0 === c.amount > 0 &&
         a.frequency === c.frequency &&
+        (a.interval ?? 1) === (c.interval ?? 1) &&
         close(a.amount, c.amount, 0.1) &&
         shareWord(a.bankLabel ?? a.label, c.bankLabel ?? c.label) &&
         shareWord(a.label, c.label)

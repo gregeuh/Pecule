@@ -108,6 +108,7 @@ const rule = z
     startDate: date,
     endDate: z.union([date, z.literal("")]),
     frequency: z.enum(["monthly", "weekly", "yearly"]),
+    interval: z.number().int().min(1).max(52).optional(),
     timing: z.enum(["date", "last-business-day"]),
     day: z.number().int().min(1).max(31),
     active: z.boolean(),

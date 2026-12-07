@@ -1,4 +1,5 @@
 "use client";
+import { rhythmLabel } from "../lib/rhythm";
 import { useState } from "react";
 import { Check, ChevronRight, Copy, Pencil, Repeat2 } from "lucide-react";
 import { classifySuggestion } from "../lib/category-rules";
@@ -102,7 +103,7 @@ export default function OperationSummary({
         {linked && (
           <button type="button" className="ios-row" disabled={busy} onClick={() => onRule({ item: linked })}>
             <span className="ios-label">Récurrence</span>
-            <span className="ios-value">{linked.label}</span>
+            <span className="ios-value">{rhythmLabel(linked)}</span>
             <ChevronRight size={17} aria-hidden="true" />
           </button>
         )}
@@ -151,7 +152,9 @@ export default function OperationSummary({
 
       <BankLinkDetails transaction={item} />
       {item.ruleId && (
-        <p className="field-hint">Une modification concerne uniquement cette échéance. La récurrence reste inchangée.</p>
+        <p className="field-hint">
+          Une modification concerne uniquement cette échéance. La récurrence reste inchangée.
+        </p>
       )}
 
       <div className="ios-plate">
@@ -188,7 +191,9 @@ function isDismissed(key: string, category: string) {
 }
 function dismiss(key: string, category: string) {
   try {
-    const list = (JSON.parse(localStorage.getItem(DISMISSED) ?? "[]") as string[]).filter((k) => k !== `${key}|${category}`);
+    const list = (JSON.parse(localStorage.getItem(DISMISSED) ?? "[]") as string[]).filter(
+      (k) => k !== `${key}|${category}`,
+    );
     localStorage.setItem(DISMISSED, JSON.stringify([...list, `${key}|${category}`].slice(-100)));
   } catch {}
 }

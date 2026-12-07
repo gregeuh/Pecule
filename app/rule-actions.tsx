@@ -1,4 +1,5 @@
 "use client";
+import { periodLabel } from "../lib/rhythm";
 import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import { futureTransactions, shiftDate, type Budget, type Rule } from "../lib/budget";
 import { ruleWhen } from "./recurring-item";
@@ -29,7 +30,7 @@ export default function RuleActions({
     shiftDate(today, 1),
     shiftDate(today, 370),
   )[0];
-  const rhythm = r.frequency === "weekly" ? "semaine" : r.frequency === "yearly" ? "an" : "mois";
+  const rhythm = periodLabel(r);
   return (
     <div className="rule-actions-sheet">
       <p className="rule-actions-summary">

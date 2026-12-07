@@ -48,6 +48,8 @@ export type Rule = {
   startDate: string;
   endDate: string;
   frequency: "monthly" | "weekly" | "yearly";
+  /** Every `interval` weeks, months or years: 4 for « toutes les 4 semaines ». Absent means 1. */
+  interval?: number;
   timing: "date" | "last-business-day";
   day: number;
   active: boolean;
@@ -203,16 +205,22 @@ export function occurrences(rule: Rule, from: string, to: string): Transaction[]
     end = rule.endDate && rule.endDate < to ? rule.endDate : to;
   if (start > end) return [];
   const dates: string[] = [];
+  const every = Math.min(52, Math.max(1, Math.round(rule.interval ?? 1)));
   if (rule.frequency === "weekly") {
-    const offset = Math.max(0, Math.ceil(daysBetween(rule.startDate, start) / 7));
-    for (let s = shiftDate(rule.startDate, offset * 7); s <= end; s = shiftDate(s, 7)) dates.push(s);
+    const step = 7 * every,
+      offset = Math.max(0, Math.ceil(daysBetween(rule.startDate, start) / step));
+    for (let s = shiftDate(rule.startDate, offset * step); s <= end; s = shiftDate(s, step)) dates.push(s);
   } else {
     const sd = parseDate(rule.startDate),
       ed = parseDate(end),
-      fd = parseDate(start);
+      fd = parseDate(start),
+      first = sd.getFullYear() * 12 + sd.getMonth(),
+      // Months between two payments: every 3 months, every 2 years (24).
+      gap = rule.frequency === "yearly" ? 12 * every : every;
     for (let y = fd.getFullYear(); y <= ed.getFullYear(); y++)
       for (let mo = 0; mo < 12; mo++) {
-        if (rule.frequency === "yearly" && mo !== sd.getMonth()) continue;
+        const k = y * 12 + mo - first;
+        if (k < 0 || k % gap !== 0) continue;
         const s =
           rule.timing === "last-business-day"
             ? lastBusinessDay(y, mo, rule.holidays)

@@ -14,6 +14,7 @@ const labels: Record<string, string> = {
   startDate: "Début",
   endDate: "Fin",
   frequency: "Fréquence",
+  interval: "Intervalle",
   timing: "Règle de date",
   day: "Jour",
   active: "Active",

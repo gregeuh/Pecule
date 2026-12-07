@@ -1,4 +1,5 @@
 import { dateISO, parseDate, type Budget, type Rule, type Transaction } from "./budget.ts";
+import { intervalOf, nextAfter, type Rhythm } from "./rhythm.ts";
 
 /** Build the next monthly payment from the recorded operation, never backfill it. */
 export function transactionRecurrence(
@@ -67,5 +68,41 @@ export function convertTransactionToRecurring(
     transactions: budget.transactions.map((transaction) =>
       transaction.id === source.id ? { ...transaction, ruleId: rule.id } : transaction,
     ),
+  };
+}
+
+/**
+ * The recurrence a new operation starts when « Répéter » is chosen: same name, amount, account and category, from the
+ * next payment after it (never on or before today), so the recorded operation is not counted twice.
+ */
+export function recurrenceFromNewOperation(
+  transaction: Transaction,
+  rhythm: Rhythm,
+  budget: Budget,
+  today: string,
+  id: string,
+): Rule | null {
+  if (transaction.transferId || transaction.goalId || transaction.amount === 0) return null;
+  const startDate = nextAfter(transaction.date, rhythm, today);
+  if (!startDate || startDate > "2100-12-31") return null;
+  const interval = intervalOf(rhythm);
+  return {
+    id,
+    label: transaction.label,
+    ...(transaction.bankLabel ? { bankLabel: transaction.bankLabel } : {}),
+    amount: transaction.amount,
+    accountId: transaction.accountId,
+    category: transaction.category,
+    startDate,
+    endDate: "",
+    frequency: rhythm.frequency,
+    ...(interval > 1 ? { interval } : {}),
+    timing: "date",
+    day: parseDate(transaction.date).getDate(),
+    active: true,
+    holidays: budget.settings.holidayCalendar,
+    excludedDates: [],
+    ...(transaction.merchantId ? { merchantId: transaction.merchantId } : {}),
+    ...(transaction.customIconUrl ? { customIconUrl: transaction.customIconUrl } : {}),
   };
 }

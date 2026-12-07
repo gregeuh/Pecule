@@ -11,6 +11,7 @@ import OperationSuggestions from "./operation-suggestions";
 import QuickPhrase from "./quick-phrase";
 import OperationBalancePreview from "./operation-balance-preview";
 import FormOptions from "./form-options";
+import RepeatPicker from "./repeat-picker";
 import SubmitButton from "./submit-button";
 import MerchantFields, { MerchantIcon } from "./merchant-fields";
 import CategoryIcon from "./category-icon";
@@ -80,6 +81,7 @@ export default function QuickOperationForm(p: Props) {
           <input name="date" type="date" min="2000-01-01" max="2100-12-31" defaultValue={p.date} required />
         </FormField>
       </div>
+      <RepeatPicker allowNone today={p.today} disabled={p.offline} />
       <OperationBalancePreview
         budget={p.budget}
         today={p.today}
