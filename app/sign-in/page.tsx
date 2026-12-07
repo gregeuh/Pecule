@@ -1,9 +1,29 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { authClient } from "../../lib/auth-client";
 import { useOAuthError } from "../browser-preferences";
+import {
+  biometryName,
+  conditionalSignInAvailable,
+  faceIdOnDevice,
+  forgetHidden,
+  markFaceIdOffered,
+  markPasswordSignIn,
+  rememberFaceIdOnDevice,
+  signInError,
+} from "../face-id";
+import { FaceIdIcon } from "../face-id-ui";
+
+const noSubscription = () => () => {};
+const home = () => window.location.assign(new URL("/", window.location.origin).href);
+function passkeyDone() {
+  rememberFaceIdOnDevice(true);
+  markFaceIdOffered();
+  forgetHidden();
+  home();
+}
 
 export default function SignIn() {
   const [google, setGoogle] = useState(false);
@@ -27,6 +47,23 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useOAuthError();
+  const faceId = useSyncExternalStore(
+    noSubscription,
+    () => (faceIdOnDevice() ? biometryName() : ""),
+    () => "",
+  );
+  useEffect(() => {
+    // iPhone also offers the key above the keyboard when the e-mail field is touched.
+    let active = true;
+    void conditionalSignInAvailable().then(async (available) => {
+      if (!available || !active) return;
+      const result = await authClient.signIn.passkey({ autoFill: true }).catch(() => null);
+      if (active && result && !result.error) passkeyDone();
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const errorRef = useRef<HTMLDivElement>(null);
   function fail(message: string) {
     setError(message);
@@ -66,7 +103,9 @@ export default function SignIn() {
         );
         return;
       }
-      window.location.assign(new URL("/", window.location.origin).href);
+      markPasswordSignIn();
+      forgetHidden();
+      home();
     } catch {
       fail("Impossible de joindre Pécule. Vérifiez votre connexion puis réessayez.");
     } finally {
@@ -86,8 +125,34 @@ export default function SignIn() {
         <p>
           {signup
             ? "Créez votre compte pour retrouver votre budget sur tous vos appareils."
-            : "Connectez-vous avec votre adresse e-mail."}
+            : faceId
+              ? `Connectez-vous avec ${faceId} ou votre mot de passe.`
+              : "Connectez-vous avec votre adresse e-mail."}
         </p>
+        {faceId && !signup && (
+          <>
+            <button
+              type="button"
+              className="primary full-width auth-face-id"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                const result = await authClient.signIn.passkey().catch(() => null);
+                if (result && !result.error) return passkeyDone();
+                setBusy(false);
+                const message = signInError(result?.error ?? { status: 500 });
+                if (message) fail(message);
+              }}
+            >
+              <FaceIdIcon />
+              Se connecter avec {faceId}
+            </button>
+            <p className="auth-divider">
+              <span>ou avec votre mot de passe</span>
+            </p>
+          </>
+        )}
         {google && (
           <button
             type="button"
@@ -125,7 +190,14 @@ export default function SignIn() {
           )}
           <label className="field">
             <span>Adresse e-mail</span>
-            <input name="email" type="email" autoComplete="email" required maxLength={254} disabled={busy} />
+            <input
+              name="email"
+              type="email"
+              autoComplete={signup ? "email" : "username webauthn"}
+              required
+              maxLength={254}
+              disabled={busy}
+            />
           </label>
           <label className="field">
             <span>Mot de passe</span>
@@ -163,7 +235,7 @@ export default function SignIn() {
               </div>
             )}
           </div>
-          <button className="primary full-width" type="submit" disabled={busy}>
+          <button className={`${faceId && !signup ? "secondary" : "primary"} full-width`} type="submit" disabled={busy}>
             {busy ? "Connexion en cours…" : signup ? "Créer mon compte" : "Me connecter"}
           </button>
         </form>

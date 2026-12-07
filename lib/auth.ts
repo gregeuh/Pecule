@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { passkey } from "@better-auth/passkey";
 import { getMigrations } from "better-auth/db/migration";
 import { getPool, tablePrefix } from "./postgres";
 import { budgetVersionsSchema } from "./budget-storage";
@@ -45,8 +46,21 @@ function createAuth() {
     verification: { modelName: `${tablePrefix}verification` },
     rateLimit: { enabled: true, storage: "database", modelName: `${tablePrefix}rate_limit` },
     advanced: { cookiePrefix: tablePrefix },
-    plugins: [nextCookies()],
+    plugins: [
+      passkey({
+        rpName: "Pécule",
+        ...previewRelyingParty(),
+        authenticatorSelection: { residentKey: "required", userVerification: "required" },
+        schema: { passkey: { modelName: `${tablePrefix}passkey` } },
+      }),
+      nextCookies(),
+    ],
   });
+}
+/** Previews have no fixed base URL: Face ID keys belong to the branch address. */
+function previewRelyingParty() {
+  const host = process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_BRANCH_URL : undefined;
+  return host ? { rpID: host, origin: `https://${host}` } : {};
 }
 let ready: Promise<void> | undefined;
 export function ensureDatabase() {

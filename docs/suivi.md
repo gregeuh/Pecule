@@ -74,13 +74,22 @@ Dernière mise à jour : 5 décembre 2026.
   - Au passage : dans la fiche d’ajout et les saisies en attente, les montants préremplis s’écrivent à la française (« 24,90 », `textAmount`), ce qui vaut aussi pour « Dupliquer ». Les champs `type="number"` (solde d’un compte, objectifs) gardent le point (`inputAmount`) : ils refusent la virgule.
   - Tests `tests/purchase-sim.test.mjs`, `npm run test:e2e:simulateur` (CI).
 
-## En cours
-
-- PR « Ça a augmenté » (branche `hausses`), maquette 8 de https://claude.ai/artifact/ALcpnHSHXDR5NvgbzJuGws :
+- PR 69 : « Ça a augmenté », maquette 8 de https://claude.ai/artifact/ALcpnHSHXDR5NvgbzJuGws :
   - `lib/price-change.ts` (`priceChanges`) : pour chaque récurrence de dépense active (hors virements), les vrais paiements des 400 derniers jours (liés à la récurrence, ou avec un mot du nom à 5 jours d’une de ses dates ; jamais les dates comptées par Pécule `r:`). Si le dernier, de moins de 45 jours, diffère du montant de la récurrence d’au moins 50 centimes (entre la moitié et le double), c’est un nouveau prix. Ignoré si le montant varie tout le temps (plus de 2 montants sur les 6 paiements d’avant) ou si le paiement d’avant était déjà au nouveau prix.
   - Accueil (bloc « conseils ») : carte « Forfait mobile a augmenté » (ou « a baissé ») avec Avant, Maintenant, Sur un an, et « Ce prix tenait depuis … ». « Mettre à jour la récurrence » change le prix des prochaines dates (`acceptPriceChange`) ; « Me le rappeler dans une semaine » est gardé sur l’appareil (`pecule-price-later`) ; « Ce n’est pas le même prélèvement » ne revient plus (`dismissedChecks`, clé `price:<récurrence>:<opération>`).
   - Chaque changement de montant d’une récurrence (par la carte ou en la modifiant à la main) est gardé dans `rule.priceHistory` (nouveau champ facultatif, validé). Récurrences : « Hausses de l’année » liste les 12 derniers mois avec le coût sur un an ; un toucher ouvre la récurrence.
   - Tests `tests/price-change.test.mjs`, `npm run test:e2e:hausses` (CI).
+
+## En cours
+
+- PR « Face ID » (branche `face-id`), maquettes https://claude.ai/artifact/HD8o9KFrJWSadQWphfYpWC :
+  - Clés d’accès (passkeys) avec `@better-auth/passkey` 1.7.28 (version alignée sur better-auth 1.7.28). Table `<préfixe>passkey` créée au démarrage comme les autres. La clé appartient au domaine : `pecule-budget.vercel.app` en production, l’adresse de branche (`VERCEL_BRANCH_URL`) sur les aperçus. Face ID obligatoire à chaque usage (`userVerification: "required"`).
+  - A Connexion : « Se connecter avec Face ID » seulement sur un appareil où Face ID a servi (`pecule-passkey-device`) ; sinon l’iPhone propose la clé au-dessus du clavier dans le champ e-mail (`autocomplete="username webauthn"`).
+  - B Après une connexion par mot de passe, une seule fois par appareil (`pecule-faceid-offered`), si l’appareil a Face ID / Touch ID et que le compte n’a aucune clé : « La prochaine fois, entrez avec Face ID ? ». La clé est nommée d’après l’appareil (« iPhone · Face ID »).
+  - C Réglages › Sécurité (comptes connectés seulement) : les clés (retirer, ajouter), « Redemander Face ID au retour » (désactivé par défaut, délai Toujours / 5 min / 15 min / 1 h, gardé sur l’appareil `pecule-lock`) et « Changer le mot de passe » (déconnecte les autres appareils).
+  - D Verrou : au retour après le délai, « Pécule est verrouillé » cache tout (le reste de la page devient `inert`) ; « Déverrouiller avec Face ID » ou « Utiliser le mot de passe » (déconnexion).
+  - Code : `lib/face-id.ts` (règles sans navigateur), `app/face-id.ts` (appareil, stockage, activation), `app/face-id-ui.tsx` (fenêtre, Réglages, verrou).
+  - Tests `tests/face-id.test.mjs` ; `npm run test:e2e:face-id` avec un compte jetable et le Face ID simulé de Chrome, dans un job CI dédié `face-id` avec sa propre base Postgres (le job `interface` n’a pas de base).
 
 ## Pas encore construit
 

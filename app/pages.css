@@ -445,3 +445,36 @@
 :root .app-shell .price-history-list b[data-tone="up"] { color: var(--caution-ink); }
 :root .app-shell .price-history-list b[data-tone="down"] { color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
 :root .app-shell .price-history-list svg { flex: none; color: var(--muted); }
+
+/* Face ID: sign-in button, the offer sheet, Réglages › Sécurité, the lock on return. */
+:root .auth-face-id { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; font-size: var(--text-row); }
+:root .auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--muted); font-size: var(--text-small); }
+:root .auth-divider::before, :root .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+:root .face-id-badge { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: color-mix(in srgb, var(--blue) 9%, var(--card)); color: var(--blue); flex: none; }
+:root .face-id-offer { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+:root .face-id-offer > p { margin: 0; color: var(--muted); font-size: var(--text-body); line-height: 1.5; }
+:root .face-id-offer > p.form-error { color: var(--error-ink); }
+:root .face-id-offer > small { color: var(--muted); font-size: var(--text-small); }
+:root .app-shell .security-key-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--blue) 9%, var(--card)); color: var(--blue); flex: none; }
+:root .app-shell .security-remove { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface-inset); color: var(--danger); font: inherit; font-size: var(--text-small); font-weight: 600; cursor: pointer; }
+:root .app-shell .security-add .ios-label { color: var(--blue); font-weight: 600; }
+:root .app-shell .security-error { margin: -8px 4px 16px; }
+:root .app-shell .security-password { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+:root .app-shell .security-password .field { margin: 0; }
+:root .app-shell .security-password .field small { color: var(--muted); font-size: var(--text-caption); }
+:root .app-shell .security-password-actions { display: flex; gap: 10px; justify-content: flex-end; }
+:root .app-shell .security-password-actions > button { min-height: 44px; padding: 0 18px; }
+:root .app-lock { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); background: var(--bg); color: var(--ink); overflow-y: auto; }
+:root .app-lock-brand { font-family: var(--font-brand, inherit); font-size: 27px; font-weight: 900; color: var(--blue); letter-spacing: -.02em; }
+:root .app-lock-body { margin: auto auto 0; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+:root .app-lock-body .face-id-badge { background: var(--card); }
+:root .app-lock-body h1 { margin: 0; font-size: var(--text-title); }
+:root .app-lock-body > p { margin: 0; color: var(--muted); font-size: var(--text-body); line-height: 1.45; }
+:root .app-lock-body > p.form-error { color: var(--error-ink); }
+:root .app-lock-body > button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; font-size: var(--text-row); }
+@media (min-width: 760px) { :root .app-lock-body { margin: auto; } }
+:root .app-lock-preview { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-l); background: var(--card); }
+:root .app-lock-preview span { font-size: var(--text-small); font-weight: 600; color: var(--muted); }
+:root .app-lock-preview strong { font-size: 38px; letter-spacing: .08em; color: var(--muted); }
+:root .app-lock-preview i { height: 6px; border-radius: 3px; background: var(--surface-inset); }
+:root .app-lock-password { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--blue); font-size: var(--text-body); font-weight: 600; text-decoration: none; }

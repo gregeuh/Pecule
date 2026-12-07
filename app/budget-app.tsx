@@ -115,6 +115,9 @@ import { postponeExpense, recordPaydaySavings } from "../lib/month-assist";
 import { recordBridgeRepay, recordSavingsBridge } from "../lib/savings-bridge";
 import SavingsBridgeSheet from "./savings-bridge-sheet";
 import PurchaseSheet from "./purchase-sheet";
+import { AppLock, FaceIdOffer } from "./face-id-ui";
+import { faceIdOffered, platformBiometricsAvailable, takePasswordSignIn } from "./face-id";
+import { authClient } from "../lib/auth-client";
 import MonthReviewSheet from "./month-review-sheet";
 import { monthReview } from "../lib/month-review";
 import RecurringPage from "./recurring-page";
@@ -203,6 +206,7 @@ const modalTitles: Record<
   "savings-setup": "Ranger dans le livret",
   "savings-bridge": "Combler le mois",
   purchase: "Et si j’achète… ?",
+  "face-id": "La prochaine fois, entrez avec Face ID ?",
   "month-review": "Bilan",
   actions: "Ajouter",
   transfer: "Enregistrer un virement",
@@ -662,6 +666,19 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     }
     setModal(value);
   };
+  // Right after a password sign-in, offer Face ID once on a device that has it.
+  const faceIdChecked = useRef(false);
+  useEffect(() => {
+    if (faceIdChecked.current || !loaded || demo || !hasBudget || !user?.id || modal) return;
+    faceIdChecked.current = true;
+    if (!takePasswordSignIn() || faceIdOffered()) return;
+    void (async () => {
+      if (!(await platformBiometricsAvailable())) return;
+      const keys = await authClient.passkey.listUserPasskeys().catch(() => null);
+      if (keys && !keys.error && !keys.data?.length) open({ type: "face-id" });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, demo, hasBudget, user?.id, modal]);
   const captureAction = useEffectEvent((action: "add" | "review" | "income" | "search") => {
     if (action === "review") open({ type: "review" });
     else if (action === "search") open({ type: "search" });
@@ -1545,6 +1562,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         data-depth-preview={previewOpen || undefined}
       >
         <LaunchTransition fromBoot={launchFromBoot} />
+        <AppLock userId={!demo && user?.id ? user.id : null} />
         <aside aria-label="Navigation et espace personnel" className="sidebar" inert={!!modal}>
           <Link
             className="brand"
@@ -2527,6 +2545,14 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                         setModal(null);
                     }}
                     onDelete={() => remove("rule", actionRule.id)}
+                  />
+                )}
+                {modal.type === "face-id" && (
+                  <FaceIdOffer
+                    onDone={(message) => {
+                      setModal(null);
+                      if (message) setToast(message, true);
+                    }}
                   />
                 )}
                 {modal.type === "purchase" && (
