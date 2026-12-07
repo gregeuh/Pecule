@@ -113,9 +113,9 @@ try {
   await page.getByRole("button", { name: "Retour à Sécurité" }).click();
   if (leakCheck) {
     await page.getByRole("button", { name: "Changer le mot de passe" }).click();
-    await page.getByLabel("Mot de passe actuel").fill(account.password);
-    await page.getByLabel("Nouveau mot de passe").fill("password123456");
-    await page.getByLabel("Confirmer le nouveau mot de passe").fill("password123456");
+    await page.getByLabel("Mot de passe actuel", { exact: true }).fill(account.password);
+    await page.getByLabel(/^Nouveau mot de passe/).fill("password123456");
+    await page.getByLabel("Confirmer le nouveau mot de passe", { exact: true }).fill("password123456");
     await page.getByRole("button", { name: "Changer", exact: true }).click();
     await page.getByText(/Ce mot de passe circule déjà/).waitFor();
     await page.screenshot({ path: `${output}/pirate.png`, fullPage: true });
