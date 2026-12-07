@@ -1,4 +1,5 @@
 "use client";
+import { rhythmLabel } from "../lib/rhythm";
 import { useState } from "react";
 import { recurringSuggestions, type RecurringSuggestion } from "../lib/recurring-suggestions";
 import { money, shortDate, type Budget } from "../lib/budget";
@@ -30,11 +31,7 @@ export default function RecurringSuggestions({
               <strong>{item.rule.label}</strong>
               <small>
                 {item.count} paiements ·{" "}
-                {item.rule.frequency === "weekly"
-                  ? "Chaque semaine"
-                  : item.rule.frequency === "monthly"
-                    ? "Chaque mois"
-                    : "Chaque année"}{" "}
+                {rhythmLabel(item.rule)}{" "}
                 · {hidden ? "•••• €" : money(-item.rule.amount)} ·{" "}
                 {budget.accounts.find((a) => a.id === item.rule.accountId)?.name}
               </small>

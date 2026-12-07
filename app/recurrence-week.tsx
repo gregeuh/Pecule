@@ -1,4 +1,5 @@
 "use client";
+import { rhythmLabel } from "../lib/rhythm";
 import { useId, useState } from "react";
 import { ArrowRight, ChevronDown, Plus } from "lucide-react";
 import { parseDate, shiftDate, shortDate, type Budget, type Transaction } from "../lib/budget";
@@ -23,8 +24,8 @@ const weekday = (date: string, style: "short" | "long") =>
 
 /** "Tous les mois", "Chaque semaine" or "Chaque année", from the recurrence behind an occurrence. */
 export function rhythm(budget: Budget, t: Transaction) {
-  const f = budget.rules.find((r) => r.id === t.ruleId)?.frequency;
-  return f === "weekly" ? "Chaque semaine" : f === "yearly" ? "Chaque année" : "Tous les mois";
+  const rule = budget.rules.find((r) => r.id === t.ruleId);
+  return rule ? rhythmLabel(rule) : "Chaque mois";
 }
 
 export function dayName(date: string, today: string) {

@@ -1,4 +1,5 @@
 "use client";
+import { rhythmLabel } from "../lib/rhythm";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ChevronRight, Clock, Search, X } from "lucide-react";
 import { money, shortDate, type Account, type Budget, type Goal, type Rule, type Transaction } from "../lib/budget";
@@ -233,11 +234,7 @@ export default function GlobalSearch({
                   <span>
                     <strong>{r.label}</strong>
                     <small>
-                      {r.frequency === "weekly"
-                        ? "Chaque semaine"
-                        : r.frequency === "yearly"
-                          ? "Chaque année"
-                          : "Chaque mois"}
+                      {rhythmLabel(r)}
                       {r.active ? "" : " · en pause"} · {accountName(r.accountId)}
                     </small>
                   </span>

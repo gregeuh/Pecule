@@ -9,6 +9,7 @@ import FormOptions from "./form-options";
 import FormSection from "./form-section";
 import { ErrorMessage } from "./interface-feedback";
 import MerchantFields from "./merchant-fields";
+import RepeatPicker from "./repeat-picker";
 import { FormField, ValidatedForm } from "./validated-form";
 
 export type RuleEditorProps = {
@@ -153,14 +154,8 @@ export default function RuleEditor({
             </div>
           </FormSection>
           <FormSection title="Le rythme">
+            <RepeatPicker legend="Fréquence" initial={ruleDraft} />
             <div className="form-grid">
-              <FormField label="Fréquence">
-                <select name="frequency" defaultValue={ruleDraft?.frequency ?? "monthly"}>
-                  <option value="monthly">Chaque mois</option>
-                  <option value="weekly">Chaque semaine</option>
-                  <option value="yearly">Chaque année</option>
-                </select>
-              </FormField>
               <FormField label="Règle de date">
                 <select name="timing" defaultValue={ruleDraft?.timing ?? "date"}>
                   <option value="date">Jour fixe</option>
@@ -209,9 +204,9 @@ export default function RuleEditor({
                 <input name="end" type="date" min="2000-01-01" max="2100-12-31" defaultValue={ruleDraft?.endDate} />
               </FormField>
               <p className="field-hint">
-                Chaque semaine : le jour de la date de début est utilisé. Chaque année : le mois de début est utilisé.
-                Les autres règles de date concernent les fréquences mensuelles et annuelles. Les opérations passées
-                restent conservées après une modification.
+                Semaines : le jour de la date de début est utilisé. Années : le mois de début est utilisé. Tous les 2 ou
+                3 mois : à compter du mois de début. Les autres règles de date concernent les fréquences mensuelles et
+                annuelles. Les opérations passées restent conservées après une modification.
               </p>
             </FormOptions>
           </FormSection>

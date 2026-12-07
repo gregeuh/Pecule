@@ -1,4 +1,5 @@
 "use client";
+import { intervalOf, rhythmLabel } from "../lib/rhythm";
 import { useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { shortDate, type Budget, type Rule } from "../lib/budget";
@@ -7,7 +8,13 @@ import { keepNotOnStatement, notOnStatement, removeNotOnStatement } from "../lib
 /** « 27 nov. » already ends a sentence; « 2 mai » needs its full stop. */
 const dot = (text: string) => (text.endsWith(".") ? text : `${text}.`);
 const rhythm = (r: Rule) =>
-  r.frequency === "weekly" ? "hebdomadaire" : r.frequency === "yearly" ? "annuelle" : "mensuelle";
+  intervalOf(r) > 1
+    ? `qui revient ${rhythmLabel(r).toLowerCase()}`
+    : r.frequency === "weekly"
+      ? "hebdomadaire"
+      : r.frequency === "yearly"
+        ? "annuelle"
+        : "mensuelle";
 
 /**
  * « Pas sur votre relevé »: operations Pécule added from a recurrence on days the statement covers, that the bank

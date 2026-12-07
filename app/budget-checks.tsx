@@ -1,4 +1,5 @@
 "use client";
+import { intervalOf, rhythmLabel } from "../lib/rhythm";
 import { useId, useState, type ReactNode } from "react";
 import FoldButton from "./fold-button";
 import { useCollapsed } from "./use-collapsed";
@@ -28,13 +29,11 @@ type Props = {
 };
 
 const rhythm = (r: Rule) =>
-  r.frequency === "weekly"
-    ? "Chaque semaine"
-    : r.frequency === "yearly"
-      ? "Chaque année"
-      : r.timing === "last-business-day"
-        ? "Le dernier jour ouvré du mois"
-        : `Le ${r.day} de chaque mois`;
+  r.frequency !== "monthly" || intervalOf(r) > 1
+    ? rhythmLabel(r)
+    : r.timing === "last-business-day"
+      ? "Le dernier jour ouvré du mois"
+      : `Le ${r.day} de chaque mois`;
 
 /**
  * Things that make « ce qu’il vous reste » wrong: two recurrences for one payment, or a planned payment counted

@@ -101,7 +101,11 @@ Dernière mise à jour : 5 décembre 2026.
 
 ## En cours
 
-- Rien.
+- PR « Répéter depuis l’ajout » (branche `repeter`), maquettes https://claude.ai/artifact/35N9cJEYBmjGxdd5bWFAGk :
+  - Ajouter une opération : groupe « Répéter » sous le compte et la date (Non par défaut, Chaque semaine, Toutes les 4 semaines, Chaque mois, Tous les 3 mois, Chaque année, Autre… « Tous les N semaines / mois / ans », N de 1 à 52). La carte indique le rythme et la prochaine échéance. À l’enregistrement, l’opération est gardée et une récurrence part de l’échéance suivante (jamais aujourd’hui ou avant), liée à l’opération : pas de doublon. Message « Elle revient toutes les 4 semaines, prochaine le 4 janvier. ». Désactivé hors ligne.
+  - Récurrences : nouveau champ facultatif `interval` (absent = 1), compris par le calcul des échéances (`occurrences`), la validation, les doublons et les montants sur un an (toutes les 4 semaines = 13 fois). Le formulaire « Récurrence » utilise le même sélecteur (`app/repeat-picker.tsx`) à la place du menu Fréquence. Libellés partagés dans `lib/rhythm.ts`.
+  - La fiche d’une opération liée affiche son rythme (« Récurrence · Toutes les 4 semaines »).
+  - Tests `tests/repeat.test.mjs` ; `npm run test:e2e:repeter` dans le job CI `interface`.
 
 ## Pas encore construit
 

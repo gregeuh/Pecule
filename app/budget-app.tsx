@@ -69,7 +69,13 @@ import {
   type Rule,
   type Transaction,
 } from "../lib/budget";
-import { transactionRecurrence, convertTransactionToRecurring } from "../lib/transaction-recurrence";
+import {
+  transactionRecurrence,
+  convertTransactionToRecurring,
+  recurrenceFromNewOperation,
+} from "../lib/transaction-recurrence";
+import { intervalOf, rhythmLabel } from "../lib/rhythm";
+import { repeatFromForm, whenNext } from "./repeat-picker";
 import { reserveLines } from "../lib/budget-presentation";
 import { getAvailableSignal } from "../lib/available-signal";
 import { pendingCaptureIntent } from "../lib/offline-reconcile";
@@ -1273,6 +1279,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       success = await save(next);
     }
     if (modal.type === "transaction") {
+      let repeatMessage: string | undefined;
       const n = amount("amount");
       if (n === null || n <= 0) {
         setError("Le montant doit être supérieur à zéro.");
@@ -1313,6 +1320,18 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         setError(cause instanceof Error ? cause.message : "Impossible de mémoriser ce nom.");
         return;
       }
+      // « Répéter » on a new operation: it also starts a recurrence from its next payment.
+      const repeat = !modal.item ? repeatFromForm(f) : null;
+      const repeatRule = repeat ? recurrenceFromNewOperation(item, repeat, next, today, uid()) : null;
+      if (repeat && !repeatRule) {
+        setError("Cette opération ne peut pas être répétée à cette date.");
+        return;
+      }
+      if (repeatRule) {
+        next.rules = [...next.rules, repeatRule];
+        item.ruleId = repeatRule.id;
+        repeatMessage = `Opération enregistrée. Elle revient ${rhythmLabel(repeatRule).toLowerCase()}, prochaine le ${whenNext(repeatRule.startDate, today)}.`;
+      }
       next.transactions = editItem(next.transactions, item);
       next.settings.capture = { ...next.settings.capture, lastAccountId: item.accountId };
       if (f.get("saveFavorite")) {
@@ -1352,7 +1371,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
               returnToBalance: modal.returnToBalance,
             }
           : null;
-      success = await save(next);
+      success = await save(next, repeatMessage);
     }
     if (modal.type === "rule") {
       const n = amount("amount");
@@ -1373,6 +1392,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         setError("Choisissez deux comptes différents pour ce virement.");
         return;
       }
+      const rhythm = repeatFromForm(f) ?? { frequency: "monthly" as const };
       const item: Rule = {
         id: modal.item?.id ?? uid(),
         label: v("label"),
@@ -1383,7 +1403,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         category: v("category"),
         startDate: v("date"),
         endDate: v("end"),
-        frequency: v("frequency") as Rule["frequency"],
+        frequency: rhythm.frequency,
+        ...(intervalOf(rhythm) > 1 ? { interval: intervalOf(rhythm) } : {}),
         timing: v("timing") as Rule["timing"],
         day: Number(v("day")),
         active: modal.item?.active ?? true,
