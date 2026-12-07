@@ -89,10 +89,7 @@ Dernière mise à jour : 5 décembre 2026.
   - Code : `lib/face-id.ts` (règles sans navigateur), `app/face-id.ts` (appareil, stockage, activation), `app/face-id-ui.tsx` (fenêtre, Réglages, verrou).
   - Tests `tests/face-id.test.mjs` ; `npm run test:e2e:face-id` avec un compte jetable et le Face ID simulé de Chrome, dans un job CI dédié `face-id` avec sa propre base Postgres (le job `interface` n’a pas de base).
   - En production : clé liée à `pecule-budget.vercel.app`, Face ID obligatoire (vérifié après la fusion).
-
-## En cours
-
-- PR « Sécurité du compte » (branche `securite`), maquettes https://claude.ai/artifact/BEuUXLkHSHnxTMXNS6V8cN :
+- PR 71 : Sécurité du compte, maquettes https://claude.ai/artifact/BEuUXLkHSHnxTMXNS6V8cN :
   - 1 Montants cachés : dès que Pécule quitte l’écran (`visibilitychange`, `pagehide`), un voile flou « pécule. Montants cachés » couvre tout (`PrivacyShade`, attribut `data-away` posé sans attendre React), pour que la miniature du sélecteur d’apps ne montre aucun solde. Toujours actif.
   - 2 Réglages › Sécurité › Appareils connectés : les sessions Better Auth (`listSessions`), nommées d’après le navigateur (« Mac · Chrome », `lib/devices.ts`), « Déconnecter » une par une ou toutes les autres.
   - 3 Mon compte › Supprimer mon compte : ce qui sera effacé (chiffres du budget), « Télécharger mes données d’abord » (`/api/budget/export`), case à cocher, puis Face ID (nouvelle session fraîche) ou mot de passe. `deleteUser` de Better Auth ; `beforeDelete` efface budgets, versions, historique, clés Face ID et rappels (`deletePersonalData`). Arrivée sur `/compte-supprime`.
@@ -100,6 +97,11 @@ Dernière mise à jour : 5 décembre 2026.
   - 5 E-mail « Nouvelle connexion » : texte sans lien ni montant, envoyé par Resend quand un appareil (même libellé) n’a jamais servi. Réglage `securityEmails` sur le compte (champ ajouté au user Better Auth). Comme « Mot de passe oublié », il ne part que si `RESEND_API_KEY` et `AUTH_EMAIL_FROM` sont configurés : ce n’est pas le cas en production pour l’instant (l’interrupteur reste caché). Même chose pour l’e-mail de confirmation de suppression.
   - 6 Mot de passe déjà piraté : hook `before` sur création, changement et réinitialisation ; seuls les 5 premiers caractères du SHA-1 partent vers api.pwnedpasswords.com. Si le service ne répond pas, le mot de passe est accepté (pas de blocage).
   - Tests `tests/account-security.test.mjs` ; `npm run test:e2e:securite` (compte jetable, base locale) dans le job CI `face-id`.
+  - Après la fusion : déploiement Vercel réussi, `/compte-supprime` en ligne, `/api/security/sign-ins` refuse sans session (401), e2e en direct reglages, home et csp passent.
+
+## En cours
+
+- Rien.
 
 ## Pas encore construit
 
