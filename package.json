@@ -64,7 +64,8 @@
     "test:e2e:simulateur": "node tests/e2e/simulateur.mjs",
     "test:e2e:bilan": "node tests/e2e/bilan.mjs",
     "test:e2e:hausses": "node tests/e2e/hausses.mjs",
-    "test:e2e:face-id": "node tests/e2e/face-id.mjs"
+    "test:e2e:face-id": "node tests/e2e/face-id.mjs",
+    "test:e2e:securite": "node tests/e2e/securite.mjs"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.28",

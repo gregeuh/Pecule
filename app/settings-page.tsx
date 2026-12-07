@@ -39,6 +39,7 @@ import ReminderSettings from "./reminder-settings";
 import PastRecurrencesSetting from "./past-recurrences-setting";
 import ThemePicker, { usePalette } from "./theme-picker";
 import { SecuritySettings } from "./face-id-ui";
+import { DeleteAccountPage, DevicesPage, HistoryPage, SecurityEmailsToggle } from "./account-security-ui";
 import { RowIcon, SettingsChoice, SettingsGroup, SettingsRow, SettingsSubpage } from "./settings-list";
 import { downloadFile } from "./download-file";
 
@@ -47,6 +48,9 @@ export type SettingsView =
   | "list"
   | "account"
   | "security"
+  | "devices"
+  | "history"
+  | "delete-account"
   | "appearance"
   | "budget"
   | "categories"
@@ -200,7 +204,13 @@ export default function SettingsPage({
     onView(next);
     window.scrollTo({ top: 0 });
   };
-  const back = () => go(view === "categories" ? "budget" : "list");
+  const parent: Partial<Record<SettingsView, SettingsView>> = {
+    categories: "budget",
+    devices: "security",
+    history: "security",
+    "delete-account": "account",
+  };
+  const back = () => go(parent[view] ?? "list");
   const palette = usePalette();
   const limits = Object.keys(b.settings.categoryLimits ?? {}).length,
     rules = (b.settings.categoryRules ?? []).length;
@@ -242,7 +252,31 @@ export default function SettingsPage({
   if (view === "security" && user && !demo)
     return (
       <SettingsSubpage title="Sécurité" onBack={back}>
-        <SecuritySettings setToast={setToast} />
+        <SecuritySettings setToast={setToast}>
+          <SettingsGroup title="Activité du compte">
+            <SettingsRow label="Appareils connectés" onClick={() => go("devices")} />
+            <SettingsRow label="Dernières connexions" onClick={() => go("history")} />
+            <SecurityEmailsToggle />
+          </SettingsGroup>
+        </SecuritySettings>
+      </SettingsSubpage>
+    );
+  if (view === "devices" && user && !demo)
+    return (
+      <SettingsSubpage title="Appareils connectés" onBack={back} backLabel="Sécurité">
+        <DevicesPage setToast={setToast} />
+      </SettingsSubpage>
+    );
+  if (view === "history" && user && !demo)
+    return (
+      <SettingsSubpage title="Dernières connexions" onBack={back} backLabel="Sécurité">
+        <HistoryPage onDevices={() => go("devices")} />
+      </SettingsSubpage>
+    );
+  if (view === "delete-account" && user && !demo)
+    return (
+      <SettingsSubpage title="Supprimer mon compte" onBack={back} backLabel="Mon compte">
+        <DeleteAccountPage budget={b} />
       </SettingsSubpage>
     );
   if (view === "account")
@@ -280,6 +314,16 @@ export default function SettingsPage({
             <SettingsGroup>
               <SettingsRow label="Se déconnecter" href="/sign-out" chevron={false} tone="danger" />
             </SettingsGroup>
+            {!demo && (
+              <SettingsGroup footer="Efface votre compte et tout votre budget, après une dernière confirmation.">
+                <SettingsRow
+                  label="Supprimer mon compte"
+                  tone="danger"
+                  chevron={false}
+                  onClick={() => go("delete-account")}
+                />
+              </SettingsGroup>
+            )}
           </>
         ) : (
           <SettingsGroup footer="Pour retrouver vos données sur tous vos appareils.">

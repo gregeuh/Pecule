@@ -1,4 +1,5 @@
 "use client";
+import { isLeakedPassword, LEAKED_PASSWORD } from "../../lib/devices";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { authClient } from "../../lib/auth-client";
@@ -36,7 +37,8 @@ export default function ResetPassword() {
     try {
       const result = await authClient.resetPassword({ token: token.current, newPassword: password });
       if (result.error) {
-        if (result.error.status === 429) fail("Trop de tentatives. Patientez avant de réessayer.");
+        if (isLeakedPassword(result.error)) fail(LEAKED_PASSWORD);
+        else if (result.error.status === 429) fail("Trop de tentatives. Patientez avant de réessayer.");
         else fail("Ce lien n’a pas pu être utilisé. Il a peut-être expiré ou a déjà servi. Demandez un nouveau lien.");
         return;
       }

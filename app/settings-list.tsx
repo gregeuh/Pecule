@@ -77,7 +77,12 @@ export function SettingsRow({
   );
   const className = `ios-row${icon ? " ios-row-lead" : ""}${tone ? ` ios-row-${tone}` : ""}`;
   return href ? (
-    <a className={className} href={href} download={download || undefined} target={href === "/sign-out" ? "_top" : undefined}>
+    <a
+      className={className}
+      href={href}
+      download={download || undefined}
+      target={href === "/sign-out" ? "_top" : undefined}
+    >
       {body}
     </a>
   ) : (
@@ -123,12 +128,28 @@ export function SettingsChoice({
 }
 
 /** Top of a sub-page: back to the list, then the large title. */
-export function SettingsSubpage({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
+export function SettingsSubpage({
+  title,
+  onBack,
+  backLabel = "Réglages",
+  children,
+}: {
+  title: string;
+  onBack: () => void;
+  /** The page the back button returns to, when it is not the main list. */
+  backLabel?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="ios-subpage">
-      <button type="button" className="ios-back" onClick={onBack} aria-label="Retour aux réglages">
+      <button
+        type="button"
+        className="ios-back"
+        onClick={onBack}
+        aria-label={backLabel === "Réglages" ? "Retour aux réglages" : `Retour à ${backLabel}`}
+      >
         <ChevronLeft size={22} strokeWidth={2.4} aria-hidden="true" />
-        Réglages
+        {backLabel}
       </button>
       <h1 className="ios-subpage-title">{title}</h1>
       {children}

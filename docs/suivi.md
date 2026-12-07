@@ -80,9 +80,7 @@ Dernière mise à jour : 5 décembre 2026.
   - Chaque changement de montant d’une récurrence (par la carte ou en la modifiant à la main) est gardé dans `rule.priceHistory` (nouveau champ facultatif, validé). Récurrences : « Hausses de l’année » liste les 12 derniers mois avec le coût sur un an ; un toucher ouvre la récurrence.
   - Tests `tests/price-change.test.mjs`, `npm run test:e2e:hausses` (CI).
 
-## En cours
-
-- PR « Face ID » (branche `face-id`), maquettes https://claude.ai/artifact/HD8o9KFrJWSadQWphfYpWC :
+- PR 70 : Face ID, maquettes https://claude.ai/artifact/HD8o9KFrJWSadQWphfYpWC :
   - Clés d’accès (passkeys) avec `@better-auth/passkey` 1.7.28 (version alignée sur better-auth 1.7.28). Table `<préfixe>passkey` créée au démarrage comme les autres. La clé appartient au domaine : `pecule-budget.vercel.app` en production, l’adresse de branche (`VERCEL_BRANCH_URL`) sur les aperçus. Face ID obligatoire à chaque usage (`userVerification: "required"`).
   - A Connexion : « Se connecter avec Face ID » seulement sur un appareil où Face ID a servi (`pecule-passkey-device`) ; sinon l’iPhone propose la clé au-dessus du clavier dans le champ e-mail (`autocomplete="username webauthn"`).
   - B Après une connexion par mot de passe, une seule fois par appareil (`pecule-faceid-offered`), si l’appareil a Face ID / Touch ID et que le compte n’a aucune clé : « La prochaine fois, entrez avec Face ID ? ». La clé est nommée d’après l’appareil (« iPhone · Face ID »).
@@ -90,6 +88,18 @@ Dernière mise à jour : 5 décembre 2026.
   - D Verrou : au retour après le délai, « Pécule est verrouillé » cache tout (le reste de la page devient `inert`) ; « Déverrouiller avec Face ID » ou « Utiliser le mot de passe » (déconnexion).
   - Code : `lib/face-id.ts` (règles sans navigateur), `app/face-id.ts` (appareil, stockage, activation), `app/face-id-ui.tsx` (fenêtre, Réglages, verrou).
   - Tests `tests/face-id.test.mjs` ; `npm run test:e2e:face-id` avec un compte jetable et le Face ID simulé de Chrome, dans un job CI dédié `face-id` avec sa propre base Postgres (le job `interface` n’a pas de base).
+  - En production : clé liée à `pecule-budget.vercel.app`, Face ID obligatoire (vérifié après la fusion).
+
+## En cours
+
+- PR « Sécurité du compte » (branche `securite`), maquettes https://claude.ai/artifact/BEuUXLkHSHnxTMXNS6V8cN :
+  - 1 Montants cachés : dès que Pécule quitte l’écran (`visibilitychange`, `pagehide`), un voile flou « pécule. Montants cachés » couvre tout (`PrivacyShade`, attribut `data-away` posé sans attendre React), pour que la miniature du sélecteur d’apps ne montre aucun solde. Toujours actif.
+  - 2 Réglages › Sécurité › Appareils connectés : les sessions Better Auth (`listSessions`), nommées d’après le navigateur (« Mac · Chrome », `lib/devices.ts`), « Déconnecter » une par une ou toutes les autres.
+  - 3 Mon compte › Supprimer mon compte : ce qui sera effacé (chiffres du budget), « Télécharger mes données d’abord » (`/api/budget/export`), case à cocher, puis Face ID (nouvelle session fraîche) ou mot de passe. `deleteUser` de Better Auth ; `beforeDelete` efface budgets, versions, historique, clés Face ID et rappels (`deletePersonalData`). Arrivée sur `/compte-supprime`.
+  - 4 Dernières connexions : table `<préfixe>sign_ins` (90 jours, sans adresse IP, ville seulement via l’en-tête Vercel `x-vercel-ip-city`), remplie par un hook `after` de Better Auth (mot de passe, Face ID, Google, création ; tentatives refusées par mot de passe). Route `/api/security/sign-ins`.
+  - 5 E-mail « Nouvelle connexion » : texte sans lien ni montant, envoyé par Resend quand un appareil (même libellé) n’a jamais servi. Réglage `securityEmails` sur le compte (champ ajouté au user Better Auth). Comme « Mot de passe oublié », il ne part que si `RESEND_API_KEY` et `AUTH_EMAIL_FROM` sont configurés : ce n’est pas le cas en production pour l’instant (l’interrupteur reste caché). Même chose pour l’e-mail de confirmation de suppression.
+  - 6 Mot de passe déjà piraté : hook `before` sur création, changement et réinitialisation ; seuls les 5 premiers caractères du SHA-1 partent vers api.pwnedpasswords.com. Si le service ne répond pas, le mot de passe est accepté (pas de blocage).
+  - Tests `tests/account-security.test.mjs` ; `npm run test:e2e:securite` (compte jetable, base locale) dans le job CI `face-id`.
 
 ## Pas encore construit
 
