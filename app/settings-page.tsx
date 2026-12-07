@@ -13,6 +13,7 @@ import {
   LogIn,
   Palette,
   Repeat,
+  ScanFace,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -37,6 +38,7 @@ import { ErrorMessage } from "./interface-feedback";
 import ReminderSettings from "./reminder-settings";
 import PastRecurrencesSetting from "./past-recurrences-setting";
 import ThemePicker, { usePalette } from "./theme-picker";
+import { SecuritySettings } from "./face-id-ui";
 import { RowIcon, SettingsChoice, SettingsGroup, SettingsRow, SettingsSubpage } from "./settings-list";
 import { downloadFile } from "./download-file";
 
@@ -44,6 +46,7 @@ import { downloadFile } from "./download-file";
 export type SettingsView =
   | "list"
   | "account"
+  | "security"
   | "appearance"
   | "budget"
   | "categories"
@@ -236,6 +239,12 @@ export default function SettingsPage({
     />
   );
 
+  if (view === "security" && user && !demo)
+    return (
+      <SettingsSubpage title="Sécurité" onBack={back}>
+        <SecuritySettings setToast={setToast} />
+      </SettingsSubpage>
+    );
   if (view === "account")
     return (
       <SettingsSubpage title="Mon compte" onBack={back}>
@@ -617,6 +626,14 @@ export default function SettingsPage({
             label="Me connecter"
             detail="Pour retrouver vos données sur vos appareils"
             href="/sign-in"
+          />
+        )}
+        {user && !demo && (
+          <SettingsRow
+            icon={<RowIcon icon={ScanFace} color="#2f6f5e" />}
+            label="Sécurité"
+            detail="Face ID, verrouillage, mot de passe"
+            onClick={() => go("security")}
           />
         )}
       </SettingsGroup>

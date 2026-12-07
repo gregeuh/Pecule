@@ -37,6 +37,52 @@ jobs:
       - run: npm run lint
       - run: node scripts/check-theme.mjs
       - run: npm test
+  face-id:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Check Face ID with a throwaway account
+        shell: bash
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          BETTER_AUTH_URL: http://localhost:3001
+          PECULE_E2E_ALLOW_ACCOUNT_CREATION: "1"
+          PECULE_E2E_BASE_URL: http://localhost:3001
+        run: |
+          # A one-off secret for this throwaway server only.
+          BETTER_AUTH_SECRET="$(openssl rand -base64 32)" npm start -- --hostname 127.0.0.1 --port 3001 > "$RUNNER_TEMP/pecule-server.log" 2>&1 &
+          PECULE_SERVER_PID=$!
+          trap 'kill "$PECULE_SERVER_PID" 2>/dev/null || true' EXIT
+          node --input-type=module <<'JS'
+          for (let attempt=0;attempt<40;attempt++) {
+            try { const r=await fetch('http://localhost:3001/sign-in'); if(r.ok)process.exit(0); } catch {}
+            await new Promise(resolve=>setTimeout(resolve,500));
+          }
+          throw new Error('Pécule did not start');
+          JS
+          npm run test:e2e:face-id
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: face-id-test-evidence
+          path: outputs/face-id/
   interface:
     runs-on: ubuntu-latest
     steps:
