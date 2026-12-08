@@ -4,6 +4,7 @@ import { ChevronRight, Download, Funnel, Plus, Repeat2, Search, Sparkles, Upload
 import { addedByPecule, notOnStatement } from "../lib/statement-check";
 import { accountBalance, parseDate, shiftDate, shortDate, type Budget, type Transaction } from "../lib/budget";
 import { recordedOperationTotals } from "../lib/operation-totals";
+import { matchesSearch } from "../lib/global-search";
 import Empty from "./budget-empty";
 import CategoryIcon from "./category-icon";
 import { MerchantIcon } from "./merchant-fields";
@@ -19,7 +20,12 @@ function dateLabel(date: string, today: string) {
     ? "Aujourd’hui"
     : date === shiftDate(today, -1)
       ? "Hier"
-      : parseDate(date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      : parseDate(date).toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          ...(date.slice(0, 4) !== today.slice(0, 4) ? { year: "numeric" } : {}),
+        });
 }
 
 export type TransactionsPageProps = {
@@ -72,6 +78,8 @@ export default function TransactionsPage({
   /** Quick filters above the list: everything, big spends, subscriptions, or what Pécule added itself. */
   const [quick, setQuick] = useState<"all" | "spent" | "coming" | "added">("all");
   const [toolsOpen, setToolsOpen] = useState(false);
+  /** A search looks through every month unless asked to stay on the month shown. */
+  const [searchScope, setSearchScope] = useState<"all" | "month">("all");
   const quickMatch = (t: Transaction) =>
     quick === "spent"
       ? t.amount < 0 && t.date <= today
@@ -84,13 +92,14 @@ export default function TransactionsPage({
   const thisMonth = today.slice(0, 7);
   const filterCount = Number(typeFilter !== "all") + Number(accountFilter !== "all") + Number(month !== thisMonth);
   const accountName = (id: string) => b.accounts.find((a) => a.id === id)?.name;
-  const search = query.toLocaleLowerCase("fr");
+  const searching = query.trim().length > 0;
+  const everyMonth = searching && searchScope === "all";
   // The month totals and the list read the same filters; only the list also shows the operations to come.
   const matches = (t: Transaction) =>
-    t.date.startsWith(month) &&
+    (everyMonth || t.date.startsWith(month)) &&
     (accountFilter === "all" || t.accountId === accountFilter) &&
     (typeFilter === "all" || (typeFilter === "expense" ? t.amount < 0 : t.amount > 0)) &&
-    (t.label + " " + t.category + " " + t.note).toLocaleLowerCase("fr").includes(search);
+    (!searching || matchesSearch(query, [t.label, t.category, t.note], t.amount));
   const transactionRow = (t: Transaction) => (
     <OperationGesture
       id={t.id}
@@ -139,6 +148,9 @@ export default function TransactionsPage({
   );
   const monthName = parseDate(month + "-01").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   const shortMonth = month.slice(0, 4) === today.slice(0, 4) ? monthName.replace(/ \d{4}$/, "") : monthName;
+  const found = everyMonth ? b.transactions.filter((t) => t.date <= today && matches(t)) : [];
+  const oldest = found.reduce((first, t) => (t.date < first ? t.date : first), today);
+  const since = parseDate(oldest).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   return (
     <>
       {accountFilter !== "all" && b.accounts.some((a) => a.id === accountFilter) && (
@@ -155,11 +167,11 @@ export default function TransactionsPage({
       )}
       <section className="metric-strip ops-month" aria-label={`Totaux de ${monthName}`}>
         <div>
-          <span>Entré en {shortMonth}</span>
+          <span>{everyMonth ? "Entré, tous les mois" : `Entré en ${shortMonth}`}</span>
           <strong className={monthIncome > 0 ? "positive" : undefined}>{m(monthIncome, true, true)}</strong>
         </div>
         <div>
-          <span>Sorti en {shortMonth}</span>
+          <span>{everyMonth ? "Sorti, tous les mois" : `Sorti en ${shortMonth}`}</span>
           <strong>{m(monthSpent ? -monthSpent : 0, true, true)}</strong>
         </div>
       </section>
@@ -236,6 +248,23 @@ export default function TransactionsPage({
           </div>
         </LedgerTools>
         {!compact && <OperationFilterControls values={filterValues} accounts={b.accounts} onChange={updateFilters} />}
+        {searching && (
+          <div className="search-scope">
+            <div className="origin-filter ops-segments" role="group" aria-label="Où chercher">
+              <button type="button" aria-pressed={searchScope === "all"} onClick={() => setSearchScope("all")}>
+                Tous les mois
+              </button>
+              <button type="button" aria-pressed={searchScope === "month"} onClick={() => setSearchScope("month")}>
+                {shortMonth.charAt(0).toUpperCase() + shortMonth.slice(1)}
+              </button>
+            </div>
+            <p role="status">
+              {everyMonth && found.length > 0
+                ? `${found.length} opération${found.length > 1 ? "s" : ""} trouvée${found.length > 1 ? "s" : ""}, depuis ${since}.`
+                : ""}
+            </p>
+          </div>
+        )}
         {(query || filterCount > 0) && (
           <div className="active-filters" aria-label="Filtres actifs">
             {query && (
@@ -320,7 +349,7 @@ export default function TransactionsPage({
             .sort((a, b) => b.date.localeCompare(a.date));
           return items.length ? (
             <TransactionSelection
-              key={JSON.stringify([query, typeFilter, accountFilter, month, transactionEpoch, quick])}
+              key={JSON.stringify([query, typeFilter, accountFilter, month, transactionEpoch, quick, everyMonth])}
               items={items}
               renderRow={transactionRow}
               formatAmount={(n) => m(n, true, true)}

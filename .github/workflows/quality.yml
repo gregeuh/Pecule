@@ -135,6 +135,7 @@ jobs:
           npm run test:e2e:bilan
           npm run test:e2e:hausses
           npm run test:e2e:repeter
+          npm run test:e2e:recherche-instantanee
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -526,3 +526,12 @@
 .repeat-next { display: grid; gap: 4px; margin: 0; padding: 10px 12px; border-radius: var(--radius-s); background: var(--blue-soft); }
 .repeat-next strong { font-size: 15px; }
 .repeat-next span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+/* Suggestions while typing, the letters already typed in bold. */
+:root .global-search-suggestions li > button { gap: 12px; }
+:root .global-search-suggestions li > button > svg { color: var(--muted); }
+:root .global-search-suggestions li > button strong { font-weight: 400; }
+:root .global-search-suggestions mark { background: none; color: inherit; font-weight: 700; }
+:root .global-search-suggestions li > button > small { flex: none; color: var(--muted); font-size: var(--text-small); }
+/* A search on Opérations: every month, or only the one shown. */
+:root .app-shell .transactions-card .search-scope p { margin: 8px 2px 0; color: var(--muted); font-size: var(--text-small); }
+:root .app-shell .transactions-card .search-scope p:empty { display: none; }
