@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 5 décembre 2026.
+Dernière mise à jour : 8 décembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -104,12 +104,19 @@ Dernière mise à jour : 5 décembre 2026.
   - La fiche d’une opération liée affiche son rythme (« Récurrence · Toutes les 4 semaines »).
   - Tests `tests/repeat.test.mjs` ; `npm run test:e2e:repeter` dans le job CI `interface`.
   - Après la fusion : déploiement Vercel réussi ; e2e en direct repeter (mode démo), reglages, home et csp passent.
+- PR 75 : Recherche instantanée, maquettes https://claude.ai/artifact/U4KMBi6A7UtEoq48EkM74q :
+  - Loupe : dès une lettre, « Suggestions » complète le mot tapé (libellés les plus utilisés avec leur nombre d’opérations, catégories, comptes, récurrences, objectifs ; lettres tapées en gras) et les résultats suivent à chaque lettre. Une seule lettre ne compte qu’en début de mot. `searchSuggestions` et `matchesSearch` dans `lib/global-search.ts`.
+  - Opérations : la recherche couvre tous les mois par défaut (« 1 opération trouvée, depuis décembre 2026. », totaux « tous les mois ») ; le bouton au nom du mois affiché revient au mois seul. Même recherche que la loupe (accents, montants). Les dates d’une autre année montrent l’année.
+  - Tests `tests/global-search.test.mjs` ; `npm run test:e2e:recherche-instantanee` dans le job CI `interface`.
+  - Après la fusion : déploiement Vercel réussi ; e2e en direct recherche-instantanee (mode démo), recherche, csp et home passent.
 
 ## En cours
 
 - Rien.
 
 ## Pas encore construit
+
+- Raccourci iPhone pour ajouter une dépense sans ouvrir Pécule (clé personnelle révocable, recherche des libellés habituels) : maquettes https://claude.ai/artifact/SGjDkcwZkypk2d5gShDaP4, mis de côté le 8 décembre.
 
 - Maquettes proposées le 5 décembre, pas encore choisies : https://claude.ai/artifact/L9N8Squ3v38XBazcisRvX3 (1 Mon année, 2 Budget des fêtes, 3 On me doit, 4 Grosses dépenses de l’année, 5 Budget voyage) et https://claude.ai/artifact/ALcpnHSHXDR5NvgbzJuGws (6 Arrondi, 7 Défis, 9 Tickets et garanties, 10 Dépense à deux).
 
