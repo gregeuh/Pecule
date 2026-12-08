@@ -3,7 +3,7 @@ import { rhythmLabel } from "../lib/rhythm";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ChevronRight, Clock, Search, X } from "lucide-react";
 import { money, shortDate, type Account, type Budget, type Goal, type Rule, type Transaction } from "../lib/budget";
-import { globalSearch } from "../lib/global-search";
+import { globalSearch, searchSuggestions, type SearchSuggestion } from "../lib/global-search";
 import {
   emptySearchMemory,
   frequentItems,
@@ -63,7 +63,12 @@ export default function GlobalSearch({
     results.rules.length +
     results.goals.length +
     results.accounts.length;
-  const ready = deferred.trim().length >= 2;
+  const ready = deferred.trim().length >= 1;
+  const suggestions = useMemo(() => searchSuggestions(budget, deferred, today), [budget, deferred, today]);
+  const suggestionKind = (s: SearchSuggestion) =>
+    s.kind === "label"
+      ? `${s.count} opération${s.count > 1 ? "s" : ""}`
+      : { category: "Catégorie", account: "Compte", rule: "Récurrence", goal: "Objectif" }[s.kind];
   const shortcuts = searchShortcuts(budget, today);
   const frequent = frequentItems(memory, budget);
   const openFrequent = (kind: OpenedKind, id: string) => {
@@ -165,9 +170,33 @@ export default function GlobalSearch({
           ? "Tous les mois, toutes les récurrences et tous vos objectifs."
           : count
             ? `${count} résultat${count > 1 ? "s" : ""}`
-            : `Rien trouvé pour « ${deferred.trim()} ».`}
+            : suggestions.length
+              ? `${suggestions.length} suggestion${suggestions.length > 1 ? "s" : ""}`
+              : `Rien trouvé pour « ${deferred.trim()} ».`}
       </p>
       {!ready && idlePanel}
+      {ready && suggestions.length > 0 && (
+        <section aria-label="Suggestions" className="global-search-suggestions">
+          <h3>Suggestions</h3>
+          <ul>
+            {suggestions.map((s) => (
+              <li key={`${s.kind}:${s.text}`}>
+                <button type="button" onClick={() => setQuery(s.text)}>
+                  <Search size={16} aria-hidden="true" />
+                  <span>
+                    <strong>
+                      {s.text.slice(0, s.start)}
+                      <mark>{s.text.slice(s.start, s.start + s.length)}</mark>
+                      {s.text.slice(s.start + s.length)}
+                    </strong>
+                  </span>
+                  <small>{suggestionKind(s)}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {results.accounts.length > 0 && (
         <section aria-label="Comptes">
           <h3>Comptes</h3>

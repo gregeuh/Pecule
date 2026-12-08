@@ -66,7 +66,8 @@
     "test:e2e:hausses": "node tests/e2e/hausses.mjs",
     "test:e2e:face-id": "node tests/e2e/face-id.mjs",
     "test:e2e:securite": "node tests/e2e/securite.mjs",
-    "test:e2e:repeter": "node tests/e2e/repeter.mjs"
+    "test:e2e:repeter": "node tests/e2e/repeter.mjs",
+    "test:e2e:recherche-instantanee": "node tests/e2e/recherche-instantanee.mjs"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.28",
