@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 8 décembre 2026.
+Dernière mise à jour : 11 décembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -122,7 +122,12 @@ Dernière mise à jour : 8 décembre 2026.
 
 ## À faire ensuite (proposé, pas encore validé)
 
-- Échelle fixe de design (règles dans `docs/DESIGN.md`) : le CSS contient 42 tailles de texte (dont 7 à 9 px, illisibles sur iPhone), une vingtaine d’arrondis et 716 couleurs écrites en dur hors de `app/theme.css`. Viser 5 ou 6 tailles et 4 arrondis.
+- Remise en ordre du design : choisie par la propriétaire le 11 décembre, en attente de son « go ». Mesure faite sur `main` le 11 décembre (accueil, Opérations, ajout d’une opération ; 390 et 1440 px) : le texte affiché suit déjà presque partout les 7 tailles de `app/theme.css` (12, 13, 15, 17, 20, 28, 34 px ; rien sous 12 px) et les arrondis suivent les 5 jetons `--radius-*`. Ce qui reste :
+  1. Le 14 px à 6 endroits, à ramener à 13 ou 15 px : `.capture-others > button` et `.month-assist-move` / `.month-assist-later` (`app/wallet.css`), `.repeat-units span` et `.repeat-next span` (`app/pages.css`), `.launch-wait` (`app/launch.css`).
+  2. Les grands montants ont 5 tailles selon l’écran (26, 35, 42, 45 et 52 px, avec des `clamp()` qui varient selon la largeur ; une vingtaine de `clamp()` dans le CSS) : passer à deux tailles fixes, une pour le montant principal de l’accueil, une pour les autres grands montants.
+  3. Une vingtaine d’arrondis écrits en dur (10px, 5px, 8px, 9px, 11px, 12px, 18px, 20px, 3px, .25rem…) à remplacer par les jetons `--radius-*` (sans effet visible).
+  4. Environ 250 couleurs écrites en dur dans les feuilles de l’app hors de `app/theme.css` (surtout `app/globals.css` et `app/glass.css` ; `app/reference.css`, feuille de base compilée et encore utilisée, en a 183 de plus et peut rester telle quelle) : les remplacer par les variables du thème, en vérifiant chaque écran en clair et en sombre.
+  Plan proposé : une PR pour les points 1 à 3 avec captures avant/après de chaque écran touché, puis une PR pour le point 4. Pas de maquette (rien de nouveau à dessiner) : captures avant/après à la place.
 - Skills disponibles : Design md, Mobile pwa, Vercel labs (utilisés pour « Pécule plus lisible »). La comparaison UXKIN (UI Design Review) demande de terminer sa configuration.
 - Plus tard, seulement si elle le demande : passer la CSP en mode bloquant.
 
