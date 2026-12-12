@@ -101,14 +101,14 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
 /* Atelier refinement: type, hierarchy and surfaces share one canonical owner. */
 h1, h2, h3 { text-wrap: balance; }
 h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-height: 1.16; }
-.clarte-desktop-title h1 { max-width: 22ch; font-size: clamp(30px, 3vw, 42px); }
+.clarte-desktop-title h1 { max-width: 22ch; font-size: var(--text-title); }
 .clarte-desktop-title p, .page-heading p { color: var(--muted); line-height: 1.65; }
 .clarte-header { margin-bottom: 32px; }
 .clarte-card, .clarte-dashboard .clarte-budget { padding: 28px; }
 .clarte-section-title { align-items: center; gap: 12px; margin-bottom: 20px; }
 .clarte-section-title h2 { font-size: var(--text-row); line-height: 1.4; letter-spacing: -.025em; }
 .clarte-dashboard .clarte-budget { box-shadow: var(--surface-shadow); }
-.clarte-amount { font-size: clamp(42px, 4.5vw, 66px); letter-spacing: -.035em; line-height: 1.2; }
+.clarte-amount { font-size: var(--text-hero); letter-spacing: -.035em; line-height: 1.2; }
 .clarte-amount-row { margin-block: 24px 30px; }
 .clarte-available-title > p { font-weight: 600; }
 .clarte-daily-desktop > strong { font-size: var(--text-title); letter-spacing: -.025em; }
@@ -183,8 +183,7 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 @media (max-width: 760px) {
   .clarte-header { margin-bottom: 24px; }
   .clarte-dashboard .clarte-budget { padding: 26px 22px; }
-  .clarte-amount { font-size: clamp(38px, 11.5vw, 54px); }
-  .clarte-amount[data-long="true"] { font-size: clamp(27px, 8vw, 38px); }
+  .clarte-amount[data-long="true"] { font-size: var(--text-large); }
   .clarte-amount-row { margin-block: 18px 14px; }
   .clarte-mobile-period > strong { font-size: var(--text-subtitle); }
   .clarte-mobile-period > span { margin-top: 4px; line-height: 1.6; }
@@ -226,7 +225,7 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 /* Site-wide rhythm: canonical page and section hierarchy beyond the dashboard. */
 .page-heading { align-items: center; gap: 24px; margin-block: 12px 32px; }
 .page-heading > div { min-width: 0; }
-.page-heading h1 { font-size: clamp(28px, 3vw, 38px); max-width: 24ch; }
+.page-heading h1 { font-size: var(--text-title); max-width: 24ch; }
 .page-heading p { font-size: var(--text-body); margin-top: 10px; max-width: 65ch; }
 .page-heading > .primary { flex-shrink: 0; }
 .section-heading { gap: 16px; margin-block: 30px 18px; }
@@ -243,7 +242,7 @@ h1, .page-heading h1, .clarte-desktop-title h1 { letter-spacing: -.035em; line-h
 .goal-remaining { color: var(--lavender-muted); background: var(--goal-surface); border-radius: var(--radius-s); padding: 12px 14px; line-height: 1.6; }
 .goal-remaining strong { color: var(--lavender-ink); font-variant-numeric: tabular-nums; }
 .goal-intro { padding: 28px; margin-bottom: 28px; }
-.goal-intro h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.4; }
+.goal-intro h2 { font-size: var(--text-title); line-height: 1.4; }
 .metric-strip { margin-bottom: 28px; }
 .empty { padding: 40px 20px; }
 .empty h3 { margin-top: 16px; font-size: var(--text-subtitle); line-height: 1.4; }

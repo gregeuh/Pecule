@@ -4,7 +4,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .launch-screen{--launch-bg:#000000;--launch-muted:#a39d96;--launch-word:#e0a57a}}
 .launch-identity { transform:translateY(-19px); }
 .launch-word { margin:0;font:900 52px/1.3 var(--font-brand,Nunito,sans-serif);letter-spacing:-.02em;color:var(--launch-word);animation:launch-arrive 360ms cubic-bezier(.16,1,.3,1) both; }
-.launch-wait { position:absolute;bottom:max(64px,calc(36px + env(safe-area-inset-bottom)));left:24px;right:24px;font-size:14px;line-height:1.5;color:var(--launch-muted);animation:launch-wait 180ms 750ms both; }
+.launch-wait { position:absolute;bottom:max(64px,calc(36px + env(safe-area-inset-bottom)));left:24px;right:24px;font-size:var(--text-small);line-height:1.5;color:var(--launch-muted);animation:launch-wait 180ms 750ms both; }
 .launch-exit { display:none;position:fixed;inset:0;z-index:60;pointer-events:none; }
 .launch-exit[data-from-boot],.launch-exit[data-active],html[data-pecule-launch=cold] .launch-exit { display:block;animation:launch-depart 280ms ease-out both; }
 .launch-exit .launch-screen { pointer-events:none; }
