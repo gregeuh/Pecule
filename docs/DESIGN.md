@@ -29,7 +29,10 @@ Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans 
 - Échelle fixe, définie dans `app/theme.css` et seule utilisée par les feuilles de style :
   `--text-caption` 12 (mentions, badges) · `--text-small` 13 (détails, titres de groupe) · `--text-body` 15 (texte courant) ·
   `--text-row` 17 (lignes de liste, boutons, champs) · `--text-subtitle` 20 (titres de bloc) · `--text-title` 28 (titres, montants moyens) ·
-  `--text-large` 34 (grands titres). Seuls les très grands montants (36 px et plus, « Ce qu’il vous reste ») gardent leur taille. Rien sous 12 px.
+  `--text-large` 34 (grands titres).
+- Grands montants, deux tailles fixes, les mêmes sur iPhone et sur ordinateur (pas de `clamp()`) :
+  `--text-hero` 44 pour « Ce qu’il vous reste » sur l’accueil, `--text-amount` 40 pour tous les autres grands montants (saisie d’une opération, fiche, total des comptes, épargne, cartes de comptes, simulateur). Un montant très long passe à `--text-large` (accueil) ou `--text-title` (cartes) pour ne jamais déborder.
+  Rien sous 12 px.
   Une nouvelle règle utilise un de ces noms, jamais une taille en px.
 - Titres de page simples (« Opérations », « Récurrences ») : pas de slogan.
 - Montants : `font-variant-numeric: tabular-nums`, signe moins typographique « − ».
@@ -37,7 +40,7 @@ Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans 
 
 ## Formes et espacement
 
-- Arrondis, quatre plus la pastille : `--radius-s` 8 (icônes, petits éléments) · `--radius-m` 12 (champs, tuiles compactes) · `--radius-l` 16 (cartes, listes groupées) · `--radius-xl` 24 (grandes surfaces, fenêtres du bas) · `--radius-pill` 99 (boutons, pastilles) ; 50 % pour les ronds.
+- Arrondis, quatre plus la pastille (aucun arrondi écrit en px hors de `app/theme.css`) : `--radius-s` 8 (icônes, petits éléments) · `--radius-m` 12 (champs, tuiles compactes) · `--radius-l` 16 (cartes, listes groupées) · `--radius-xl` 24 (grandes surfaces, fenêtres du bas) · `--radius-pill` 99 (boutons, pastilles) ; 50 % pour les ronds.
 - Grille de 4 px ; marges latérales de 16 px sur iPhone.
 - Profondeur : aucune ombre, aucun flou, aucune tache de couleur en fond. Des surfaces blanches sur le gris chaud, et des filets fins à l’intérieur des listes.
 
