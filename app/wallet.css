@@ -24,7 +24,7 @@
 .wallet-card .wallet-card-top { display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1; }
 .wallet-card .wallet-card-top>strong { color:inherit;font-size:var(--text-caption);font-weight:650;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0; }
 .wallet-card .wallet-card-top>b { color:inherit;font-size:var(--text-caption);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums; }
-.wallet-card .wallet-card-balance { display:block;color:inherit;font-family:var(--font-display);font-size:clamp(24px,3vw,35px);font-weight:650;line-height:1.2;letter-spacing:-.035em;margin:25px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.wallet-card .wallet-card-balance { display:block;color:inherit;font-family:var(--font-display);font-size:var(--text-amount);font-weight:650;line-height:1.2;letter-spacing:-.035em;margin:25px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap; }
 .wallet-card .wallet-card-bottom { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;font-size:var(--text-caption);position:relative;z-index:1; }
 .wallet-card-bottom>span:last-child { display:flex;align-items:center;gap:4px; }
 .wallet-card-mark { position:absolute;bottom:16px;right:18px;opacity:.16;font-family:var(--font-display);font-size:42px;font-weight:800;pointer-events:none; }
@@ -47,7 +47,7 @@
 .wallet-month-summary>div { min-width:0; }
 .wallet-month-summary>div+div { padding-left:14px;border-left:1px solid var(--line); }
 .wallet-month-summary span,.wallet-month-summary small { display:block;font-size:var(--text-caption);color:var(--muted);line-height:1.5; }
-.wallet-month-summary strong { display:block;font-family:var(--font-display);font-size:clamp(20px,2vw,26px);font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-block:5px;overflow-wrap:anywhere; }
+.wallet-month-summary strong { display:block;font-family:var(--font-display);font-size:var(--text-title);font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-block:5px;overflow-wrap:anywhere; }
 .wallet-month-summary small { font-size:var(--text-caption); }
 .wallet-dashboard .clarte-recent { margin-top:12px;padding:0;background:transparent;box-shadow:none;border:0; }
 .wallet-dashboard .clarte-recent .clarte-section-title { padding:0 2px;margin-bottom:6px;min-height:44px; }
@@ -87,7 +87,7 @@
 .wallet-account-hero { flex:0 0 auto;padding:0 20px 20px;color:var(--wallet-ink);background:var(--wallet-color);touch-action:none;user-select:none; }
 .wallet-pull-handle { display:block;width:34px;height:4px;border-radius:var(--radius-s);margin:0 auto 8px;background:currentColor;opacity:.3; }
 .wallet-account-hero>span:not(.wallet-pull-handle) { font-size:var(--text-caption);line-height:1.5;display:block; }
-.wallet-detail-balance { display:block;font-size:clamp(28px,7vw,38px);font-weight:650;letter-spacing:-.035em;line-height:1.2;font-variant-numeric:tabular-nums;margin:6px 0 10px;overflow-wrap:anywhere; }
+.wallet-detail-balance { display:block;font-size:var(--text-amount);font-weight:650;letter-spacing:-.035em;line-height:1.2;font-variant-numeric:tabular-nums;margin:6px 0 10px;overflow-wrap:anywhere; }
 .wallet-detail-body { flex:1;min-height:0;overflow-y:auto;overflow-x:clip;padding:12px 20px 24px;overscroll-behavior:contain;scroll-padding-block:16px; }
 .wallet-detail-body .wallet-quick-actions>button>span { background:var(--card); }
 .wallet-account-facts { display:flex;justify-content:space-between;gap:12px;font-size:var(--text-caption);padding:14px 0;margin-bottom:16px;border-block:1px solid var(--line);color:var(--muted); }
@@ -110,7 +110,6 @@
  .wallet-capture { order:3;width:100%; }
  .wallet-accounts-heading { margin-bottom:12px; }
  .wallet-accounts-heading h2 { font-size:var(--text-title); }
- .wallet-card .wallet-card-balance { font-size:clamp(25px,8vw,35px); }
  .wallet-card .wallet-card-balance:has(+span) { max-width:100%; }
  .wallet-tabs { gap:24px; }
  .wallet-tabs>button { font-size:var(--text-caption); }
@@ -131,7 +130,7 @@
 
 .wallet-manage-title { display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;background:transparent;color:var(--ink);font:inherit;text-align:left;letter-spacing:inherit; }
 .wallet-accounts-heading>div { max-width:48%; }
-.wallet-stack .wallet-card-balance[data-long="true"] { font-size:clamp(17px,5.5vw,25px);white-space:normal;overflow-wrap:anywhere;line-height:1.2; }
+.wallet-stack .wallet-card-balance[data-long="true"] { font-size:var(--text-title);white-space:normal;overflow-wrap:anywhere;line-height:1.2; }
 .wallet-dashboard .clarte-mobile-logo,.sidebar .brand { color:var(--ink); }
 .modal.wallet-account-modal>.modal-heading { flex-direction:row-reverse;justify-content:flex-end;gap:10px; }
 .wallet-account-modal .modal-heading>div { flex:1;min-width:0; }
@@ -190,7 +189,7 @@
 .balance-preview-values>div:last-child { text-align:right; }
 .balance-preview-values>svg { color:var(--muted); }
 .balance-preview-values>div>span { display:block;font-size:var(--text-caption);color:var(--muted);line-height:1.5;margin-bottom:4px; }
-.balance-preview-values strong { display:block;font:650 clamp(17px,5vw,20px)/1.4 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+.balance-preview-values strong { display:block;font:650 var(--text-subtitle)/1.4 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
 .balance-preview-values>div:last-child>strong { color:var(--blue); }
 .balance-preview-values strong[data-empty="true"] { font-size:var(--text-body); }
 .balance-preview-values strong[data-long="true"] { font-size:var(--text-row); }
@@ -435,7 +434,7 @@
 :root :is(.app-shell,.auth-shell) :is(button.primary,button.secondary,.text-button,.wallet-quick-actions>button,.wallet-tabs>button,.sidebar nav button),:root .modal :is(button.primary,button.secondary,.text-button){font-weight:var(--type-action-weight)}
 :root .modal :is(.field>span,.field>label,.balance-preview-account>strong){font-weight:var(--type-label-weight)}
 :root .modal :is(input,select,textarea){font-weight:var(--type-body-weight)}
-:root .modal.capture-modal .capture-amount .amount-input input{font-size:36px;line-height:1.2;font-family:var(--font-display);font-weight:var(--type-number-weight);letter-spacing:-.02em}
+:root .modal.capture-modal .capture-amount .amount-input input{line-height:1.2;font-family:var(--font-display);font-weight:var(--type-number-weight);letter-spacing:-.02em}
 @media(max-width:760px){
  :root .modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:var(--text-row)}
  :root .app-shell :is(.transaction-row .transaction-title>strong,.clarte-transaction>span>strong,.account-activity-row>span>strong){font-weight:var(--type-label-weight)}
@@ -565,7 +564,7 @@
 /* Lot 3: one way to add. The "+" opens an expense; other things are small shortcuts under the form. */
 :root .capture-others { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 :root .capture-others > span { width: 100%; color: var(--muted); font-size: var(--text-small); }
-:root .capture-others > button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--blue); font: 500 14px var(--font-body); }
+:root .capture-others > button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--blue); font: 500 var(--text-body) var(--font-body); }
 
 /* Lot 3: the "Ajouter" menu is a compact list; expense, income and transfer come first. */
 :root .modal.actions-modal .quick-action-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -637,8 +636,8 @@
 :root .month-assist-card li > span { display: flex; flex: 1; min-width: 0; flex-direction: column; overflow-wrap: break-word; }
 :root .month-assist-card li small { color: var(--muted); font-size: var(--text-small); }
 :root .month-assist-card li > b { flex: none; font: 500 15px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-:root .month-assist-move { flex: none; min-height: 40px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--card); color: var(--blue); font: 500 14px var(--font-body); white-space: nowrap; }
+:root .month-assist-move { flex: none; min-height: 40px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--card); color: var(--blue); font: 500 var(--text-body) var(--font-body); white-space: nowrap; }
 :root .month-assist-note { margin-top: 10px !important; font-size: var(--text-small) !important; color: var(--muted) !important; }
 :root .month-assist-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
 :root .month-assist-actions .primary { min-height: 46px; }
-:root .month-assist-later { min-height: 44px; padding: 0 4px; color: var(--muted); font: 500 14px var(--font-body); }
+:root .month-assist-later { min-height: 44px; padding: 0 4px; color: var(--muted); font: 500 var(--text-body) var(--font-body); }

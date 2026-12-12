@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 11 décembre 2026.
+Dernière mise à jour : 12 décembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -112,7 +112,13 @@ Dernière mise à jour : 11 décembre 2026.
 
 ## En cours
 
-- Rien.
+- Remise en ordre du design, PR 1 sur 2 (points 1 à 3 ci-dessous), en attente de relecture :
+  - Plus de 14 px : boutons « Ajouter autre chose », « Déplacer » / « Plus tard » du mois et unités de « Répéter » à 15 px ; « prochaine le … » et « Ouverture de Pécule » à 13 px.
+  - Grands montants : deux jetons dans `app/theme.css`, `--text-hero` 44 px (« Ce qu’il vous reste », accueil) et `--text-amount` 40 px (saisie, fiche, total des comptes, épargne, cartes de comptes, simulateur, renfort). Plus aucun `clamp()` ni `vw` sur une taille de texte. Montants très longs : `--text-large` (accueil) ou `--text-title` (cartes).
+  - Arrondis en dur remplacés par `--radius-*` (barres fines en `--radius-pill`).
+  - Garde-fou `tests/design-tokens.test.mjs` (pas de texte fluide, pas de 14 px, pas d’arrondi en px).
+  - Captures : 30 des 40 captures (10 écrans × clair/sombre × 390/1440 px, horloge fixée) identiques au pixel ; seuls l’accueil, l’ajout, la fiche, Comptes et Épargne changent (grands montants).
+  - Ensuite : PR 2, les couleurs écrites en dur (point 4).
 
 ## Pas encore construit
 
