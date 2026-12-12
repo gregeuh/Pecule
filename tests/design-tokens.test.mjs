@@ -40,3 +40,13 @@ test("rounded corners use the --radius-* tokens, never a size in px or rem", asy
   );
   assert.deepEqual(raw, []);
 });
+
+test("globals.css takes every colour from the theme (only shadows keep their own)", async () => {
+  const css = postcss.parse(await readFile(new URL("../app/globals.css", import.meta.url), "utf8"));
+  const raw = [];
+  css.walkDecls((d) => {
+    if (d.prop.startsWith("--") || /shadow/.test(d.prop)) return;
+    if (/#[0-9a-f]{3,8}\b/i.test(d.value)) raw.push(`${d.parent.selector} ${d.prop}: ${d.value}`);
+  });
+  assert.deepEqual(raw, []);
+});
