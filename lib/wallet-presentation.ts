@@ -1,15 +1,22 @@
 import type { Account } from "./budget";
 /** Upgrade legacy presentation swatches without rewriting a saved account or goal. */
 const swatches: Record<string, string> = {
-  "#335cff": "#245af3",
-  "#a48bdb": "#f4ac36",
-  "#edac69": "#8248f4",
-  "#5b9b86": "#16765a",
-  "#d77992": "#b84866",
-  "#5b99c1": "#246f9b",
+  "#335cff": "#2a5bd7", // Saphir
+  "#a48bdb": "#f5b82e", // Soleil
+  "#edac69": "#6b3fd4", // Améthyste
+  "#5b9b86": "#0f7f5c", // Émeraude
+  "#d77992": "#c23a55", // Rubis
+  "#5b99c1": "#087489", // Lagon
+  // Teintes de la palette précédente, au cas où l’une d’elles aurait été enregistrée telle quelle.
+  "#245af3": "#2a5bd7",
+  "#f4ac36": "#f5b82e",
+  "#8248f4": "#6b3fd4",
+  "#16765a": "#0f7f5c",
+  "#b84866": "#c23a55",
+  "#246f9b": "#087489",
 };
 export function walletColor(color: string) {
-  return swatches[color.toLowerCase()] ?? (/^#[0-9a-f]{6}$/i.test(color) ? color : "#245af3");
+  return swatches[color.toLowerCase()] ?? (/^#[0-9a-f]{6}$/i.test(color) ? color : "#2a5bd7");
 }
 export function walletInk(color: string) {
   const channels = walletColor(color)

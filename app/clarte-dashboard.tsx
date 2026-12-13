@@ -529,15 +529,16 @@ export default function ClarteDashboard(p: Props) {
       onOpen={p.onCalculate}
     />
   );
-  // « Et si j'achète… ? »: the purchase simulator, right under what is left to spend.
+  // « Et si j'achète… ? »: the purchase simulator, at the foot of the card that says what is left to spend.
   const heroWithSimulator = hero && (
-    <>
+    <div className="home-hero-card">
       {hero}
       <button type="button" className="purchase-entry" onClick={p.onPurchase}>
         <ShoppingBag size={16} aria-hidden="true" />
-        Et si j’achète… ?
+        <span>Et si j’achète… ?</span>
+        <ChevronRight size={17} aria-hidden="true" />
       </button>
-    </>
+    </div>
   );
   const shown = visibleBlocks(b.settings.homeLayout, urgent);
   if (compact)

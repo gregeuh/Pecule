@@ -66,6 +66,7 @@ export default function HomeTiles(p: Props) {
         <span className="home-tile-title">Comptes</span>
         {accounts.slice(0, 2).map((a) => (
           <span key={a.id} className="home-tile-account" style={walletSurfaceStyles(a.color) as CSSProperties}>
+            <i aria-hidden="true" />
             <small>{a.name}</small>
             <b>{p.m(accountBalance(b, a.id, p.today))}</b>
           </span>
@@ -80,24 +81,24 @@ export default function HomeTiles(p: Props) {
 
       <button type="button" className="home-tile home-tile-recurring" onClick={p.onRecurring}>
         <span className="home-tile-title">Récurrences</span>
-        {summary.chargesCount > 0 && (
-          <span className="home-tile-sub">
-            {summary.remaining > 0 ? (
-              <>
-                Encore <b>{p.m(summary.remaining)}</b> {until}
-              </>
-            ) : (
-              <>Plus aucune charge {until}</>
-            )}
-          </span>
-        )}
+        {summary.chargesCount > 0 &&
+          (summary.remaining > 0 ? (
+            <span className="home-tile-figure">
+              <b>{p.m(summary.remaining)}</b>
+              <small>encore à payer {until}</small>
+            </span>
+          ) : (
+            <span className="home-tile-sub">Plus aucune charge {until}</span>
+          ))}
         {next.length ? (
           <span className="home-tile-list">
             {next.map((t) => (
               <span key={t.id}>
-                <span className="home-tile-name">{t.label}</span>
+                <span className="home-tile-name">
+                  <span>{t.label}</span>
+                  <small>{parseDate(t.date).getDate()}</small>
+                </span>
                 <b className={t.amount > 0 ? "positive" : ""}>{p.m(t.amount, false, true)}</b>
-                <small>{parseDate(t.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</small>
               </span>
             ))}
           </span>
@@ -109,23 +110,19 @@ export default function HomeTiles(p: Props) {
       <button type="button" className="home-tile home-tile-month" onClick={p.onTransactions}>
         <span className="home-tile-title">{Month}</span>
         <span className="home-tile-figure">
-          <small>Dépenses</small>
           <b>{p.m(p.spent)}</b>
+          <small>dépensés</small>
         </span>
         <span className="home-tile-track" aria-hidden="true">
           <i style={{ width: p.hidden ? "0%" : `${spentShare}%` }} />
         </span>
         {salary ? (
-          <span className="home-tile-figure">
-            <small>Salaire attendu</small>
-            <b className="home-tile-date">
-              {parseDate(salary.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" })}
-            </b>
+          <span className="home-tile-sub">
+            Salaire attendu {parseDate(salary.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" })}
           </span>
         ) : (
-          <span className="home-tile-figure">
-            <small>Revenus</small>
-            <b className={p.income > 0 ? "positive" : undefined}>{p.m(p.income)}</b>
+          <span className="home-tile-sub">
+            Revenus <b className={p.income > 0 ? "positive" : undefined}>{p.m(p.income)}</b>
           </span>
         )}
       </button>

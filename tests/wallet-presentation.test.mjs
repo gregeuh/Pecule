@@ -12,9 +12,10 @@ function luminance(hex) {
 test("wallet swatches upgrade old presets and preserve custom colors without mutating the account", () => {
   const account = { id: "qa", color: "#a48bdb", type: "savings", openingBalance: 123456 };
   const before = structuredClone(account);
-  assert.equal(walletColor(account.color), "#f4ac36");
+  assert.equal(walletColor(account.color), "#f5b82e");
+  assert.equal(walletColor("#245af3"), "#2a5bd7");
   assert.equal(walletColor("#BADA55"), "#BADA55");
-  assert.equal(walletColor("invalid"), "#245af3");
+  assert.equal(walletColor("invalid"), "#2a5bd7");
   assert.equal(accountKind(account), "Compte d’épargne");
   assert.deepEqual(account, before);
 });
@@ -26,6 +27,8 @@ test("wallet card text has at least 4.5:1 contrast on preset and custom colors",
     "#5b9b86",
     "#d77992",
     "#5b99c1",
+    "#245af3",
+    "#f4ac36",
     "#ffffff",
     "#000000",
     "#777777",
