@@ -123,7 +123,11 @@ Dernière mise à jour : 12 décembre 2026.
   - Arrondis en dur remplacés par `--radius-*` (barres fines en `--radius-pill`).
   - Garde-fou `tests/design-tokens.test.mjs` (pas de texte fluide, pas de 14 px, pas d’arrondi en px).
   - Captures : 30 des 40 captures (10 écrans × clair/sombre × 390/1440 px, horloge fixée) identiques au pixel ; seuls l’accueil, l’ajout, la fiche, Comptes et Épargne changent (grands montants).
-  - Ensuite : PR 2, les couleurs écrites en dur (point 4).
+- Remise en ordre du design, PR 2 sur 2 (point 4), en attente :
+  - `app/globals.css` (ancienne peau gris-bleu) prend toutes ses couleurs du thème : 102 couleurs remplacées par `--ink`, `--muted`, `--blue`, `--blue-soft`, `--line`, `--card`, `--surface-inset`, `--soft-hover`, `--danger`, `--overlay`… Garde-fou dans `tests/design-tokens.test.mjs`.
+  - Mode sombre corrigé : le bouton rond des encadrés « i » ouverts et le bouton « Supprimer mon compte » écrivaient en blanc sur du cuivre / rose clair ; ils utilisent `--on-action` (texte foncé en sombre).
+  - Restent en dur, volontairement : ombres (43), reflets blancs translucides des segments et boutons, cochon de l’accueil, couleurs des icônes de catégories et d’objectifs, aperçus des thèmes clair/sombre dans Réglages, bouton rouge `.danger`, interrupteur iPhone, impression du bilan, et `app/reference.css`.
+  - Captures : 64 captures (40 écrans de l’app + connexion, mot de passe oublié, compte supprimé, détail d’un compte, recherche, message après enregistrement ; clair et sombre ; 390 et 1440 px) identiques au pixel.
 
 ## Pas encore construit
 
