@@ -593,7 +593,7 @@
 :root .info-note > summary::-webkit-details-marker { display: none; }
 :root .info-note > summary > span:nth-of-type(1) { flex: 1; min-width: 0; }
 :root .info-note-toggle { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid var(--line); color: var(--blue); font: 600 13px var(--font-display); }
-:root .info-note[open] .info-note-toggle { background: var(--blue); border-color: var(--blue); color: #fff; }
+:root .info-note[open] .info-note-toggle { background: var(--blue); border-color: var(--blue); color: var(--on-action); }
 :root .info-note-body { padding: 0 14px 14px 41px; font-size: var(--text-body); line-height: 1.65; }
 :root .info-note-body p { margin: 0 0 8px; }
 :root .plan-explanation .info-note { margin-top: 0; }

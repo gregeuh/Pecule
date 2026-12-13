@@ -324,7 +324,7 @@
 :root .modal .purchase-alternatives strong { font-size: var(--text-row); font-weight: 600; }
 :root .modal .purchase-alternatives small { font-size: var(--text-small); line-height: 1.35; color: var(--muted); }
 :root .modal .purchase-alt-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-m); font-size: var(--text-small); font-weight: 700; }
-:root .modal .purchase-alt-icon[data-kind="savings"] { background: #f4ac36; color: #2a1d05; }
+:root .modal .purchase-alt-icon[data-kind="savings"] { background: var(--wallet-gold); color: #2a1d05; }
 :root .modal .purchase-alt-icon[data-kind="wait"] { background: color-mix(in srgb, var(--green) 14%, var(--card)); color: color-mix(in srgb, var(--green) 62%, var(--ink)); }
 :root .modal .purchase-alt-icon[data-kind="split"] { background: var(--surface-inset); color: var(--ink); }
 :root .modal .purchase-alt-icon[data-kind="goal"] { background: #6b4bd1; color: #fff; }
@@ -498,7 +498,7 @@
 :root .app-shell .security-confirm input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--danger); }
 :root .app-shell .security-delete-password { margin: 0 0 16px; }
 :root .app-shell .security-delete-password small { color: var(--muted); font-size: var(--text-caption); }
-:root .app-shell .security-delete { min-height: 54px; border-radius: var(--radius-pill); background: var(--danger); color: #fff; font-size: var(--text-row); font-weight: 700; cursor: pointer; }
+:root .app-shell .security-delete { min-height: 54px; border-radius: var(--radius-pill); background: var(--danger); color: var(--on-action); font-size: var(--text-row); font-weight: 700; cursor: pointer; }
 :root .app-shell .security-delete:disabled { opacity: .45; cursor: not-allowed; }
 :root .auth-shell .auth-button-link { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 8px; text-decoration: none; }
 
