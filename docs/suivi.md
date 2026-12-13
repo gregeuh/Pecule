@@ -112,6 +112,11 @@ Dernière mise à jour : 12 décembre 2026.
 
 ## En cours
 
+- Accueil resserré et couleurs « vif et chaud » (maquettes https://claude.ai/artifact/Xb7SUyJaT9DbUrEegjB7Aw, choisies par la propriétaire le 12 décembre), en attente de relecture :
+  - « Et si j’achète… ? » au pied de la carte « Ce qu’il vous reste » (`.home-hero-card`) ; le grand vide venait de trois blocs vides de l’accueil qui gardaient leur espacement (`.home-block:empty` est maintenant masqué aussi dans la disposition en tuiles).
+  - Tuiles : un chiffre fort chacune (reste à payer, dépensé, solde), le reste en 13 px ; comptes en lignes avec une pastille de couleur ; jour de l’échéance à côté du nom. Sur iPhone, `#main-content small` passe les petits textes à 15 px : les règles des tuiles commencent donc par `#main-content`.
+  - Couleurs des comptes et objectifs : Saphir `#2a5bd7`, Soleil `#f5b82e` (texte noir), Améthyste `#6b3fd4`, Émeraude `#0f7f5c`, Rubis `#c23a55`, Lagon `#087489`. Les couleurs enregistrées restent les mêmes clés ; `walletColor` (`lib/wallet-presentation.ts`) les affiche dans la nouvelle palette, y compris les teintes de la palette précédente.
+
 - Remise en ordre du design, PR 1 sur 2 (points 1 à 3 ci-dessous), en attente de relecture :
   - Plus de 14 px : boutons « Ajouter autre chose », « Déplacer » / « Plus tard » du mois et unités de « Répéter » à 15 px ; « prochaine le … » et « Ouverture de Pécule » à 13 px.
   - Grands montants : deux jetons dans `app/theme.css`, `--text-hero` 44 px (« Ce qu’il vous reste », accueil) et `--text-amount` 40 px (saisie, fiche, total des comptes, épargne, cartes de comptes, simulateur, renfort). Plus aucun `clamp()` ni `vw` sur une taille de texte. Montants très longs : `--text-large` (accueil) ou `--text-title` (cartes).

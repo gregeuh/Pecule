@@ -74,3 +74,30 @@
 :root .home-hero .home-hero-period-text { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-small); font-weight: 500; color: var(--muted); }
 :root .home-hero .home-hero-period-text > span::first-letter { text-transform: uppercase; }
 :root .home-hero .home-hero-period-text b { color: var(--blue); font-weight: 700; white-space: nowrap; }
+
+/* Accueil resserré (maquettes https://claude.ai/artifact/Xb7SUyJaT9DbUrEegjB7Aw). */
+:root .home-tiles-layout > .home-block:empty { display: none; }
+:root .home-tiles-layout { gap: 16px; }
+:root .home-tiles { gap: 12px; }
+/* « Et si j'achète… ? » au pied de la carte « Ce qu'il vous reste ». */
+:root .home-hero-card { display: flex; flex-direction: column; margin: 0 0 18px; }
+:root .home-tiles-layout > .home-hero-card { margin: 0; }
+:root .app-shell .home-hero-card > .home-hero { margin: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+:root .app-shell .home-hero-card > .purchase-entry {
+  align-self: stretch; justify-content: flex-start; gap: 10px; min-height: 48px; margin: 0; padding: 0 16px 0 18px;
+  border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-l) var(--radius-l); font-size: var(--text-row);
+}
+:root .home-hero-card > .purchase-entry > span { flex: 1; text-align: left; }
+/* Tuiles : un chiffre fort chacune, le reste en petit (13 px, au-dessus de la règle mobile `#main-content small`). */
+:root .home-tiles .home-tile-figure b { font-size: var(--text-subtitle); }
+:root #main-content .home-tiles .home-tile-figure small { font-size: var(--text-small); font-weight: 600; color: var(--muted); }
+:root .home-tiles .home-tile-sub { font-size: var(--text-small); font-weight: 600; }
+:root .home-tiles .home-tile-account { grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: center; padding: 0; background: none; color: var(--ink); }
+:root .home-tiles .home-tile-account > i { grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: var(--radius-s); background: var(--wallet-color); }
+:root #main-content .home-tiles .home-tile-account small { font-size: var(--text-small); color: var(--muted); font-weight: 600; opacity: 1; line-height: 1.25; }
+:root .home-tiles .home-tile-account b { font-size: var(--text-row); }
+:root .home-tiles .home-tile-list { gap: 6px; }
+:root .home-tiles .home-tile-name { display: flex; align-items: baseline; gap: 4px; font-weight: 600; }
+:root .home-tiles .home-tile-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root #main-content .home-tiles .home-tile-list .home-tile-name > small { flex: none; grid-column: auto; font-size: var(--text-small); font-weight: 600; color: var(--muted); }
+:root #main-content .home-tiles .home-tile-list > span { font-size: var(--text-small); column-gap: 8px; }
