@@ -95,6 +95,8 @@ type Props = {
   checks?: ReactNode;
   /** Opens « Mon accueil » (order and removal of the iPhone home blocks). */
   onEditHome: () => void;
+  /** The operation just captured: its row glows and the hero says by how much the amount moved. */
+  freshSave?: { id: string; amount: number } | null;
 };
 export default function ClarteDashboard(p: Props) {
   const compact = useCompactViewport();
@@ -269,6 +271,7 @@ export default function ClarteDashboard(p: Props) {
             id={t.id}
             label={t.label}
             className="clarte-transaction"
+            data-fresh={p.freshSave?.id === t.id || undefined}
             key={t.id}
             onClick={() => p.onTransaction(t)}
           >
@@ -516,6 +519,7 @@ export default function ClarteDashboard(p: Props) {
   };
   const hero = hasCurrent && !p.loadError && (
     <HomeHero
+      recent={p.freshSave?.amount ?? null}
       available={o.available}
       daily={o.daily}
       until={periodEnd}

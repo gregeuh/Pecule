@@ -32,7 +32,7 @@ export async function chooseOperationType(page,name) {
  if(await trigger.count())await trigger.click();
  await page.getByRole('button',{name,exact:true}).click();
  if(await trigger.count()){
-  await page.getByRole('button',{name:'Appliquer les filtres',exact:true}).click();
+  await page.getByRole('button',{name:/^(Voir \d+ opérations?|Aucune opération)$/}).click();
   await page.getByRole('dialog').waitFor({state:'hidden'});
  }
 }
@@ -42,7 +42,7 @@ export async function shiftOperationMonth(page,name) {
  await page.getByRole('button',{name,exact:true}).click();
  const month=await page.locator('.month-control > strong').innerText();
  if(await trigger.count()){
-  await page.getByRole('button',{name:'Appliquer les filtres',exact:true}).click();
+  await page.getByRole('button',{name:/^(Voir \d+ opérations?|Aucune opération)$/}).click();
   await page.getByRole('dialog').waitFor({state:'hidden'});
  }
  return month;

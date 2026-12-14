@@ -31,6 +31,8 @@ type Props = BudgetEditorProps & {
   notice: ReactNode;
   offlineCapture: boolean;
   captureSaving: boolean;
+  /** True for a beat after a capture is saved: the button shows « Enregistrée ». */
+  captureSaved?: boolean;
   merchantDirection: string;
   setMerchantDirection: (value: string) => void;
   noteDraftOpen: boolean;
@@ -55,6 +57,7 @@ export default function OperationEditor({
   notice,
   offlineCapture,
   captureSaving,
+  captureSaved = false,
   merchantDirection,
   setMerchantDirection,
   noteDraftOpen,
@@ -132,6 +135,7 @@ export default function OperationEditor({
           customIconUrl={modal.initialCustomIconUrl}
           hidden={hidden}
           saving={captureSaving}
+          saved={captureSaved}
           error={error}
           onDirection={setMerchantDirection}
           onReset={onReset}

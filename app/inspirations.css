@@ -1,0 +1,126 @@
+/* Retours de la vidéo « Qui copier pour designer ton app ? » (maquettes https://claude.ai/artifact/YPgmoLHGwHY62gkC6XzkEW). Loaded last. */
+
+/* 1 · Chercher et filtrer (Airbnb) : une rangée de catégories à toucher, soulignée sous la sélection. */
+:root .category-strip {
+  display: flex; gap: 2px; margin: 4px -4px 10px; padding: 0 4px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--line); scroll-snap-type: x proximity;
+}
+:root .category-strip::-webkit-scrollbar { display: none; }
+:root .category-strip > button {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 68px; min-height: 64px;
+  padding: 6px 6px 10px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: var(--text-caption); font-weight: 500;
+  cursor: pointer; scroll-snap-align: start; transition: color .15s, border-color .15s;
+}
+:root .category-strip > button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+:root .category-strip .category-icon { width: 34px; height: 34px; border-radius: var(--radius-m); }
+:root .category-strip > button[aria-pressed="false"] .category-icon { opacity: .9; }
+:root .category-strip-all {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-m);
+  background: var(--surface-inset); color: var(--ink);
+}
+:root .category-summary {
+  display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 10px;
+  font-size: var(--text-body); font-weight: 700; color: var(--ink);
+}
+:root .category-summary strong { font-variant-numeric: tabular-nums; }
+
+/* Filtres : tuiles de catégories, barres des montants, bouton « Voir N opérations ». */
+:root .filter-categories, :root .filter-amount { display: grid; gap: 0; margin-bottom: 26px; }
+:root .filter-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+:root .filter-category-grid > button {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
+  min-height: 76px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--card);
+  box-shadow: none; color: var(--ink); font: inherit; font-size: var(--text-caption); font-weight: 600; text-align: left; cursor: pointer;
+}
+:root .filter-category-grid > button > span:not(.category-icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .filter-category-grid > button small { position: absolute; top: 10px; right: 12px; color: var(--muted); font-size: var(--text-caption); font-weight: 500; }
+:root .filter-category-grid > button[aria-pressed="true"] { border: 2px solid var(--ink); padding: 9px 11px; background: var(--bg); }
+:root .filter-category-grid .category-icon { width: 28px; height: 28px; border-radius: var(--radius-s); }
+:root .filter-histogram { display: flex; align-items: flex-end; gap: 3px; height: 48px; padding: 0 4px; margin-bottom: 12px; }
+:root .filter-histogram > span { flex: 1; min-height: 2px; border-radius: var(--radius-s) var(--radius-s) 0 0; background: var(--line); transition: background .15s; }
+:root .filter-histogram > span[data-inside] { background: var(--ink); }
+:root .filter-amount-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* 2 · Premier lancement (Duolingo) : une barre de progression, Pécule qui pose la question, des choix à toucher. */
+:root .setup-progress { height: 12px; margin: 4px 0 22px; border-radius: var(--radius-pill); background: var(--surface-inset); overflow: hidden; }
+:root .setup-progress > span {
+  display: block; height: 100%; border-radius: var(--radius-pill); background: var(--blue);
+  transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s;
+}
+:root .setup-progress > span[data-done] { background: var(--green); }
+:root .setup-coach { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 18px; animation: setup-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+:root .setup-coach-face {
+  flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--blue); color: var(--on-action, #fff); font-family: var(--font-brand, inherit); font-size: var(--text-title); font-weight: 800;
+}
+:root .setup-coach > p {
+  margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
+  background: var(--card); color: var(--ink); font-size: var(--text-row); font-weight: 600; line-height: 1.35;
+}
+:root .budget-setup form { animation: setup-in .35s .05s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes setup-in { from { opacity: 0; transform: translateX(24px); } }
+:root .setup-choices { display: grid; gap: 10px; margin-bottom: 18px; }
+:root .setup-choices > button {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px;
+  border: 2px solid var(--line); border-bottom-width: 4px; border-radius: var(--radius-l); background: var(--card); box-shadow: none;
+  color: var(--ink); font: inherit; font-size: var(--text-row); font-weight: 600; text-align: left; cursor: pointer;
+  transition: transform .12s, border-color .15s, background .15s;
+}
+:root .setup-choices > button small { color: var(--muted); font-size: var(--text-small); font-weight: 500; }
+:root .setup-choices > button:active { transform: translateY(2px); border-bottom-width: 2px; }
+:root .setup-choices > button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
+:root .setup-reward {
+  display: grid; justify-items: center; gap: 6px; margin-bottom: 18px; padding: 20px 16px; border-radius: var(--radius-l);
+  background: var(--card); text-align: center; animation: setup-pop .5s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+:root .setup-reward > span { color: var(--muted); font-size: var(--text-body); font-weight: 600; }
+:root .setup-reward > strong { font-size: var(--text-amount); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+:root .setup-reward > small { color: var(--muted); font-size: var(--text-small); }
+@keyframes setup-pop { from { opacity: 0; transform: scale(.92); } }
+
+/* 3 · Accueil calme (Muji, Pentagram, Linear) : un seul grand chiffre, des lignes fines au lieu des tuiles. */
+:root .home-tiles.home-rows { display: flex; flex-direction: column; gap: 0; }
+:root .app-shell .home-tiles.home-rows > .home-row {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px;
+  padding: 14px 2px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+:root .app-shell .home-tiles.home-rows > .home-row:last-child { border-bottom: 1px solid var(--line); }
+:root .app-shell .home-tiles.home-rows > .home-row:active { transform: none; background: var(--surface-inset); }
+:root .home-rows .home-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+:root #main-content .home-rows .home-tile-title { color: var(--ink); font-size: var(--text-row); font-weight: 600; }
+:root #main-content .home-rows .home-row-detail {
+  display: block; overflow: hidden; color: var(--muted); font-size: var(--text-small); font-weight: 500; text-overflow: ellipsis; white-space: nowrap;
+}
+:root #main-content .home-rows .home-row-detail b { color: var(--ink); font-weight: 600; }
+:root .home-rows .home-tile-goal-line + .home-tile-goal-line::before { content: " · "; }
+:root .home-tiles.home-rows .home-tile-figure { display: block; flex: none; }
+:root .app-shell .home-tiles.home-rows .home-tile-figure b {
+  overflow: visible; color: var(--ink); font-size: var(--text-row); font-weight: 600; white-space: nowrap; opacity: 1;
+}
+:root #main-content .home-rows .home-tile-goal-line { display: inline; }
+@media (max-width: 760px) {
+  :root .app-shell .home-tiles-layout .home-hero-card,
+  :root .app-shell .home-tiles-layout .home-hero-card > .home-hero,
+  :root .app-shell .home-tiles-layout .home-hero-card > .purchase-entry { background: none; box-shadow: none; }
+  :root .app-shell .home-tiles-layout .home-hero-card > .home-hero { padding: 18px 2px 8px; }
+  :root .app-shell .home-tiles-layout .home-hero-card > .purchase-entry { padding-inline: 2px; border-radius: 0; }
+  :root .home-tiles-layout .home-hero .home-hero-label { font-size: var(--text-small); font-weight: 600; }
+  :root .home-tiles-layout .home-hero-amount { font-size: var(--text-display); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  :root .home-tiles-layout .home-hero-amount .amount-rest { font-size: var(--text-title); letter-spacing: -.01em; color: var(--muted); }
+  :root .home-tiles-layout .home-hero-amount[data-long="true"] { font-size: var(--text-amount); }
+}
+
+/* 4 · Micro-interactions (Framer, Apple) : le bouton devient une coche, la ligne ajoutée s’allume, le montant dit de combien il a bougé. */
+:root .modal .capture-footer .primary { transition: background .25s, transform .18s; }
+:root .modal .capture-footer .primary.is-saved { background: var(--green); color: var(--on-action, #fff); opacity: 1; animation: saved-pop .4s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes saved-pop { 40% { transform: scale(.96); } }
+:root .clarte-transaction[data-fresh], :root .transaction-row.is-fresh { animation: fresh-glow 1.6s ease-out .3s both; }
+@keyframes fresh-glow { from { background: var(--blue-soft); } }
+:root .home-hero .home-hero-recent { color: var(--ink); animation: fresh-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fresh-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  :root .setup-coach, :root .budget-setup form, :root .setup-reward, :root .clarte-transaction[data-fresh],
+  :root .transaction-row.is-fresh, :root .home-hero .home-hero-recent, :root .modal .capture-footer .primary.is-saved { animation: none; }
+}

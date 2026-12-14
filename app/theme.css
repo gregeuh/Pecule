@@ -112,6 +112,7 @@
   --text-large: 34px;     /* grands titres, montants principaux */
   --text-hero: 44px;      /* « Ce qu’il vous reste » sur l’accueil, seul et toujours à cette taille */
   --text-amount: 40px;    /* les autres grands montants : saisie, fiche, comptes, épargne, cartes */
+  --text-display: 60px;   /* « Ce qu’il vous reste » sur l’accueil iPhone calme, les centimes en --text-title */
   --radius-s: 8px;        /* petits éléments, pastilles d'icône */
   --radius-m: 12px;       /* champs, tuiles compactes */
   --radius-l: 16px;       /* cartes, plaques de liste */
