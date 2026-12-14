@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 12 décembre 2026.
+Dernière mise à jour : 14 décembre 2026.
 
 ## Fait récemment (en ligne)
 
@@ -110,24 +110,31 @@ Dernière mise à jour : 12 décembre 2026.
   - Tests `tests/global-search.test.mjs` ; `npm run test:e2e:recherche-instantanee` dans le job CI `interface`.
   - Après la fusion : déploiement Vercel réussi ; e2e en direct recherche-instantanee (mode démo), recherche, csp et home passent.
 
-## En cours
-
-- Accueil resserré et couleurs « vif et chaud » (maquettes https://claude.ai/artifact/Xb7SUyJaT9DbUrEegjB7Aw, choisies par la propriétaire le 12 décembre), en attente de relecture :
+- PR 80 : accueil resserré et couleurs « vif et chaud » (maquettes https://claude.ai/artifact/Xb7SUyJaT9DbUrEegjB7Aw) :
   - « Et si j’achète… ? » au pied de la carte « Ce qu’il vous reste » (`.home-hero-card`) ; le grand vide venait de trois blocs vides de l’accueil qui gardaient leur espacement (`.home-block:empty` est maintenant masqué aussi dans la disposition en tuiles).
   - Tuiles : un chiffre fort chacune (reste à payer, dépensé, solde), le reste en 13 px ; comptes en lignes avec une pastille de couleur ; jour de l’échéance à côté du nom. Sur iPhone, `#main-content small` passe les petits textes à 15 px : les règles des tuiles commencent donc par `#main-content`.
   - Couleurs des comptes et objectifs : Saphir `#2a5bd7`, Soleil `#f5b82e` (texte noir), Améthyste `#6b3fd4`, Émeraude `#0f7f5c`, Rubis `#c23a55`, Lagon `#087489`. Les couleurs enregistrées restent les mêmes clés ; `walletColor` (`lib/wallet-presentation.ts`) les affiche dans la nouvelle palette, y compris les teintes de la palette précédente.
 
-- Remise en ordre du design, PR 1 sur 2 (points 1 à 3 ci-dessous), en attente de relecture :
+- PR 78 : remise en ordre du design, partie 1 :
   - Plus de 14 px : boutons « Ajouter autre chose », « Déplacer » / « Plus tard » du mois et unités de « Répéter » à 15 px ; « prochaine le … » et « Ouverture de Pécule » à 13 px.
   - Grands montants : deux jetons dans `app/theme.css`, `--text-hero` 44 px (« Ce qu’il vous reste », accueil) et `--text-amount` 40 px (saisie, fiche, total des comptes, épargne, cartes de comptes, simulateur, renfort). Plus aucun `clamp()` ni `vw` sur une taille de texte. Montants très longs : `--text-large` (accueil) ou `--text-title` (cartes).
   - Arrondis en dur remplacés par `--radius-*` (barres fines en `--radius-pill`).
   - Garde-fou `tests/design-tokens.test.mjs` (pas de texte fluide, pas de 14 px, pas d’arrondi en px).
   - Captures : 30 des 40 captures (10 écrans × clair/sombre × 390/1440 px, horloge fixée) identiques au pixel ; seuls l’accueil, l’ajout, la fiche, Comptes et Épargne changent (grands montants).
-- Remise en ordre du design, PR 2 sur 2 (point 4), en attente :
+- PR 79 : remise en ordre du design, partie 2 (couleurs) :
   - `app/globals.css` (ancienne peau gris-bleu) prend toutes ses couleurs du thème : 102 couleurs remplacées par `--ink`, `--muted`, `--blue`, `--blue-soft`, `--line`, `--card`, `--surface-inset`, `--soft-hover`, `--danger`, `--overlay`… Garde-fou dans `tests/design-tokens.test.mjs`.
   - Mode sombre corrigé : le bouton rond des encadrés « i » ouverts et le bouton « Supprimer mon compte » écrivaient en blanc sur du cuivre / rose clair ; ils utilisent `--on-action` (texte foncé en sombre).
   - Restent en dur, volontairement : ombres (43), reflets blancs translucides des segments et boutons, cochon de l’accueil, couleurs des icônes de catégories et d’objectifs, aperçus des thèmes clair/sombre dans Réglages, bouton rouge `.danger`, interrupteur iPhone, impression du bilan, et `app/reference.css`.
   - Captures : 64 captures (40 écrans de l’app + connexion, mot de passe oublié, compte supprimé, détail d’un compte, recherche, message après enregistrement ; clair et sombre ; 390 et 1440 px) identiques au pixel.
+
+## En cours
+
+- Retours de la vidéo « Qui copier pour designer ton app ? » (maquettes https://claude.ai/artifact/YPgmoLHGwHY62gkC6XzkEW, les quatre demandées le 14 décembre), en attente de relecture :
+  - Recherche et filtres (Airbnb) : rangée de catégories à toucher sous la recherche des Opérations (les plus utilisées du mois d’abord), nombre et total des opérations de la catégorie. La fenêtre Filtres ajoute des tuiles de catégories (plusieurs possibles), des barres des montants avec Minimum / Maximum, et son bouton dit « Voir N opérations » pendant qu’on choisit ; « Tout effacer » remplace « Réinitialiser les filtres ». Logique dans `lib/operation-filter.ts` (`OperationFilterValues` gagne `categories`, `min`, `max`).
+  - Premier lancement (Duolingo) : la création du budget montre une barre de progression, Pécule qui pose une question par étape, des choix à toucher pour la date de paie, et le disponible estimé en grand à la fin. Les champs et l’enregistrement ne changent pas.
+  - Accueil calme (Muji, Pentagram, Linear) : sur iPhone, « Ce qu’il vous reste » sans carte, euros en `--text-display` (60 px, nouveau jeton) et centimes en `--text-title` (`AnimatedAmount split`, `lib/split-amount.ts`) ; les quatre tuiles deviennent quatre lignes fines (Mes comptes, Encore à payer, Dépensé en …, Épargne). Les classes `home-tile-*` restent pour les tests.
+  - Micro-interactions (Framer, Apple) : après « Enregistrer l’opération », le bouton passe au vert « Enregistrée » une demi-seconde, la ligne ajoutée s’allume sur l’accueil et dans Opérations, et la pastille de l’accueil dit « −4,80 € à l’instant » pendant 6 s. Rien de tout ça si les animations sont réduites.
+  - Styles dans `app/inspirations.css` (chargé en dernier). Le test de design accepte maintenant les boutons d’une rangée qui défile sur le côté.
 
 ## Pas encore construit
 

@@ -8,6 +8,7 @@ import Piggy from "./piggy";
 
 /** Top of the home: what is left to spend, with the piggy bank. Opens the explanation of the calculation. */
 export default function HomeHero({
+  recent = null,
   available,
   daily,
   until,
@@ -32,6 +33,8 @@ export default function HomeHero({
   savedCents: number;
   budgetKey: string;
   onOpen: () => void;
+  /** Amount of the operation just captured, shown for a few seconds instead of the daily figure. */
+  recent?: number | null;
 }) {
   const format = useCallback((cents: number) => (hidden ? "•••• €" : money(cents)), [hidden]);
   const label = untilPayday
@@ -59,7 +62,7 @@ export default function HomeHero({
       <span className="home-hero-text">
         <span className="home-hero-label">{label}</span>
         <strong className="home-hero-amount" data-long={format(available).length >= 12}>
-          <AnimatedAmount cents={available} hidden={hidden} format={format} />
+          <AnimatedAmount cents={available} hidden={hidden} format={format} split />
         </strong>
         {/* Where today sits between the last pay and the next one (or the 1st and the end of the month). */}
         <span className="home-hero-period" aria-hidden="true">
@@ -71,9 +74,15 @@ export default function HomeHero({
             <b>{periodRight}</b>
           </span>
         </span>
-        <span className="home-hero-pill">
-          {perDay} par jour{state ? ` · ${state}` : ""}
-        </span>
+        {recent !== null && !hidden ? (
+          <span className="home-hero-pill home-hero-recent" key={recent}>
+            {money(recent, true, true)} à l’instant · {perDay} par jour
+          </span>
+        ) : (
+          <span className="home-hero-pill">
+            {perDay} par jour{state ? ` · ${state}` : ""}
+          </span>
+        )}
       </span>
       <Piggy mood={piggyMood(tone)} savedCents={savedCents} budgetKey={budgetKey} hidden={hidden} />
     </button>

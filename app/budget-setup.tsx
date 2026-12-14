@@ -15,6 +15,14 @@ import {
 import { parseAmount } from "../lib/csv";
 import { ValidatedForm, FormField } from "./validated-form";
 const steps = ["Vos comptes", "Votre salaire", "Vos charges", "Votre épargne", "Récapitulatif"];
+/** One question per step, said by Pécule (the « onboarding façon Duolingo » of the video). */
+const questions = [
+  "Bonjour ! Combien avez-vous sur vos comptes, là, aujourd’hui ?",
+  "Quand tombe votre paie, et combien touchez-vous ?",
+  "Quelles charges reviennent chaque mois ?",
+  "Vous mettez de côté pour un projet ?",
+  "C’est prêt ! Voici votre point de départ.",
+];
 const id = () => crypto.randomUUID();
 export default function BudgetSetup({
   name,
@@ -29,7 +37,8 @@ export default function BudgetSetup({
     [budget, setBudget] = useState(() => emptyBudget(name)),
     [count, setCount] = useState(1),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [timing, setTiming] = useState<Rule["timing"]>("last-business-day");
   const lock = useRef(false),
     today = todayISO();
   const reset = (next: number) => {
@@ -167,15 +176,24 @@ export default function BudgetSetup({
     summary = overview(budget, today);
   return (
     <div className="budget-setup">
-      <ol className="setup-steps" aria-label="Création de votre budget">
-        {steps.map((label, i) => (
-          <li key={label} aria-current={step === i ? "step" : undefined}>
-            <span>{i < step ? <Check size={13} /> : i + 1}</span>
-            {label}
-          </li>
-        ))}
-      </ol>
-      <h3>{steps[step]}</h3>
+      <div
+        className="setup-progress"
+        role="progressbar"
+        aria-label="Création de votre budget"
+        aria-valuemin={1}
+        aria-valuemax={steps.length}
+        aria-valuenow={step + 1}
+        aria-valuetext={`Étape ${step + 1} sur ${steps.length} : ${steps[step]}`}
+      >
+        <span style={{ width: `${((step + 1) / steps.length) * 100}%` }} data-done={step === 4 || undefined} />
+      </div>
+      <h3 className="sr-only">{steps[step]}</h3>
+      <div className="setup-coach" key={`coach-${step}`}>
+        <span className="setup-coach-face" aria-hidden="true">
+          p.
+        </span>
+        <p>{questions[step]}</p>
+      </div>
       <ValidatedForm
         key={step}
         onSubmit={(e) => {
@@ -299,15 +317,27 @@ export default function BudgetSetup({
                     defaultValue={budget.rules.find((r) => r.category === "Salaire")?.startDate ?? today}
                   />
                 </FormField>
-                <FormField label="Date habituelle">
-                  <select name="timing">
-                    <option value="last-business-day">Dernier jour ouvré du mois</option>
-                    <option value="date">Jour fixe</option>
-                  </select>
-                </FormField>
-                <FormField label="Jour du mois (si date fixe)">
-                  <input type="number" name="day" min="1" max="31" required defaultValue={28} />
-                </FormField>
+                <input type="hidden" name="timing" value={timing} />
+                <div className="setup-choices" role="group" aria-label="Date habituelle">
+                  {(
+                    [
+                      ["last-business-day", "À la fin du mois", "le dernier jour ouvré"],
+                      ["date", "Toujours le même jour", "je choisis le jour"],
+                    ] as const
+                  ).map(([value, label, hint]) => (
+                    <button type="button" key={value} aria-pressed={timing === value} onClick={() => setTiming(value)}>
+                      <span>{label}</span>
+                      <small>{hint}</small>
+                    </button>
+                  ))}
+                </div>
+                {timing === "date" ? (
+                  <FormField label="Jour du mois">
+                    <input type="number" name="day" min="1" max="31" required defaultValue={28} />
+                  </FormField>
+                ) : (
+                  <input type="hidden" name="day" value="28" />
+                )}
               </>
             )}
           </>
@@ -436,7 +466,11 @@ export default function BudgetSetup({
         )}
         {step === 4 && (
           <div className="calculation-detail">
-            <p>Vérifiez votre point de départ. Vous pourrez tout ajuster dans votre espace.</p>
+            <div className="setup-reward" role="status">
+              <span>Disponible estimé aujourd’hui</span>
+              <strong>{money(summary.available)}</strong>
+              <small>Vous pourrez tout ajuster dans votre espace.</small>
+            </div>
             <div>
               <span>Vos comptes</span>
               <strong>{budget.accounts.length}</strong>
@@ -452,10 +486,6 @@ export default function BudgetSetup({
             <div>
               <span>Objectifs d’épargne</span>
               <strong>{budget.goals.length}</strong>
-            </div>
-            <div className="calculation-total">
-              <span>Disponible estimé aujourd’hui</span>
-              <strong>{money(summary.available)}</strong>
             </div>
             <p className="field-hint">Ce montant dépend des soldes et échéances que vous venez d’indiquer.</p>
           </div>

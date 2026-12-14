@@ -360,6 +360,11 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const [query, setQuery] = useState(""),
     [typeFilter, setTypeFilter] = useState("all"),
     [accountFilter, setAccountFilter] = useState("all"),
+    [categoryFilter, setCategoryFilter] = useState<string[]>([]),
+    [amountFilter, setAmountFilter] = useState({ min: "", max: "" }),
+    /** Micro-interactions after a capture: the button turns into « Enregistrée », the new row glows, the amount says by how much it moved. */
+    [savedFlash, setSavedFlash] = useState(false),
+    [freshSave, setFreshSave] = useState<{ id: string; amount: number; at: number } | null>(null),
     [month, setMonth] = useState(todayISO().slice(0, 7));
   const [sync] = useState(() => new BudgetSync(undefined, 20_000, user?.id));
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -1190,11 +1195,19 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       },
     });
   }
-  const filterValues: OperationFilterValues = { type: typeFilter, account: accountFilter, month };
+  const filterValues: OperationFilterValues = {
+    type: typeFilter,
+    account: accountFilter,
+    month,
+    categories: categoryFilter,
+    ...amountFilter,
+  };
   const updateFilters = (value: OperationFilterValues) => {
     setTypeFilter(value.type);
     setAccountFilter(value.account);
     setMonth(value.month);
+    setCategoryFilter(value.categories);
+    setAmountFilter({ min: value.min, max: value.max });
   };
   function exportCSV() {
     const rows = [
@@ -1372,6 +1385,11 @@ function BudgetAppContent({ user }: BudgetAppProps) {
             }
           : null;
       success = await save(next, repeatMessage);
+      if (success && !old) {
+        const at = Date.now();
+        setFreshSave({ id: item.id, amount: item.amount, at });
+        setTimeout(() => setFreshSave((current) => (current?.at === at ? null : current)), 6000);
+      }
     }
     if (modal.type === "rule") {
       const n = amount("amount");
@@ -1553,7 +1571,14 @@ function BudgetAppContent({ user }: BudgetAppProps) {
           type: modal.type === "transaction" && modal.returnToBalance ? "balance" : "reconcile",
           accountId: modal.returnAccountId,
         });
-      else setModal(null);
+      else if (modal.type === "transaction" && !modal.item && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // The check stays on the button for a beat before the sheet goes, so the save is seen, not guessed.
+        setSavedFlash(true);
+        setTimeout(() => {
+          setSavedFlash(false);
+          setModal(null);
+        }, 520);
+      } else setModal(null);
     }
   }
   if (!loaded) return <LaunchScreen />;
@@ -1852,6 +1877,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
             />
             {page === "overview" && (
               <ClarteDashboard
+                freshSave={freshSave}
                 onSearch={() => open({ type: "search" })}
                 onPaydaySavings={(plan, owed) => {
                   let next = b;
@@ -1871,7 +1897,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                     `${change.rule.label} passe à ${money(-change.to)} pour les prochaines dates.`,
                   )
                 }
-                onPriceDismiss={(change) => void save(dismissCheck(b, change.key), "C’est noté, cette carte ne reviendra pas.")}
+                onPriceDismiss={(change) =>
+                  void save(dismissCheck(b, change.key), "C’est noté, cette carte ne reviendra pas.")
+                }
                 onPostpone={(item, date) =>
                   void save(
                     postponeExpense(b, item, date),
@@ -1978,6 +2006,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 filterValues={filterValues}
                 updateFilters={updateFilters}
                 transactionEpoch={transactionEpoch}
+                freshId={freshSave?.id ?? null}
                 operationMotion={operationMotion}
                 importDraft={importDraft}
                 exportCSV={exportCSV}
@@ -2429,6 +2458,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                   <TransactionFilters
                     initial={filterValues}
                     accounts={b.accounts}
+                    transactions={b.transactions}
                     today={today}
                     onApply={(value) => {
                       updateFilters(value);
@@ -2614,7 +2644,10 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                           },
                         });
                       } else
-                        open({ type: "goal", draft: { name: action.label, target: action.amount, monthly: action.monthly } });
+                        open({
+                          type: "goal",
+                          draft: { name: action.label, target: action.amount, monthly: action.monthly },
+                        });
                     }}
                   />
                 )}
@@ -2905,6 +2938,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                     notice={notice}
                     offlineCapture={!online || loadError || offline.connectionUnavailable}
                     captureSaving={saving || offline.working}
+                    captureSaved={savedFlash}
                     merchantDirection={merchantDirection}
                     setMerchantDirection={setMerchantDirection}
                     noteDraftOpen={!!drafts?.get(modalKey(modal))?.note?.[0]}

@@ -83,7 +83,7 @@ try {
     if (mobile) {
       await page.getByRole("button", { name: /^Filtrer les opérations/ }).click();
       await dialog.getByRole("button", { name: "Mois précédent" }).click();
-      await dialog.getByRole("button", { name: "Appliquer les filtres" }).click();
+      await dialog.getByRole("button", { name: /^(Voir \d+ opérations?|Aucune opération)$/ }).click();
       await dialog.waitFor({ state: "hidden" });
     } else await page.getByRole("button", { name: "Mois précédent" }).click();
     const search = page.getByRole("textbox", { name: "Rechercher une opération", exact: true });

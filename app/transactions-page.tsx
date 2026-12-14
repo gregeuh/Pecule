@@ -14,6 +14,13 @@ import TransactionSelection from "./transaction-selection";
 import type { Modal } from "./budget-modal";
 import type { ImportDraft } from "./bank-import";
 import { LedgerTools, OperationFilterControls, type OperationFilterValues } from "./operation-filters";
+import {
+  activeFilterCount,
+  categoryCounts,
+  defaultFilters,
+  filterBound,
+  operationMatches,
+} from "../lib/operation-filter";
 
 function dateLabel(date: string, today: string) {
   return date === today
@@ -47,6 +54,8 @@ export type TransactionsPageProps = {
   filterValues: OperationFilterValues;
   updateFilters: (value: OperationFilterValues) => void;
   transactionEpoch: number;
+  /** The operation just captured, whose row glows once. */
+  freshId?: string | null;
   operationMotion: RefObject<HTMLElement | null>;
   importDraft: ImportDraft | null;
   exportCSV: () => void;
@@ -71,6 +80,7 @@ export default function TransactionsPage({
   filterValues,
   updateFilters,
   transactionEpoch,
+  freshId = null,
   operationMotion,
   importDraft,
   exportCSV,
@@ -90,21 +100,26 @@ export default function TransactionsPage({
           : true;
   const missing = useMemo(() => new Set(notOnStatement(b).map((f) => f.transaction.id)), [b]);
   const thisMonth = today.slice(0, 7);
-  const filterCount = Number(typeFilter !== "all") + Number(accountFilter !== "all") + Number(month !== thisMonth);
+  const filterCount = activeFilterCount(filterValues, thisMonth);
+  const chosen = filterValues.categories;
+  const pickCategory = (name: string | null) =>
+    updateFilters({
+      ...filterValues,
+      categories: name === null || (chosen.length === 1 && chosen[0] === name) ? [] : [name],
+    });
   const accountName = (id: string) => b.accounts.find((a) => a.id === id)?.name;
   const searching = query.trim().length > 0;
   const everyMonth = searching && searchScope === "all";
   // The month totals and the list read the same filters; only the list also shows the operations to come.
   const matches = (t: Transaction) =>
     (everyMonth || t.date.startsWith(month)) &&
-    (accountFilter === "all" || t.accountId === accountFilter) &&
-    (typeFilter === "all" || (typeFilter === "expense" ? t.amount < 0 : t.amount > 0)) &&
+    operationMatches(t, filterValues) &&
     (!searching || matchesSearch(query, [t.label, t.category, t.note], t.amount));
   const transactionRow = (t: Transaction) => (
     <OperationGesture
       id={t.id}
       label={t.label}
-      className="transaction-row full"
+      className={t.id === freshId ? "transaction-row full is-fresh" : "transaction-row full"}
       key={t.id}
       onClick={() => open({ type: "transaction", item: t })}
     >
@@ -223,6 +238,37 @@ export default function TransactionsPage({
             </button>
           )}
         </div>
+        {(() => {
+          // Categories of the month shown, for the type and account chosen, most used first.
+          const counts = categoryCounts(
+            b.transactions.filter(
+              (t) =>
+                (everyMonth || t.date.startsWith(month)) && operationMatches(t, { ...filterValues, categories: [] }),
+            ),
+          );
+          if (counts.length < 2 && !chosen.length) return null;
+          return (
+            <div className="category-strip" role="group" aria-label="Catégories">
+              <button type="button" aria-pressed={!chosen.length} onClick={() => pickCategory(null)}>
+                <span className="category-strip-all" aria-hidden="true">
+                  <Search size={15} />
+                </span>
+                <span>Tout</span>
+              </button>
+              {counts.map((c) => (
+                <button
+                  type="button"
+                  key={c.name}
+                  aria-pressed={chosen.includes(c.name)}
+                  onClick={() => pickCategory(c.name)}
+                >
+                  <CategoryIcon category={c.name} size={16} />
+                  <span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+          );
+        })()}
         <LedgerTools compact={compact} open={toolsOpen}>
           <div className="toolbar-actions">
             <button type="button" className="secondary compact" onClick={() => open({ type: "import" })}>
@@ -291,14 +337,32 @@ export default function TransactionsPage({
                 <X size={14} />
               </button>
             )}
+            {chosen.length > 0 && (
+              <button type="button" onClick={() => pickCategory(null)} aria-label="Retirer le filtre de catégorie">
+                {chosen.length === 1 ? chosen[0] : `${chosen.length} catégories`}
+                <X size={14} />
+              </button>
+            )}
+            {(filterBound(filterValues.min) !== null || filterBound(filterValues.max) !== null) && (
+              <button
+                type="button"
+                onClick={() => updateFilters({ ...filterValues, min: "", max: "" })}
+                aria-label="Retirer le filtre de montant"
+              >
+                {filterBound(filterValues.min) === null
+                  ? `Jusqu’à ${m(filterBound(filterValues.max) ?? 0)}`
+                  : filterBound(filterValues.max) === null
+                    ? `À partir de ${m(filterBound(filterValues.min) ?? 0)}`
+                    : `${m(filterBound(filterValues.min) ?? 0)} à ${m(filterBound(filterValues.max) ?? 0)}`}
+                <X size={14} />
+              </button>
+            )}
             <button
               type="button"
               className="text-button"
               onClick={() => {
                 setQuery("");
-                setTypeFilter("all");
-                setAccountFilter("all");
-                setMonth(thisMonth);
+                updateFilters(defaultFilters(thisMonth));
               }}
             >
               Réinitialiser les filtres
@@ -347,15 +411,37 @@ export default function TransactionsPage({
           const items = b.transactions
             .filter((t) => quickMatch(t) && matches(t))
             .sort((a, b) => b.date.localeCompare(a.date));
+          const total = items.reduce((sum, t) => sum + t.amount, 0);
           return items.length ? (
-            <TransactionSelection
-              key={JSON.stringify([query, typeFilter, accountFilter, month, transactionEpoch, quick, everyMonth])}
-              items={items}
-              renderRow={transactionRow}
-              formatAmount={(n) => m(n, true, true)}
-              dateLabel={(date) => dateLabel(date, today) + (date > today ? " · À venir" : "")}
-              onBulk={(ids) => open({ type: "bulk", ids })}
-            />
+            <>
+              {chosen.length > 0 && (
+                <p className="category-summary" role="status">
+                  <span>
+                    {items.length} opération{items.length > 1 ? "s" : ""}
+                  </span>
+                  <strong>{m(total, true, true)}</strong>
+                </p>
+              )}
+              <TransactionSelection
+                key={JSON.stringify([
+                  query,
+                  typeFilter,
+                  accountFilter,
+                  month,
+                  transactionEpoch,
+                  quick,
+                  everyMonth,
+                  chosen,
+                  filterValues.min,
+                  filterValues.max,
+                ])}
+                items={items}
+                renderRow={transactionRow}
+                formatAmount={(n) => m(n, true, true)}
+                dateLabel={(date) => dateLabel(date, today) + (date > today ? " · À venir" : "")}
+                onBulk={(ids) => open({ type: "bulk", ids })}
+              />
+            </>
           ) : (
             <Empty
               icon={Search}

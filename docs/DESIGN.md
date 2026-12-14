@@ -31,7 +31,7 @@ Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans 
   `--text-row` 17 (lignes de liste, boutons, champs) · `--text-subtitle` 20 (titres de bloc) · `--text-title` 28 (titres, montants moyens) ·
   `--text-large` 34 (grands titres).
 - Grands montants, deux tailles fixes, les mêmes sur iPhone et sur ordinateur (pas de `clamp()`) :
-  `--text-hero` 44 pour « Ce qu’il vous reste » sur l’accueil, `--text-amount` 40 pour tous les autres grands montants (saisie d’une opération, fiche, total des comptes, épargne, cartes de comptes, simulateur). Un montant très long passe à `--text-large` (accueil) ou `--text-title` (cartes) pour ne jamais déborder.
+  `--text-hero` 44 pour « Ce qu’il vous reste » sur l’accueil ordinateur (`--text-display` 60 sur l’accueil iPhone, centimes en `--text-title`), `--text-amount` 40 pour tous les autres grands montants (saisie d’une opération, fiche, total des comptes, épargne, cartes de comptes, simulateur). Un montant très long passe à `--text-large` (accueil) ou `--text-title` (cartes) pour ne jamais déborder.
   Rien sous 12 px.
   Une nouvelle règle utilise un de ces noms, jamais une taille en px.
 - Titres de page simples (« Opérations », « Récurrences ») : pas de slogan.
@@ -50,6 +50,8 @@ Règle de contraste (vérifiée par `tests/theme-contrast.test.mjs` et axe dans 
 - **Ligne** : icône 36 px, titre 15 px, détail 12 px, montant aligné à droite ; toute la ligne est un bouton (cible ≥ 44 px).
 - **Fenêtre du bas** (actions, confirmations) : les actions destructrices y vont, jamais en permanence dans une liste ; une suppression se confirme en nommant l’objet et ses conséquences.
 - **Pastilles de filtre** : 44 px de haut, la sélection en contour d’action.
+- **Accueil iPhone** (« accueil calme ») : le grand chiffre sans carte, puis des lignes fines (nom, une ligne de détail, un chiffre) au lieu de tuiles.
+- **Rangée de catégories** (Opérations) : icônes de catégorie qui défilent sur le côté, la sélection soulignée en noir.
 - **Réglages** : une liste groupée façon iPhone. Titre de groupe 13 px gris, lignes de 48 px avec une icône 30 px (glyphe blanc sur couleur), la valeur actuelle à droite et un chevron. Chaque ligne ouvre une sous-page (« ‹ Réglages », grand titre). Les choix sont des lignes cochées, les montants se tapent dans la ligne : tout s’enregistre seul, sans bouton.
 - **Jauges** : piste `--surface-inset`, remplissage coloré ≥ 3:1 sur la carte.
 

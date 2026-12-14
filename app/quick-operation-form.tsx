@@ -36,6 +36,7 @@ type Props = {
   customIconUrl?: string;
   hidden: boolean;
   saving: boolean;
+  saved?: boolean;
   error: string;
   onDirection: (value: string) => void;
   onReset: () => void;
@@ -325,8 +326,13 @@ export default function QuickOperationForm(p: Props) {
         )}
       </div>
       <div className="capture-footer form-actions">
-        <SubmitButton busy={p.saving} icon={<Check size={16} />}>
-          Enregistrer l’opération
+        <SubmitButton
+          busy={p.saving && !p.saved}
+          icon={<Check size={16} />}
+          className={p.saved ? "primary is-saved" : "primary"}
+          disabled={p.saved}
+        >
+          <span aria-live="polite">{p.saved ? "Enregistrée" : "Enregistrer l’opération"}</span>
         </SubmitButton>
         <button type="submit" name="afterSave" value="continue" className="secondary" disabled={p.saving}>
           Enregistrer et continuer
