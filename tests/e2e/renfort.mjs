@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { shiftDate, todayISO } from "../../lib/budget.ts";
-import { chromiumOptions, openOperationComposer, waitForWallet } from "./ui-helpers.mjs";
+import { chromiumOptions, openOperationComposer, waitForWallet, revealMerchantOptions } from "./ui-helpers.mjs";
 
 /**
  * A tight month: when a big planned expense would take the current account below zero, the home advises moving
@@ -47,6 +47,7 @@ try {
     await openOperationComposer(page);
     await dialog.locator("input[name=amount]").fill("3000");
     await dialog.locator("input[name=label]").fill("QA grosse dépense");
+    await revealMerchantOptions(page);
     await dialog.locator("input[name=date]").fill(shiftDate(todayISO(), 1));
     await dialog.getByRole("button", { name: "Enregistrer l’opération", exact: true }).click();
     await dialog.waitFor({ state: "hidden" });

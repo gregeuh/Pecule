@@ -147,6 +147,8 @@ import EmptyState from "./empty-state";
 import { ErrorMessage } from "./interface-feedback";
 import CategoryIcon from "./category-icon";
 import ForecastOutlook from "./forecast-outlook";
+import FormOptions from "./form-options";
+import WalletAccounts from "./wallet-accounts";
 import ClarteDashboard from "./clarte-dashboard";
 import SpendingPlan from "./spending-plan";
 import MobileDock from "./mobile-dock";
@@ -1645,6 +1647,21 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     }
   }
   if (!loaded) return <LaunchScreen />;
+  // Shown in Opérations, and on the home of who put it back there.
+  const capture = (
+    <CaptureRoutine
+      budget={b}
+      today={today}
+      hidden={hidden}
+      saving={busy}
+      onAdd={() => (b.accounts.length ? open({ type: "transaction" }) : open({ type: "account" }))}
+      onFavorite={openFavorite}
+      onFavorites={() => open({ type: "favorites" })}
+      onReview={() => open({ type: "review" })}
+      onCatchup={() => open({ type: "review", date: catchupDate(b, today) })}
+      onReminders={() => navigate("settings", "reminder")}
+    />
+  );
   const capturing = modal?.type === "transaction" && !modal.item;
   const notice = toast ? (
     <BudgetNotice
@@ -2008,20 +2025,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 onGoals={() => navigate("goals")}
                 onPlan={() => navigate("plan")}
                 onAddAccount={() => open({ type: "account" })}
-                capture={
-                  <CaptureRoutine
-                    budget={b}
-                    today={today}
-                    hidden={hidden}
-                    saving={busy}
-                    onAdd={() => (b.accounts.length ? open({ type: "transaction" }) : open({ type: "account" }))}
-                    onFavorite={openFavorite}
-                    onFavorites={() => open({ type: "favorites" })}
-                    onReview={() => open({ type: "review" })}
-                    onCatchup={() => open({ type: "review", date: catchupDate(b, today) })}
-                    onReminders={() => navigate("settings", "reminder")}
-                  />
-                }
+                capture={capture}
                 chart={<ForecastOutlook budget={b} today={today} hidden={hidden} />}
                 onEditHome={() => open({ type: "home-layout" })}
                 checks={
@@ -2075,6 +2079,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 operationMotion={operationMotion}
                 importDraft={importDraft}
                 exportCSV={exportCSV}
+                capture={capture}
               />
             )}
             {page === "recurring" && (
@@ -3157,6 +3162,27 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                       }}
                       onCompare={(accountId) => open({ type: "balance", accountId })}
                     />
+                    <FormOptions title="Prévisions de mes comptes">
+                      <div className="calculation-forecasts">
+                        <WalletAccounts
+                          forecastsOnly
+                          budget={b}
+                          today={today}
+                          hidden={hidden}
+                          onAccount={(a) => {
+                            setModal(null);
+                            setAccountFilter(a.id);
+                            setTypeFilter("all");
+                            setMonth(today.slice(0, 7));
+                            navigate("transactions");
+                          }}
+                          onForecast={(a) => open({ type: "account-forecast", accountId: a.id })}
+                          onAll={() => navigate("accounts")}
+                          onAdd={() => open({ type: "account" })}
+                        />
+                        <ForecastOutlook budget={b} today={today} hidden={hidden} />
+                      </div>
+                    </FormOptions>
                     {reserveLines(b, today).length > 0 && (
                       <section className="reserve-breakdown" aria-label="Détail de la réserve">
                         <h3>Détail de la réserve</h3>

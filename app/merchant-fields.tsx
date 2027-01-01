@@ -107,6 +107,7 @@ export default function MerchantFields({
   remember = false,
   compact = false,
   afterLabel,
+  optionsLead,
   extraDetails,
   optionsTitle,
   suggestions,
@@ -119,8 +120,10 @@ export default function MerchantFields({
   bankLabel?: string;
   suggestions?: (label: string, apply: (favorite: Favorite) => void) => ReactNode;
   afterLabel?: ReactNode;
+  /** First fields inside the options, above the category and the logo. */
+  optionsLead?: ReactNode;
   extraDetails?: ReactNode;
-  optionsTitle?: string;
+  optionsTitle?: ReactNode;
   categoryRules?: CategoryRule[];
   remember?: boolean;
   compact?: boolean;
@@ -165,6 +168,7 @@ export default function MerchantFields({
   const matches = results.slice(0, resultLimit);
   const controls = (
     <>
+      {optionsLead}
       <label className="field">
         <span>Catégorie</span>
         <select name="category" value={category} onChange={(e) => setChosen(e.target.value)}>

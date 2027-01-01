@@ -189,3 +189,16 @@
 :root .app-shell .figures-pill p[data-fresh] svg { color: var(--green); }
 :root .app-shell .figures-pill i { flex: none; width: 9px; height: 9px; border-radius: var(--radius-pill); background: var(--blue); }
 @media (prefers-reduced-motion: reduce) { :root .app-shell .figures-pill { transition: none; } }
+
+/* Alléger l'ajout et l'accueil (même maquettes) : un seul volet, qui dit ce qu'il contient déjà. */
+:root .modal .options-summary { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 0; text-align: left; }
+:root .modal .options-summary strong { color: var(--ink); font-size: var(--text-body); font-weight: 600; }
+:root .modal .options-summary small { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
+:root .modal .options-summary .options-summary-warning { display: flex; align-items: center; gap: 6px; color: var(--red); font-weight: 600; }
+:root .modal .options-summary-warning svg { flex: none; }
+:root .modal .capture-others { margin-top: 20px; }
+:root .modal .capture-others > button { min-height: 44px; }
+:root .app-shell .ops-capture { margin: 0 0 16px; padding: 0 16px; border: 0; border-radius: var(--radius-l); background: var(--card); }
+:root .app-shell .ops-capture > summary { color: var(--ink); font-size: var(--text-body); }
+:root .app-shell .ops-capture .capture-routine { margin: 0; padding: 4px 0 16px; border: 0; background: transparent; }
+:root .modal .calculation-forecasts { display: grid; gap: 16px; }

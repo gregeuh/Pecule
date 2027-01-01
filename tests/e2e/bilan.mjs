@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
-import { chromiumOptions, openOperationComposer, waitForWallet } from "./ui-helpers.mjs";
+import { chromiumOptions, openOperationComposer, waitForWallet, revealMerchantOptions } from "./ui-helpers.mjs";
 
 /**
  * Le bilan de fin de mois: on the 3rd, the home shows the card of the month that ended; « Voir le bilan » opens it
@@ -57,6 +57,7 @@ try {
       await dialog.locator("input[name=amount]").fill(amount);
       await dialog.locator("input[name=label]").fill(label);
       await dialog.getByRole("radio", { name: "Restaurants" }).click();
+      await revealMerchantOptions(page);
       await dialog.locator("input[name=date]").fill(date);
       await dialog.getByRole("button", { name: "Enregistrer l’opération", exact: true }).click();
       await dialog.waitFor({ state: "hidden" });

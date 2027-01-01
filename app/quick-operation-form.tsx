@@ -1,10 +1,10 @@
 "use client";
 import { textAmount } from "./download-file";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { captureSuggestions } from "../lib/capture-suggestions";
 import { normalize } from "../lib/merchants";
 import { parseAmount } from "../lib/csv";
-import { ArrowLeftRight, Check, Star, ShoppingBag } from "lucide-react";
+import { ArrowLeftRight, Check, Star } from "lucide-react";
 import { longDate, shiftDate, type Budget } from "../lib/budget";
 import type { Favorite } from "../lib/capture";
 import QuickHabits, { HabitIcon } from "./quick-habits";
@@ -12,12 +12,12 @@ import { habits as frequentHabits } from "../lib/habits";
 import { useCompactViewport } from "./browser-preferences";
 import { useFormDraftStore } from "./form-drafts";
 import QuickPhrase from "./quick-phrase";
-import OperationBalancePreview from "./operation-balance-preview";
+import OperationBalancePreview, { OperationContextSummary } from "./operation-balance-preview";
 import FormOptions from "./form-options";
 import RepeatPicker from "./repeat-picker";
 import SubmitButton from "./submit-button";
 import MerchantFields from "./merchant-fields";
-import { ValidatedForm, FormField } from "./validated-form";
+import { ValidatedForm, FormField, revealFormControl } from "./validated-form";
 import { ErrorMessage } from "./interface-feedback";
 
 type Props = {
@@ -78,6 +78,14 @@ export default function QuickOperationForm(p: Props) {
   const day =
     p.date === p.today ? "Aujourd’hui" : p.date === shiftDate(p.today, -1) ? "Hier" : `Le ${longDate(p.date)}`;
   const hasFavorites = !!p.budget.settings.capture?.favorites?.length;
+  // « Changer le compte, la date… »: straight to them, in the open options.
+  function showAll(event: MouseEvent<HTMLButtonElement>) {
+    const account = event.currentTarget.form?.elements.namedItem("account");
+    setAllFields(true);
+    requestAnimationFrame(() => {
+      if (account instanceof HTMLElement) revealFormControl(account);
+    });
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = parseAmount(String(new FormData(event.currentTarget).get("amount") ?? ""));
@@ -152,6 +160,29 @@ export default function QuickOperationForm(p: Props) {
         <input type="checkbox" name="saveFavorite" disabled={p.offline} />
         <span>Ajouter cette opération à mes favoris</span>
       </label>
+      {(p.onOther || p.onSimulate) && (
+        <nav className="capture-others" aria-label="Ajouter autre chose">
+          <span>Autre chose</span>
+          {p.onSimulate && (
+            <button type="button" disabled={p.saving} aria-haspopup="dialog" onClick={p.onSimulate}>
+              Simuler un achat
+            </button>
+          )}
+          {p.onOther &&
+            (
+              [
+                ["rule", "Récurrence"],
+                ["goal", "Objectif"],
+                ["account", "Compte"],
+                ["import", "Import CSV"],
+              ] as const
+            ).map(([target, label]) => (
+              <button key={target} type="button" disabled={p.saving} onClick={() => p.onOther?.(target)}>
+                {label}
+              </button>
+            ))}
+        </nav>
+      )}
     </>
   );
   return (
@@ -194,18 +225,6 @@ export default function QuickOperationForm(p: Props) {
               <ArrowLeftRight size={15} />
               <span>Virement</span>
             </button>
-            {p.onSimulate && (
-              <button
-                type="button"
-                disabled={p.saving}
-                aria-haspopup="dialog"
-                aria-label="Simuler un achat"
-                onClick={p.onSimulate}
-              >
-                <ShoppingBag size={15} />
-                <span>Simuler</span>
-              </button>
-            )}
           </div>
           {habits.length > 0 && (
             <QuickHabits habits={habits} hidden={p.hidden} saving={p.saving} onUse={p.onFavorite} />
@@ -245,7 +264,7 @@ export default function QuickOperationForm(p: Props) {
             <p>
               {[p.category, p.budget.accounts.find((a) => a.id === p.accountId)?.name, day].filter(Boolean).join(" · ")}
             </p>
-            <button type="button" className="secondary" disabled={p.saving} onClick={() => setAllFields(true)}>
+            <button type="button" className="secondary" disabled={p.saving} onClick={showAll}>
               Changer le compte, la date…
             </button>
           </div>
@@ -306,29 +325,22 @@ export default function QuickOperationForm(p: Props) {
             initialMerchantId={p.merchantId}
             initialCustomIconUrl={p.customIconUrl}
             direction={p.direction}
-            afterLabel={context}
+            optionsLead={context}
             extraDetails={details}
-            optionsTitle="Catégorie, logo et note"
+            optionsTitle={
+              <OperationContextSummary
+                budget={p.budget}
+                today={p.today}
+                hidden={p.hidden}
+                accountId={p.accountId}
+                amount={p.amount}
+                date={p.date}
+                direction={p.direction}
+              />
+            }
           />
         </div>
         {p.error && <ErrorMessage>{p.error}</ErrorMessage>}
-        {p.onOther && !short && (
-          <nav className="capture-others" aria-label="Ajouter autre chose">
-            <span>Autre chose</span>
-            {(
-              [
-                ["rule", "Récurrence"],
-                ["goal", "Objectif"],
-                ["account", "Compte"],
-                ["import", "Import CSV"],
-              ] as const
-            ).map(([target, label]) => (
-              <button key={target} type="button" disabled={p.saving} onClick={() => p.onOther?.(target)}>
-                {label}
-              </button>
-            ))}
-          </nav>
-        )}
       </div>
       <div className="capture-footer form-actions">
         <SubmitButton

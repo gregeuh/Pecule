@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
-import { chromiumOptions, openOperationComposer, waitForWallet } from "./ui-helpers.mjs";
+import { chromiumOptions, openOperationComposer, waitForWallet, revealMerchantOptions } from "./ui-helpers.mjs";
 
 /**
  * « Est-ce que je peux me le permettre ? »: from the home (« Et si j'achète… ? ») and from « Simuler » in the composer.
@@ -75,6 +75,7 @@ try {
 
     // From « Simuler » in the composer; « Je l'achète » opens it again, filled in.
     await openOperationComposer(page);
+    await revealMerchantOptions(page);
     await dialog.getByRole("button", { name: "Simuler un achat" }).click();
     await price.waitFor();
     await price.fill("24,90");

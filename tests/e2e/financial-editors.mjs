@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import { mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {shiftDate,todayISO} from '../../lib/budget.ts';
-import {waitForWallet,chromiumOptions} from './ui-helpers.mjs';
+import {waitForWallet,chromiumOptions, revealMerchantOptions } from './ui-helpers.mjs';
 const origin=process.env.PECULE_E2E_BASE_URL||'http://127.0.0.1:3001',output=process.env.PECULE_E2E_OUTPUT||'outputs/financial-editors';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch(chromiumOptions);const checks=[];
@@ -26,9 +26,9 @@ try{for(const {width,theme} of [{width:390,theme:'dark'},{width:1440,theme:'ligh
  const balance=async()=>cents(await account().locator('.account-balance').innerText());
  await action(/^Un compte/);await dialog.getByRole('button',{name:'Enregistrer le compte',exact:true}).click();assert.equal(await dialog.count(),1);assert(await dialog.locator('[aria-invalid=true]').count()>0);
  await dialog.locator('input[name=name]').fill('Compte QA éditeurs');await dialog.locator('input[name=balance]').fill('100');await dialog.locator('input[name=date]').fill(shiftDate(todayISO(),-1));await dialog.getByRole('button',{name:'Enregistrer le compte',exact:true}).click();await dialog.waitFor({state:'hidden'});await accounts();assert.equal(await balance(),10000);
- await action(/^Une dépense/);await dialog.locator('select[name=account]').selectOption({label:'Compte QA éditeurs'});await dialog.locator('input[name=amount]').fill('12.34');await dialog.locator('input[name=label]').fill('QA opération éditeurs');await dialog.getByRole('button',{name:'Enregistrer l’opération',exact:true}).click();await dialog.waitFor({state:'hidden'});await accounts();assert.equal(await balance(),8766);
+ await action(/^Une dépense/);await revealMerchantOptions(page);await dialog.locator('select[name=account]').selectOption({label:'Compte QA éditeurs'});await dialog.locator('input[name=amount]').fill('12.34');await dialog.locator('input[name=label]').fill('QA opération éditeurs');await dialog.getByRole('button',{name:'Enregistrer l’opération',exact:true}).click();await dialog.waitFor({state:'hidden'});await accounts();assert.equal(await balance(),8766);
  await action(/^Une dépense/);
- await dialog.locator('select[name=account]').selectOption({label:'Compte du quotidien'});
+ await revealMerchantOptions(page);await dialog.locator('select[name=account]').selectOption({label:'Compte du quotidien'});
  await dialog.locator('input[name=amount]').fill('7,65');
  await dialog.locator('input[name=label]').fill('QA opé');
  await dialog.getByRole('group',{name:'Libellés déjà utilisés'}).getByRole('button',{name:/QA opération éditeurs/}).click();
@@ -74,7 +74,7 @@ try{for(const {width,theme} of [{width:390,theme:'dark'},{width:1440,theme:'ligh
  await dialog.waitFor({state:'hidden'});
  assert.equal(await balance(),-2550);
  await action(/^Une dépense/);
- await dialog.locator('select[name=account]').selectOption({label:'Compte QA éditeurs'});
+ await revealMerchantOptions(page);await dialog.locator('select[name=account]').selectOption({label:'Compte QA éditeurs'});
  await dialog.locator('input[name=date]').fill(shiftDate(todayISO(),1));
  await dialog.locator('input[name=amount]').fill('4,50');
  await dialog.locator('input[name=label]').fill('QA charge prévue');
@@ -82,7 +82,7 @@ try{for(const {width,theme} of [{width:390,theme:'dark'},{width:1440,theme:'ligh
  await dialog.waitFor({state:'hidden'});
  assert.equal(await balance(),-2550);
  await nav.getByRole('button',{name:width<760?'Accueil':'Vue d’ensemble',exact:true}).click();
- if(width<760)await page.locator('.home-forecast > summary').click();
+ if(width<760){await page.locator('.home-hero').first().click();await dialog.getByText('Prévisions de mes comptes',{exact:true}).click();}
  await page.getByRole('list',{name:'Soldes et prévisions des comptes'}).getByRole('button',{name:/Prévision de Compte QA éditeurs/}).click();
  await dialog.getByText('Prochains mouvements connus',{exact:true}).waitFor();
  assert.equal(await dialog.locator('select[name=forecast-account] option:checked').innerText(),'Compte QA éditeurs');

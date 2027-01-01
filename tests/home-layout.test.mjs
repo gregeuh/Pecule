@@ -11,9 +11,23 @@ import {
   visibleBlocks,
 } from "../lib/home-layout.ts";
 
-test("the default home shows every block in the usual order", () => {
-  assert.deepEqual(visibleBlocks(undefined, false), [...HOME_BLOCKS]);
+test("the default home keeps to the essentials, in the usual order", () => {
+  assert.deepEqual(
+    visibleBlocks(undefined, false),
+    HOME_BLOCKS.filter((id) => id !== "previsions" && id !== "saisie"),
+  );
   assert(isDefaultLayout(undefined));
+  assert(isDefaultLayout(DEFAULT_HOME_LAYOUT));
+});
+
+test("a home arranged before keeps the blocks it shows, and the lighter blocks can be put back", () => {
+  const before = { order: [...HOME_BLOCKS], hidden: ["tuiles"] };
+  assert(visibleBlocks(before, false).includes("previsions"));
+  assert(visibleBlocks(before, false).includes("saisie"));
+  const back = showBlock(normalizeLayout(undefined), "previsions");
+  assert.equal(visibleBlocks(back, false).at(-1), "previsions");
+  assert(!visibleBlocks(back, false).includes("saisie"));
+  assert(!isDefaultLayout(back));
 });
 
 test("blocks move, hide and come back", () => {

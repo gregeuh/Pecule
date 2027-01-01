@@ -17,11 +17,12 @@ export const HOME_BLOCK_LABELS: Record<HomeBlock, { name: string; hint: string }
   verifications: { name: "Vérifications", hint: "Doublons, comptés deux fois" },
   tuiles: { name: "Tuiles", hint: "Comptes, récurrences, mois, épargne" },
   operations: { name: "Dernières opérations", hint: "Les 2 dernières" },
-  previsions: { name: "Prévisions et calcul", hint: "Replié" },
-  saisie: { name: "Ma saisie et mes favoris", hint: "Replié" },
+  previsions: { name: "Prévisions et calcul", hint: "Aussi en touchant « Ce qu’il vous reste »" },
+  saisie: { name: "Ma saisie et mes favoris", hint: "Aussi dans Opérations" },
 };
 
-export const DEFAULT_HOME_LAYOUT: HomeLayout = { order: [...HOME_BLOCKS], hidden: [] };
+/** Forecasts and the daily review stay one tap away (see their hints): a home nobody arranged leaves them out. */
+export const DEFAULT_HOME_LAYOUT: HomeLayout = { order: [...HOME_BLOCKS], hidden: ["previsions", "saisie"] };
 
 /** A stored layout made whole: unknown ids dropped, blocks added since then put back at their default place. */
 export function normalizeLayout(layout?: Partial<HomeLayout> | null): HomeLayout {
@@ -36,7 +37,7 @@ export function normalizeLayout(layout?: Partial<HomeLayout> | null): HomeLayout
       const after = order.findIndex((x) => HOME_BLOCKS.indexOf(x) > before);
       order.splice(after < 0 ? order.length : after, 0, id);
     }
-  return { order, hidden: known(layout?.hidden) };
+  return { order, hidden: known(layout ? layout.hidden : DEFAULT_HOME_LAYOUT.hidden) };
 }
 
 /** The blocks to show, in order. A warning that money runs out comes back even when its block was removed. */
@@ -47,7 +48,12 @@ export function visibleBlocks(layout: HomeLayout | undefined, urgent: boolean): 
 
 export const isDefaultLayout = (layout?: HomeLayout) => {
   const l = normalizeLayout(layout);
-  return !l.hidden.length && l.order.every((id, i) => id === HOME_BLOCKS[i]);
+  const hidden = DEFAULT_HOME_LAYOUT.hidden;
+  return (
+    l.hidden.length === hidden.length &&
+    hidden.every((id) => l.hidden.includes(id)) &&
+    l.order.every((id, i) => id === HOME_BLOCKS[i])
+  );
 };
 
 export function moveBlock(layout: HomeLayout, id: HomeBlock, by: -1 | 1): HomeLayout {

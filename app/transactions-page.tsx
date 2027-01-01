@@ -1,10 +1,11 @@
 "use client";
-import { useMemo, useState, type RefObject } from "react";
-import { ChevronRight, Download, Funnel, Plus, Repeat2, Search, Sparkles, Upload, X } from "lucide-react";
+import { useMemo, useState, type ReactNode, type RefObject } from "react";
+import { ChevronDown, ChevronRight, Download, Funnel, Plus, Repeat2, Search, Sparkles, Upload, X } from "lucide-react";
 import { addedByPecule, notOnStatement } from "../lib/statement-check";
 import { accountBalance, parseDate, shiftDate, shortDate, type Budget, type Transaction } from "../lib/budget";
 import { recordedOperationTotals } from "../lib/operation-totals";
 import { matchesSearch } from "../lib/global-search";
+import AnimatedDetails from "./animated-details";
 import Empty from "./budget-empty";
 import CategoryIcon from "./category-icon";
 import { MerchantIcon } from "./merchant-fields";
@@ -59,6 +60,8 @@ export type TransactionsPageProps = {
   operationMotion: RefObject<HTMLElement | null>;
   importDraft: ImportDraft | null;
   exportCSV: () => void;
+  /** « Ma saisie et mes favoris », folded under the month totals. */
+  capture?: ReactNode;
 };
 
 /** Opérations: month ledger with filters, search, totals and spending insights. */
@@ -84,6 +87,7 @@ export default function TransactionsPage({
   operationMotion,
   importDraft,
   exportCSV,
+  capture,
 }: TransactionsPageProps) {
   /** Quick filters above the list: everything, big spends, subscriptions, or what Pécule added itself. */
   const [quick, setQuick] = useState<"all" | "spent" | "coming" | "added">("all");
@@ -190,6 +194,15 @@ export default function TransactionsPage({
           <strong>{m(monthSpent ? -monthSpent : 0, true, true)}</strong>
         </div>
       </section>
+      {capture && (
+        <AnimatedDetails className="wallet-capture ops-capture">
+          <summary>
+            Ma saisie et mes favoris
+            <ChevronDown size={17} aria-hidden="true" />
+          </summary>
+          {capture}
+        </AnimatedDetails>
+      )}
       <section ref={operationMotion} className="card transactions-card">
         <div className="toolbar">
           <div className="search-input">

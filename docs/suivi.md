@@ -143,7 +143,10 @@ Dernière mise à jour : 1er janvier 2027.
   - Corrigé au passage : ouvrir par un raccourci (`/?raccourci=depense`, widget, icône) laissait la démonstration à la place du budget ; « Simuler » passait à la ligne dans la fenêtre d’ajout.
   - Mesure (local, iPhone simulé, réseau mobile et processeur ralentis) : montant affiché en environ 1,9 s quel que soit le serveur, contre 2,2 s, 2,6 s et 3,5 s quand le budget met 0,1 s, 0,6 s et 1,5 s à répondre.
   - Tests `npm run test:e2e:habitudes`, `test:e2e:reprise` (job `interface`) et `test:e2e:ouverture` (job `face-id`, compte jetable).
-  - Reste à dessiner avant de construire : un seul rendez-vous par mois, puis fenêtre d’ajout et accueil allégés.
+  - Les idées 4 (un seul point par mois) et 5 (ajout et accueil allégés) ont chacune leur PR.
+- « Ajout et accueil allégés » (idée 5 des mêmes maquettes), en attente de relecture :
+  - Fenêtre d’ajout : type, habitudes, montant, libellé et catégories ; tout le reste (compte, date, répétition, aperçu du solde, phrase et favoris, logo, note, « Autre chose », « Simuler un achat ») dans un seul volet « Plus d’options ». Le volet fermé dit le compte, la date et si l’opération se répète, et prévient si le compte passerait sous zéro (`OperationContextSummary`). Les champs restent montés : rien ne change à l’enregistrement ni aux brouillons.
+  - Accueil : `previsions` et `saisie` ne sont plus affichés par défaut (`DEFAULT_HOME_LAYOUT.hidden`). On les retrouve en touchant « Ce qu’il vous reste » (volet « Prévisions de mes comptes ») et dans Opérations (« Ma saisie et mes favoris »), ou on les remet avec « Modifier l’accueil ». Un accueil déjà arrangé n’est pas modifié.
 
 ## Pas encore construit
 
