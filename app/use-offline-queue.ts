@@ -1,13 +1,15 @@
 "use client";
-import { useCallback, useEffect, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { BudgetRequestError, type BudgetSync } from "../lib/budget-sync";
 import { materialize, type Budget } from "../lib/budget";
+import { opensWithLast } from "../lib/open-last";
 import { reconcilePending } from "../lib/offline-reconcile";
 import {
   activateOfflineProfile,
   pendingOperations,
   removePendingOperations,
   deactivateOfflineProfile,
+  keepBudgetSnapshot,
   offlinePreparationToken,
   type PendingOperation,
 } from "../lib/offline-store";
@@ -61,9 +63,11 @@ export function useOfflineQueue({
       window.removeEventListener("storage", update);
     };
   }, [refresh]);
+  const kept = useRef({ revision: -1, at: 0 });
   const prepare = useCallback(
     async (next: Budget, token: string | undefined) => {
       if (!userId) return;
+      const known = sync.known();
       try {
         const applied = await activateOfflineProfile(
           {
@@ -74,6 +78,19 @@ export function useOfflineQueue({
           },
           token,
         );
+        // Kept again when something changed, and every five minutes so its date stays true.
+        if (
+          applied &&
+          known &&
+          opensWithLast() &&
+          (kept.current.revision !== known.revision || Date.now() - kept.current.at > 300_000)
+        ) {
+          kept.current = { revision: known.revision, at: Date.now() };
+          await keepBudgetSnapshot(
+            { userId, budget: next, revision: known.revision, savedAt: new Date().toISOString() },
+            token,
+          ).catch(() => {});
+        }
         if (applied && "serviceWorker" in navigator && "caches" in window) {
           await navigator.serviceWorker.ready;
           if (token === offlinePreparationToken() && (await caches.match("/offline-capture.js")))
@@ -83,7 +100,7 @@ export function useOfflineQueue({
         setError("La saisie hors connexion ne peut pas être préparée sur cet appareil.");
       }
     },
-    [userId],
+    [userId, sync],
   );
 
   const flush = useCallback(async () => {

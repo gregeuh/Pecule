@@ -15,6 +15,19 @@ export class BudgetSync {
   getBaseline(): Budget | null {
     return this.baseline ? structuredClone(this.baseline) : null;
   }
+  /** The server answered (or refused the session): the last known figures no longer have a say. */
+  private answered = false;
+  /** Start from the last figures kept on this device, as a tab left open would. False once the server has answered. */
+  seed(budget: Budget, revision: number): boolean {
+    if (this.answered || this.writing) return false;
+    this.revision = revision;
+    this.baseline = structuredClone(budget);
+    return true;
+  }
+  /** The revision of the budget last confirmed here, if any. */
+  known(): { revision: number } | null {
+    return this.baseline ? { revision: this.revision } : null;
+  }
   private generation = 0;
   private readSequence = 0;
   private writing = false;
@@ -68,6 +81,7 @@ export class BudgetSync {
     try {
       const { response, result } = await this.exchange({ cache: "no-store" });
       if (!current()) return null;
+      if (response.ok || response.status === 401) this.answered = true;
       if (!response.ok)
         throw new BudgetRequestError(result.error || "Impossible de charger votre budget.", response.status);
       if (this.ownerId && result.userId !== this.ownerId)
@@ -97,6 +111,7 @@ export class BudgetSync {
       });
       if (!response.ok)
         throw new BudgetRequestError(result.error || "Impossible d’enregistrer votre budget.", response.status);
+      this.answered = true;
       this.revision = result.revision;
       this.baseline = structuredClone(budget);
     } finally {

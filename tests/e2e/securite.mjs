@@ -125,7 +125,7 @@ try {
   await page.getByRole("button", { name: "Retour aux réglages" }).click();
   await page.getByRole("button", { name: /QA Compte/ }).click();
   await page.getByRole("button", { name: "Supprimer mon compte" }).click();
-  await page.getByText(/compte.*opérations.*récurrences.*objectif/).waitFor();
+  await page.getByText(/compte.*opérations?.*récurrences.*objectif/).waitFor();
   const remove = page.getByRole("button", { name: "Supprimer mon compte" });
   assert.equal(await remove.isDisabled(), true, "Nothing happens before the confirmation.");
   await page.getByLabel("Je comprends que mon budget et mon compte seront supprimés définitivement.").check();

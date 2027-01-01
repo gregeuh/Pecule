@@ -5,16 +5,18 @@ import { captureSuggestions } from "../lib/capture-suggestions";
 import { normalize } from "../lib/merchants";
 import { parseAmount } from "../lib/csv";
 import { ArrowLeftRight, Check, Star, ShoppingBag } from "lucide-react";
-import { type Budget, money } from "../lib/budget";
+import { longDate, shiftDate, type Budget } from "../lib/budget";
 import type { Favorite } from "../lib/capture";
-import OperationSuggestions from "./operation-suggestions";
+import QuickHabits, { HabitIcon } from "./quick-habits";
+import { habits as frequentHabits } from "../lib/habits";
+import { useCompactViewport } from "./browser-preferences";
+import { useFormDraftStore } from "./form-drafts";
 import QuickPhrase from "./quick-phrase";
 import OperationBalancePreview from "./operation-balance-preview";
 import FormOptions from "./form-options";
 import RepeatPicker from "./repeat-picker";
 import SubmitButton from "./submit-button";
-import MerchantFields, { MerchantIcon } from "./merchant-fields";
-import CategoryIcon from "./category-icon";
+import MerchantFields from "./merchant-fields";
 import { ValidatedForm, FormField } from "./validated-form";
 import { ErrorMessage } from "./interface-feedback";
 
@@ -34,6 +36,8 @@ type Props = {
   category?: string;
   merchantId?: string;
   customIconUrl?: string;
+  /** Opened from a habit or a favourite: only the amount is left to give. */
+  fromHabit?: boolean;
   hidden: boolean;
   saving: boolean;
   saved?: boolean;
@@ -47,6 +51,8 @@ type Props = {
   onSimulate?: () => void;
   onFavorite: (favorite: Favorite, context: { accountId: string; date: string }) => void;
   onFavorites: () => void;
+  /** Back from a habit to the whole list. */
+  onOtherOperation: () => void;
   /** Other things to add from the same sheet (récurrence, objectif, compte, import). */
   onOther?: (target: "rule" | "goal" | "account" | "import") => void;
 };
@@ -54,7 +60,24 @@ type Props = {
 export default function QuickOperationForm(p: Props) {
   const [amountError, setAmountError] = useState("");
   const [appliedLabel, setAppliedLabel] = useState("");
-  const favorites = p.budget.settings.capture?.favorites ?? [];
+  const drafts = useFormDraftStore(),
+    compact = useCompactViewport();
+  // A draft may hold another account or date than the habit: show every field again.
+  const [allFields, setAllFields] = useState(() => !p.fromHabit || !!drafts?.get(p.draftKey));
+  const short = !allFields && !p.error;
+  const income = p.direction === "income";
+  const habits = p.fromHabit ? [] : frequentHabits(p.budget, p.today, income ? "income" : "expense");
+  const habit = {
+    id: "",
+    label: p.label ?? "",
+    category: p.category ?? "",
+    merchantId: p.merchantId,
+    customIconUrl: p.customIconUrl,
+    direction: income ? ("income" as const) : ("expense" as const),
+  };
+  const day =
+    p.date === p.today ? "Aujourd’hui" : p.date === shiftDate(p.today, -1) ? "Hier" : `Le ${longDate(p.date)}`;
+  const hasFavorites = !!p.budget.settings.capture?.favorites?.length;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = parseAmount(String(new FormData(event.currentTarget).get("amount") ?? ""));
@@ -92,17 +115,7 @@ export default function QuickOperationForm(p: Props) {
         date={p.date}
         direction={p.direction}
       />
-      <FormOptions title="Suggestions et favoris">
-        <OperationSuggestions
-          budget={p.budget}
-          today={p.today}
-          hidden={p.hidden}
-          saving={p.saving}
-          accountId={p.accountId}
-          direction={p.direction}
-          inForm
-          onUse={(f, context) => p.onFavorite(f, context!)}
-        />
+      <FormOptions title="Saisie en une phrase et favoris">
         <QuickPhrase
           budget={p.budget}
           direction={p.direction}
@@ -114,42 +127,10 @@ export default function QuickOperationForm(p: Props) {
           <div>
             <span>Favoris</span>
             <button type="button" className="text-button" disabled={p.saving} onClick={p.onFavorites}>
-              {favorites.length ? "Gérer" : "Créer mes favoris"}
+              {hasFavorites ? "Gérer" : "Créer mes favoris"}
               <Star size={14} />
             </button>
           </div>
-          {favorites.length ? (
-            <div className="favorite-shortcuts">
-              {favorites.slice(0, 6).map((f) => (
-                <button
-                  type="button"
-                  className="secondary"
-                  key={f.id}
-                  disabled={p.saving}
-                  onClick={(event) => {
-                    const form = event.currentTarget.form;
-                    if (!form) return;
-                    const values = new FormData(form);
-                    p.onFavorite(f, {
-                      accountId: String(values.get("account") ?? p.accountId),
-                      date: String(values.get("date") ?? p.date),
-                    });
-                  }}
-                >
-                  <MerchantIcon
-                    label={f.label}
-                    merchantId={f.merchantId}
-                    customIconUrl={f.customIconUrl}
-                    fallback={<CategoryIcon category={f.category} size={16} />}
-                  />
-                  <span>
-                    {f.label}
-                    {f.amount !== undefined && <small>{p.hidden ? "•••• €" : money(f.amount)}</small>}
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : null}
         </section>
       </FormOptions>
     </>
@@ -185,47 +166,58 @@ export default function QuickOperationForm(p: Props) {
     >
       <div className="capture-body">
         {p.notice && <div className="capture-notice">{p.notice}</div>}
-        <div className="capture-type-picker" role="group" aria-label="Type d’opération">
-          {[
-            { value: "expense", label: "Dépense" },
-            { value: "income", label: "Revenu" },
-          ].map((type) => (
-            <label key={type.value}>
-              <input
-                type="radio"
-                name="direction"
-                value={type.value}
-                checked={p.direction === type.value}
-                onChange={() => p.onDirection(type.value)}
-                disabled={p.saving}
-              />
-              <span>{type.label}</span>
-            </label>
-          ))}
-          <button
-            type="button"
-            disabled={p.saving}
-            aria-haspopup="dialog"
-            aria-label="Virement entre comptes"
-            onClick={p.onTransfer}
-          >
-            <ArrowLeftRight size={15} />
-            <span>Virement</span>
-          </button>
-          {p.onSimulate && (
+        <div hidden={short}>
+          <div className="capture-type-picker" role="group" aria-label="Type d’opération">
+            {[
+              { value: "expense", label: "Dépense" },
+              { value: "income", label: "Revenu" },
+            ].map((type) => (
+              <label key={type.value}>
+                <input
+                  type="radio"
+                  name="direction"
+                  value={type.value}
+                  checked={p.direction === type.value}
+                  onChange={() => p.onDirection(type.value)}
+                  disabled={p.saving}
+                />
+                <span>{type.label}</span>
+              </label>
+            ))}
             <button
               type="button"
               disabled={p.saving}
               aria-haspopup="dialog"
-              aria-label="Simuler un achat"
-              onClick={p.onSimulate}
+              aria-label="Virement entre comptes"
+              onClick={p.onTransfer}
             >
-              <ShoppingBag size={15} />
-              <span>Simuler</span>
+              <ArrowLeftRight size={15} />
+              <span>Virement</span>
             </button>
+            {p.onSimulate && (
+              <button
+                type="button"
+                disabled={p.saving}
+                aria-haspopup="dialog"
+                aria-label="Simuler un achat"
+                onClick={p.onSimulate}
+              >
+                <ShoppingBag size={15} />
+                <span>Simuler</span>
+              </button>
+            )}
+          </div>
+          {habits.length > 0 && (
+            <QuickHabits habits={habits} hidden={p.hidden} saving={p.saving} onUse={p.onFavorite} />
           )}
         </div>
-        <div className="capture-amount">
+        {short && (
+          <div className="habit-heading">
+            <HabitIcon habit={habit} size={28} />
+          </div>
+        )}
+        <div className="capture-amount" data-short={short || undefined}>
+          {habits.length > 0 && <h3>{income ? "Autre revenu" : "Autre dépense"}</h3>}
           <FormField label="Montant" error={amountError || undefined}>
             <span className="amount-input">
               <input
@@ -239,7 +231,8 @@ export default function QuickOperationForm(p: Props) {
                 required
                 placeholder="0,00"
                 onChange={() => setAmountError("")}
-                autoFocus
+                // On a phone the keyboard would hide the habits: it opens with the amount.
+                autoFocus={!(compact && habits.length)}
                 onFocus={(e) => e.currentTarget.select()}
               />
               <span>€</span>
@@ -247,67 +240,79 @@ export default function QuickOperationForm(p: Props) {
           </FormField>
         </div>
 
-        <MerchantFields
-          compact
-          categoryChips
-          suggestions={(label, apply) => {
-            const normalized = normalize(label);
-            if (normalized.length < 2 || normalized === appliedLabel) return null;
-            const suggestions = captureSuggestions(p.budget, p.today, {
-              query: label,
-              direction: p.direction,
-              completion: true,
-            });
-            return (
-              suggestions.length > 0 && (
-                <div className="capture-completions" role="group" aria-label="Libellés déjà utilisés">
-                  {suggestions.map(({ favorite }) => (
-                    <button
-                      type="button"
-                      className="secondary compact"
-                      key={favorite.id}
-                      disabled={p.saving}
-                      onClick={(event) => {
-                        const form = event.currentTarget.form,
-                          account = form?.elements.namedItem("account");
-                        apply(favorite);
-                        setAppliedLabel(normalize(favorite.label));
-                        if (!p.preferredAccountLocked && account instanceof HTMLSelectElement && favorite.accountId) {
-                          const date = form?.elements.namedItem("date");
-                          const target = p.budget.accounts.find((a) => a.id === favorite.accountId);
-                          if (target && date instanceof HTMLInputElement && date.value >= target.openingDate) {
-                            account.value = target.id;
-                            account.dispatchEvent(new Event("change", { bubbles: true }));
+        {short && (
+          <div className="habit-summary">
+            <p>
+              {[p.category, p.budget.accounts.find((a) => a.id === p.accountId)?.name, day].filter(Boolean).join(" · ")}
+            </p>
+            <button type="button" className="secondary" disabled={p.saving} onClick={() => setAllFields(true)}>
+              Changer le compte, la date…
+            </button>
+          </div>
+        )}
+        <div hidden={short}>
+          <MerchantFields
+            compact
+            categoryChips
+            suggestions={(label, apply) => {
+              const normalized = normalize(label);
+              if (normalized.length < 2 || normalized === appliedLabel) return null;
+              const suggestions = captureSuggestions(p.budget, p.today, {
+                query: label,
+                direction: p.direction,
+                completion: true,
+              });
+              return (
+                suggestions.length > 0 && (
+                  <div className="capture-completions" role="group" aria-label="Libellés déjà utilisés">
+                    {suggestions.map(({ favorite }) => (
+                      <button
+                        type="button"
+                        className="secondary compact"
+                        key={favorite.id}
+                        disabled={p.saving}
+                        onClick={(event) => {
+                          const form = event.currentTarget.form,
+                            account = form?.elements.namedItem("account");
+                          apply(favorite);
+                          setAppliedLabel(normalize(favorite.label));
+                          if (!p.preferredAccountLocked && account instanceof HTMLSelectElement && favorite.accountId) {
+                            const date = form?.elements.namedItem("date");
+                            const target = p.budget.accounts.find((a) => a.id === favorite.accountId);
+                            if (target && date instanceof HTMLInputElement && date.value >= target.openingDate) {
+                              account.value = target.id;
+                              account.dispatchEvent(new Event("change", { bubbles: true }));
+                            }
                           }
-                        }
-                        form?.querySelector<HTMLInputElement>('input[name="label"]')?.focus({ preventScroll: true });
-                      }}
-                    >
-                      <strong>{favorite.label}</strong>
-                      <small>
-                        {favorite.category}
-                        {!p.preferredAccountLocked &&
-                          ` · ${p.budget.accounts.find((a) => a.id === favorite.accountId)?.name}`}
-                      </small>
-                    </button>
-                  ))}
-                </div>
-              )
-            );
-          }}
-          remember={!p.offline}
-          categoryRules={p.budget.settings.categoryRules}
-          initialLabel={p.label}
-          initialCategory={p.category}
-          initialMerchantId={p.merchantId}
-          initialCustomIconUrl={p.customIconUrl}
-          direction={p.direction}
-          afterLabel={context}
-          extraDetails={details}
-          optionsTitle="Catégorie, logo et note"
-        />
+                          form?.querySelector<HTMLInputElement>('input[name="label"]')?.focus({ preventScroll: true });
+                        }}
+                      >
+                        <strong>{favorite.label}</strong>
+                        <small>
+                          {favorite.category}
+                          {!p.preferredAccountLocked &&
+                            ` · ${p.budget.accounts.find((a) => a.id === favorite.accountId)?.name}`}
+                        </small>
+                      </button>
+                    ))}
+                  </div>
+                )
+              );
+            }}
+            remember={!p.offline}
+            categoryRules={p.budget.settings.categoryRules}
+            initialLabel={p.label}
+            initialCategory={p.category}
+            initialMerchantId={p.merchantId}
+            initialCustomIconUrl={p.customIconUrl}
+            direction={p.direction}
+            afterLabel={context}
+            extraDetails={details}
+            optionsTitle="Catégorie, logo et note"
+          />
+        </div>
         {p.error && <ErrorMessage>{p.error}</ErrorMessage>}
-        {p.onOther && (
+        {p.onOther && !short && (
           <nav className="capture-others" aria-label="Ajouter autre chose">
             <span>Autre chose</span>
             {(
@@ -334,9 +339,15 @@ export default function QuickOperationForm(p: Props) {
         >
           <span aria-live="polite">{p.saved ? "Enregistrée" : "Enregistrer l’opération"}</span>
         </SubmitButton>
-        <button type="submit" name="afterSave" value="continue" className="secondary" disabled={p.saving}>
-          Enregistrer et continuer
-        </button>
+        {short ? (
+          <button type="button" className="secondary" disabled={p.saving} onClick={p.onOtherOperation}>
+            {income ? "Un autre revenu" : "Une autre dépense"}
+          </button>
+        ) : (
+          <button type="submit" name="afterSave" value="continue" className="secondary" disabled={p.saving}>
+            Enregistrer et continuer
+          </button>
+        )}
         <button type="button" className="text-button operation-cancel" disabled={p.saving} onClick={p.onCancel}>
           Annuler
         </button>

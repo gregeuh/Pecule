@@ -67,6 +67,9 @@
     "test:e2e:face-id": "node tests/e2e/face-id.mjs",
     "test:e2e:securite": "node tests/e2e/securite.mjs",
     "test:e2e:repeter": "node tests/e2e/repeter.mjs",
+    "test:e2e:habitudes": "node tests/e2e/habitudes.mjs",
+    "test:e2e:reprise": "node tests/e2e/reprise.mjs",
+    "test:e2e:ouverture": "node tests/e2e/ouverture.mjs",
     "test:e2e:recherche-instantanee": "node tests/e2e/recherche-instantanee.mjs"
   },
   "dependencies": {

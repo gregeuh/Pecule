@@ -133,6 +133,7 @@ export default function OperationEditor({
           category={modal.initialCategory}
           merchantId={modal.initialMerchantId}
           customIconUrl={modal.initialCustomIconUrl}
+          fromHabit={!!modal.favoriteId && !!modal.initialLabel}
           hidden={hidden}
           saving={captureSaving}
           saved={captureSaved}
@@ -145,6 +146,17 @@ export default function OperationEditor({
           onSimulate={() => open({ type: "purchase" })}
           onFavorite={openFavorite}
           onFavorites={() => open({ type: "favorites" })}
+          onOtherOperation={() =>
+            open({
+              type: "transaction",
+              direction: modal.direction,
+              accountId: modal.returnAccountId,
+              initialDate: modal.initialDate,
+              returnReviewDate: modal.returnReviewDate,
+              returnAccountId: modal.returnAccountId,
+              returnToBalance: modal.returnToBalance,
+            })
+          }
           onOther={(target) => open({ type: target })}
         />
       ) : !editing ? (

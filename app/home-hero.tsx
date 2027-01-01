@@ -20,6 +20,7 @@ export default function HomeHero({
   savedCents,
   budgetKey,
   onOpen,
+  pausedFor,
 }: {
   available: number;
   daily: number;
@@ -33,6 +34,8 @@ export default function HomeHero({
   savedCents: number;
   budgetKey: string;
   onOpen: () => void;
+  /** « 3 semaines » when nothing was recorded for that long: the figure needs checking. */
+  pausedFor?: string;
   /** Amount of the operation just captured, shown for a few seconds instead of the daily figure. */
   recent?: number | null;
 }) {
@@ -57,7 +60,7 @@ export default function HomeHero({
       className="home-hero glass"
       data-tone={tone ?? undefined}
       onClick={onOpen}
-      aria-label={`${label} : ${format(available)}, ${perDay} par jour${state ? `, ${state}` : ""}. ${periodLeft}, ${periodRight}. Comprendre le calcul`}
+      aria-label={`${label} : ${format(available)}, ${perDay} par jour${state && !pausedFor ? `, ${state}` : ""}. ${pausedFor ? `À vérifier : rien de noté depuis ${pausedFor}. ` : ""}${periodLeft}, ${periodRight}. Comprendre le calcul`}
     >
       <span className="home-hero-text">
         <span className="home-hero-label">{label}</span>
@@ -78,6 +81,8 @@ export default function HomeHero({
           <span className="home-hero-pill home-hero-recent" key={recent}>
             {money(recent, true, true)} à l’instant · {perDay} par jour
           </span>
+        ) : pausedFor ? (
+          <span className="home-hero-pill home-hero-paused">À vérifier : rien de noté depuis {pausedFor}</span>
         ) : (
           <span className="home-hero-pill">
             {perDay} par jour{state ? ` · ${state}` : ""}

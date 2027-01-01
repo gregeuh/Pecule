@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import {
   ArrowRight,
   Bell,
+  Zap,
   CalendarRange,
   Cloud,
   Download,
@@ -41,6 +42,9 @@ import ThemePicker, { usePalette } from "./theme-picker";
 import { SecuritySettings } from "./face-id-ui";
 import { DeleteAccountPage, DevicesPage, HistoryPage, SecurityEmailsToggle } from "./account-security-ui";
 import { RowIcon, SettingsChoice, SettingsGroup, SettingsRow, SettingsSubpage } from "./settings-list";
+import { biometryName, faceIdOnDevice, readLock, writeLock } from "./face-id";
+import { opensWithLast, setOpensWithLast } from "../lib/open-last";
+import { forgetBudgetSnapshot } from "../lib/offline-store";
 import { downloadFile } from "./download-file";
 
 /** Which part of Réglages is open: the grouped list, or one of its sub-pages. */
@@ -57,6 +61,7 @@ export type SettingsView =
   | "recurrences"
   | "reminder"
   | "offline"
+  | "opening"
   | "gestures"
   | "data";
 
@@ -107,6 +112,49 @@ function ToggleRow({
         onChange={(e) => onChange(e.currentTarget.checked)}
       />
     </label>
+  );
+}
+
+/** « Ouverture »: the last figures at once, and Face ID before them. */
+function OpeningSettings({ onSecurity }: { onSecurity: () => void }) {
+  const [last, setLast] = useState(opensWithLast);
+  const [lock, setLock] = useState(readLock);
+  const biometry = biometryName();
+  return (
+    <>
+      <SettingsGroup footer="Vos derniers chiffres sont gardés sur cet appareil, pour s’afficher sans attendre. Ils sont effacés si vous vous déconnectez.">
+        <ToggleRow
+          label="Ouvrir avec mes derniers chiffres"
+          checked={last}
+          disabled={false}
+          onChange={(on) => {
+            setLast(on);
+            setOpensWithLast(on);
+            if (!on) void forgetBudgetSnapshot().catch(() => {});
+          }}
+        />
+      </SettingsGroup>
+      {faceIdOnDevice() ? (
+        <SettingsGroup
+          footer={`Rien ne s’affiche tant que ${biometry} ne vous a pas reconnu. Le délai se règle dans Sécurité.`}
+        >
+          <ToggleRow
+            label={`Redemander ${biometry} au retour`}
+            checked={lock.on}
+            disabled={false}
+            onChange={(on) => {
+              const next = { ...lock, on };
+              setLock(next);
+              writeLock(next);
+            }}
+          />
+        </SettingsGroup>
+      ) : (
+        <SettingsGroup footer={`Activez ${biometry} pour que rien ne s’affiche avant de vous avoir reconnu.`}>
+          <SettingsRow label={`Activer ${biometry}`} onClick={onSecurity} />
+        </SettingsGroup>
+      )}
+    </>
   );
 }
 
@@ -490,6 +538,12 @@ export default function SettingsPage({
       </SettingsSubpage>
     );
 
+  if (view === "opening" && user && !demo)
+    return (
+      <SettingsSubpage title="Ouverture" onBack={back}>
+        <OpeningSettings onSecurity={() => go("security")} />
+      </SettingsSubpage>
+    );
   if (view === "offline")
     return (
       <SettingsSubpage title="Saisie hors connexion" onBack={back}>
@@ -760,6 +814,9 @@ export default function SettingsPage({
       </SettingsGroup>
 
       <SettingsGroup title="Sur cet appareil">
+        {user && !demo && (
+          <SettingsRow icon={<RowIcon icon={Zap} color="#9a5126" />} label="Ouverture" onClick={() => go("opening")} />
+        )}
         <SettingsRow
           icon={<RowIcon icon={Bell} color="#c2412c" />}
           label="Rappel du soir"

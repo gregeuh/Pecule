@@ -1,5 +1,6 @@
 import { shiftDate, type Budget } from "./budget.ts";
 import { favoriteFromTransaction, type Favorite } from "./capture.ts";
+import { isUnrecorded } from "./catch-up.ts";
 import { normalize, suggestCategory } from "./merchants.ts";
 import { parseAmount } from "./csv.ts";
 export function captureSuggestions(
@@ -24,6 +25,7 @@ export function captureSuggestions(
         !t.ruleId &&
         !t.transferId &&
         !t.balanceIncluded &&
+        !isUnrecorded(t) &&
         t.amount !== 0 &&
         t.date <= today &&
         t.date >= start &&

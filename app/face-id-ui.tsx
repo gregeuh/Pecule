@@ -359,10 +359,13 @@ function PasswordChange({ setToast }: { setToast: (message: string, success?: bo
  * Only on a device where Face ID was activated and the lock switched on.
  */
 export function AppLock({ userId }: { userId: string | null }) {
-  const [locked, setLocked] = useState(false);
+  // Decided on the very first render: the last figures must never flash before Face ID.
+  const [locked, setLocked] = useState(
+    () => typeof window !== "undefined" && !!userId && faceIdOnDevice() && lockDue(readLock(), hiddenAt()),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [minutes, setMinutes] = useState(15);
+  const [minutes, setMinutes] = useState(() => (typeof window === "undefined" ? 15 : readLock().minutes));
   const buttonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!userId) return;

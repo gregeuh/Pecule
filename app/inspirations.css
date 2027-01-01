@@ -124,3 +124,68 @@
   :root .setup-coach, :root .budget-setup form, :root .setup-reward, :root .clarte-transaction[data-fresh],
   :root .transaction-row.is-fresh, :root .home-hero .home-hero-recent, :root .modal .capture-footer .primary.is-saved { animation: none; }
 }
+
+/* Ajouter en deux gestes (maquettes https://claude.ai/artifact/75uVVKg3Gpat2iHkBGATrc) : les habitudes, puis le montant. */
+:root .modal .quick-habits { margin-bottom: 20px; }
+:root .modal .quick-habits > h3 { margin: 0 0 10px; color: var(--muted); font-size: var(--text-small); font-weight: 600; }
+:root .modal .quick-habits > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+:root .modal .quick-habits button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-width: 0; min-height: 64px; padding: 10px 12px;
+  border: 0; border-radius: var(--radius-l); background: var(--surface-inset); box-shadow: none; color: var(--ink); font: inherit; text-align: start;
+}
+@media (hover: hover) { :root .modal .quick-habits button:enabled:hover { background: var(--line); } }
+:root .modal .quick-habits button > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:root .modal .quick-habits strong { overflow: hidden; font-size: var(--text-body); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+:root .modal .quick-habits span > span { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+:root .modal-backdrop[data-keyboard-open="true"] .quick-habits { display: none; }
+:root .modal .habit-heading { display: flex; justify-content: center; padding: 8px 0 4px; }
+:root .modal .habit-heading > span { flex: none; width: 56px; height: 56px; }
+/* Les quatre choix tiennent sur une ligne ; sans la place, les icônes s’effacent, pas les mots. */
+:root .modal .capture-type-picker:has(> button + button) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { :root .modal .capture-type-picker > button > svg { display: none; } }
+:root .modal .capture-amount > h3 { margin: 0 0 10px; color: var(--muted); font-size: var(--text-small); font-weight: 600; }
+:root .modal .capture-amount[data-short] .field > span:first-child { text-align: center; }
+:root .modal .capture-amount[data-short] input { text-align: center; padding-inline: 44px; }
+:root .modal .habit-summary { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+:root .modal .habit-summary p { margin: 0; color: var(--muted); font-size: var(--text-body); text-align: center; }
+:root .modal .habit-summary button { border-radius: var(--radius-pill); }
+@media (max-width: 359px) { :root .modal .quick-habits > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Reprendre après une pause (même maquettes) : le vrai solde, puis une seule ligne pour l’écart. */
+:root .app-shell .home-hero .home-hero-pill.home-hero-paused { background: var(--blue-soft); color: var(--blue); }
+:root .app-shell .pause-card { margin-bottom: 16px; }
+:root .app-shell .pause-card h2 { font-size: var(--text-subtitle); }
+:root .modal .catch-up { display: flex; flex-direction: column; gap: 16px; }
+:root .modal .catch-up :is(h3, h4, p) { margin: 0; }
+:root .modal .catch-up h3 { font-size: var(--text-row); font-weight: 600; }
+:root .modal .catch-up h3.catch-up-title { font-size: var(--text-title); font-weight: 700; letter-spacing: -.02em; outline: none; }
+:root .modal .catch-up h4 { margin-bottom: 10px; color: var(--muted); font-size: var(--text-small); font-weight: 600; }
+:root .modal .catch-up .catch-up-hint { color: var(--muted); font-size: var(--text-body); }
+:root .modal .catch-up-account { display: flex; flex-direction: column; gap: 12px; }
+:root .modal .catch-up-account + .catch-up-account { padding-top: 16px; border-top: 1px solid var(--line); }
+:root .modal .catch-up-account .field { margin: 0; }
+:root .modal-backdrop .modal .catch-up-account .amount-input input { min-height: 72px; font-size: var(--text-amount); font-weight: 600; font-variant-numeric: tabular-nums; }
+:root .modal :is(.catch-up-compare, .catch-up-list) { margin: 0; padding: 4px 16px; border-radius: var(--radius-l); background: var(--surface-inset); list-style: none; }
+:root .modal .catch-up-compare > div { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; font-size: var(--text-body); }
+:root .modal .catch-up-compare dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+:root .modal :is(.catch-up-compare > div, .catch-up-list > li) + :is(div, li) { border-top: 1px solid var(--line); }
+:root .modal .catch-up-list > li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }
+:root .modal .catch-up-list > li > span:not(.category-icon) { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+:root .modal .catch-up-list strong { font-size: var(--text-body); font-weight: 600; }
+:root .modal .catch-up-list small { color: var(--muted); font-size: var(--text-small); }
+:root .modal .catch-up-list b { font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root .modal-backdrop .modal .catch-up-list input { width: 104px; min-height: 44px; flex: none; text-align: right; font-size: var(--text-row); font-variant-numeric: tabular-nums; }
+:root .modal .catch-up-list .secondary { flex: none; min-height: 44px; border-radius: var(--radius-pill); }
+
+/* Ouvrir avec les derniers chiffres (même maquettes) : une ligne datée, qui se replie une fois à jour. */
+:root .app-shell .figures-pill { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.2, .8, .2, 1); }
+:root .app-shell .figures-pill[data-open] { grid-template-rows: 1fr; }
+:root .app-shell .figures-pill > div { min-height: 0; overflow: hidden; }
+:root .app-shell .figures-pill p {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-m);
+  background: var(--blue-soft); color: var(--ink); font-size: var(--text-body); line-height: 1.35;
+}
+:root .app-shell .figures-pill p[data-fresh] { background: var(--card); font-weight: 600; }
+:root .app-shell .figures-pill p[data-fresh] svg { color: var(--green); }
+:root .app-shell .figures-pill i { flex: none; width: 9px; height: 9px; border-radius: var(--radius-pill); background: var(--blue); }
+@media (prefers-reduced-motion: reduce) { :root .app-shell .figures-pill { transition: none; } }
