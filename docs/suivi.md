@@ -143,11 +143,16 @@ Dernière mise à jour : 1er janvier 2027.
   - Tests `npm run test:e2e:habitudes`, `test:e2e:reprise` (job `interface`) et `test:e2e:ouverture` (job `face-id`, compte jetable).
   - Les idées 4 (un seul point par mois) et 5 (ajout et accueil allégés) ont chacune leur PR.
 
-## En cours
-
-- « Ajout et accueil allégés » (idée 5 des mêmes maquettes), en attente de relecture :
+- PR 83 : « Ajout et accueil allégés » (idée 5 des mêmes maquettes) :
   - Fenêtre d’ajout : type, habitudes, montant, libellé et catégories ; tout le reste (compte, date, répétition, aperçu du solde, phrase et favoris, logo, note, « Autre chose », « Simuler un achat ») dans un seul volet « Plus d’options ». Le volet fermé dit le compte, la date et si l’opération se répète, et prévient si le compte passerait sous zéro (`OperationContextSummary`). Les champs restent montés : rien ne change à l’enregistrement ni aux brouillons.
   - Accueil : `previsions` et `saisie` ne sont plus affichés par défaut (`DEFAULT_HOME_LAYOUT.hidden`). On les retrouve en touchant « Ce qu’il vous reste » (volet « Prévisions de mes comptes ») et dans Opérations (« Ma saisie et mes favoris »), ou on les remet avec « Modifier l’accueil ». Un accueil déjà arrangé n’est pas modifié.
+
+## En cours
+
+- « Un seul point par mois » (idée 4 des mêmes maquettes), en attente de relecture :
+  - Du 1er au 15, une seule carte « Votre point de décembre » remplace le bilan, les hausses de prix et les vérifications de l’accueil (`lib/month-point.ts`, `app/month-point.tsx`). Trois étapes : le relevé (l’import y revient tout seul), ce qui mérite un coup d’œil, le bilan en bref puis en entier.
+  - « C’est fait » range le mois sur tous les appareils : clé `month:2026-12` dans `dismissedChecks`, donc pas de nouveau champ. « Me le rappeler dimanche » reste sur l’appareil (`pecule-point-later`). Après le 15 sans point fait, les hausses et vérifications reviennent sur l’accueil.
+  - Les alertes urgentes (renfort, fin de période serrée, paie arrivée) restent sur l’accueil. Test : `npm run test:e2e:bilan`.
 
 ## Pas encore construit
 

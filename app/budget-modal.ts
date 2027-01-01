@@ -46,6 +46,7 @@ export type Modal =
   | { type: "catch-up" }
   | { type: "face-id" }
   | { type: "month-review"; month: string }
+  | { type: "month-point"; month: string; step: 1 | 2 | 3 }
   | { type: "transfer"; goal?: Goal; accountId?: string }
   | { type: "contribution"; goal: Goal }
   | { type: "reconcile"; accountId: string }
@@ -54,11 +55,12 @@ export type Modal =
   | { type: "imports" }
   | { type: "readable-names" }
   | { type: "home-layout" }
-  | { type: "not-on-statement" }
+  /** `pointMonth`: back to that month's point afterwards (as on an import). */
+  | { type: "not-on-statement"; pointMonth?: string }
   | { type: "past-recurrences" }
   | { type: "rule-actions"; ruleId: string }
   | { type: "goal-actions"; goalId: string }
-  | { type: "import"; accountId?: string; returnTo?: "balance" | "reconcile" }
+  | { type: "import"; accountId?: string; returnTo?: "balance" | "reconcile"; pointMonth?: string }
   | { type: "start" }
   | { type: "calculation" }
   | { type: "install" }

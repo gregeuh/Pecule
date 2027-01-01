@@ -4,8 +4,9 @@ import { chromium } from "playwright";
 import { chromiumOptions, openOperationComposer, waitForWallet, revealMerchantOptions } from "./ui-helpers.mjs";
 
 /**
- * Le bilan de fin de mois: on the 3rd, the home shows the card of the month that ended; « Voir le bilan » opens it
- * (verdict, comparison, what moved, advice); « Plus tard » hides the card for that month; the PDF prints the review only.
+ * Le point du mois: on the 3rd, the home shows one card for the month that ended; its window goes from the statement to
+ * what deserves a look, then to the review (short, then whole: comparison, what moved, advice, PDF). It can be put off to
+ * Sunday; « C'est fait » settles the month.
  */
 const origin = process.env.PECULE_E2E_BASE_URL || "http://127.0.0.1:3001";
 const output = process.env.PECULE_E2E_OUTPUT || "outputs/bilan";
@@ -81,18 +82,46 @@ try {
     await add("30", "QA dîner", before);
     await add("85", "QA dîner", reviewed);
 
-    // A · the card on the home.
+    // A · one card on the home, for the whole month.
     if (mobile) await page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("button", { name: "Accueil" }).click();
     else await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("button", { name: /^Vue d’ensemble/ }).click();
-    const card = page.locator(".month-review-card-home");
+    const card = page.locator(".month-point-card");
     await card.waitFor();
-    assert.match(await card.innerText(), /Votre mois de/);
-    assert.match(await card.innerText(), /Dépensé[\s\S]*Épargné[\s\S]*Restait/);
+    assert.match(await card.innerText(), /Votre point d[e’][\s\S]*puis le bilan|le bilan vous attend/);
     assert.deepEqual(await axe(page), [], `${width} ${theme} card: accessibility`);
     await card.screenshot({ path: `${output}/${width}-${theme}-carte.png` });
 
-    // B · the review.
-    await card.getByRole("button", { name: "Voir le bilan" }).click();
+    // 1 · the statement, imported from the point, which goes on afterwards.
+    await card.getByRole("button", { name: "Commencer" }).click();
+    const point = dialog.locator(".month-point");
+    await point.getByRole("heading", { name: "Importez votre relevé" }).waitFor();
+    assert.deepEqual(await axe(page), [], `${width} ${theme} statement: accessibility`);
+    await page.screenshot({ path: `${output}/${width}-${theme}-1-releve.png` });
+    await point.getByRole("button", { name: "Importer mon relevé" }).click();
+    const fr = (date) => date.split("-").reverse().join("/");
+    await dialog.locator("input[type=file]").setInputFiles({
+      name: "releve.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(`Date;Libellé;Montant\n${fr(reviewed)};COIFFEUR;-28,00\n`),
+    });
+    await page.locator("select[name=bank-balance-mode]").selectOption("new");
+    await page.getByRole("button", { name: /Vérifier 1 opération/ }).click();
+    await page.getByRole("checkbox", { name: /Je confirme le compte/ }).check();
+    await page.getByRole("button", { name: /Importer 1 opération/ }).click();
+    await dialog.getByRole("button", { name: "Continuer le point" }).click();
+
+    // 2 · what deserves a look.
+    await point.getByRole("heading", { name: /à vérifier|Tout est en ordre/ }).waitFor();
+    assert.deepEqual(await axe(page), [], `${width} ${theme} checks: accessibility`);
+    await page.screenshot({ path: `${output}/${width}-${theme}-2-verifier.png` });
+    await point.getByRole("button", { name: /bilan$/ }).click();
+
+    // 3 · the month in short, then the whole review.
+    await point.getByRole("heading", { name: /Mois réussi|Un mois plus chargé|Un mois serré/ }).waitFor();
+    assert.match(await point.innerText(), /Dépensé[\s\S]*113[\s\S]*Restaurants/);
+    assert.deepEqual(await axe(page), [], `${width} ${theme} short review: accessibility`);
+    await page.screenshot({ path: `${output}/${width}-${theme}-3-bilan.png` });
+    await point.getByRole("button", { name: "Voir le bilan complet" }).click();
     const review = dialog.locator(".month-review");
     await review.waitFor();
     assert.match(await review.locator("h3").innerText(), /Mois réussi|Un mois plus chargé|Un mois serré/);
@@ -116,17 +145,29 @@ try {
     await advice.getByRole("button", { name: /^Fixer/ }).click();
     await dialog.waitFor({ state: "hidden" });
 
-    // « Plus tard » hides the card for this month, also after a reload.
-    await card.getByRole("button", { name: "Plus tard" }).click();
+    // « Me le rappeler dimanche » puts it off on this device, also after a reload.
+    await card.getByRole("button", { name: /Me le rappeler dimanche|Pas ce mois-ci/ }).click();
     await card.waitFor({ state: "detached" });
-    await page.reload();
-    await waitForWallet(page);
+    assert.match(await page.evaluate(() => localStorage.getItem("pecule-point-later")), /^\d{4}-\d{2}\|\d{4}-/);
+    await page.evaluate(() => localStorage.removeItem("pecule-point-later"));
+    await page.getByRole("button", { name: "Fermer la notification" }).click().catch(() => {});
+
+    // « C'est fait » settles the month.
+    const nav = page.getByRole("navigation", { name: mobile ? "Navigation mobile" : "Navigation principale" });
+    await nav.getByRole("button", { name: /^Opérations/ }).click();
+    await nav.getByRole("button", { name: mobile ? "Accueil" : /^Vue d’ensemble/ }).click();
+    await card.getByRole("button", { name: "Commencer" }).click();
+    await point.getByRole("button", { name: /^Continuer/ }).click();
+    await point.getByRole("button", { name: /bilan$/ }).click();
+    await point.getByRole("button", { name: /^C’est fait pour/ }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await page.getByText(/est à jour\. Prochain point le 1er/).waitFor();
     assert.equal(await card.count(), 0);
 
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow");
     assert.deepEqual(errors, []);
     await context.close();
-    console.log(`PASS ${width} ${theme}: home card, review, advice, PDF, later`);
+    console.log(`PASS ${width} ${theme}: one card, statement, checks, short and full review, advice, PDF, reminder, settled`);
   }
 } finally {
   await browser.close();

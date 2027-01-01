@@ -202,3 +202,27 @@
 :root .app-shell .ops-capture > summary { color: var(--ink); font-size: var(--text-body); }
 :root .app-shell .ops-capture .capture-routine { margin: 0; padding: 4px 0 16px; border: 0; background: transparent; }
 :root .modal .calculation-forecasts { display: grid; gap: 16px; }
+
+/* Le point du mois (mêmes maquettes) : une carte par mois, puis trois étapes dans une seule fenêtre. */
+:root .modal .month-point { display: flex; flex-direction: column; gap: 18px; }
+:root .modal .month-point-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+:root .modal .month-point-steps li { flex: 1; height: 6px; border-radius: var(--radius-pill); background: var(--surface-inset); transition: background-color .28s ease; }
+:root .modal .month-point-steps li[data-done] { background: var(--blue); }
+:root .modal .month-point-title { margin: 0; color: var(--ink); font-size: var(--text-title); font-weight: 700; line-height: 1.2; outline: none; }
+:root .modal .month-point h4 { margin: 0 0 10px; color: var(--muted); font-size: var(--text-small); font-weight: 600; }
+:root .modal .month-point-intro { margin: 0; color: var(--muted); font-size: var(--text-body); line-height: 1.5; }
+:root .modal .month-point-box { margin: 0; padding: 4px 16px; border-radius: var(--radius-l); background: var(--surface-inset); list-style: none; }
+:root .modal .month-point-box > :is(li, div) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; font-size: var(--text-body); }
+:root .modal .month-point-box > :is(li, div) + :is(li, div) { border-top: 1px solid var(--line); }
+:root .modal .month-point-box li > span:not(.category-icon) { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+:root .modal .month-point-box strong { font-weight: 600; }
+:root .modal .month-point-box small { color: var(--muted); font-size: var(--text-small); }
+:root .modal .month-point-box :is(dd, b) { margin: 0; flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+:root .modal .month-point-box li > svg { flex: none; color: var(--green); }
+:root .modal .month-point-box .secondary { flex: none; min-height: 44px; border-radius: var(--radius-pill); }
+:root .modal .month-point-clear { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--radius-l); background: var(--surface-inset); font-size: var(--text-body); }
+:root .modal .month-point-clear svg { flex: none; color: var(--green); }
+:root .modal .month-point :is(.budget-checks, .budget-checks-done, .month-assist-card) { margin: 0; }
+:root .modal .month-point-actions { display: flex; flex-direction: column; gap: 6px; }
+:root .modal .month-point-actions button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { :root .modal .month-point-steps li { transition: none; } }

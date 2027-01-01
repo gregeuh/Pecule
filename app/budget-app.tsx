@@ -104,7 +104,7 @@ import PastRecurrencesSetting from "./past-recurrences-setting";
 import CalculationSheet from "./calculation-sheet";
 import BudgetChecks from "./budget-checks";
 import { dismissCheck } from "../lib/budget-checks";
-import { acceptPriceChange, withPrice } from "../lib/price-change";
+import { acceptPriceChange, withPrice, type PriceChange } from "../lib/price-change";
 import SavingsSetup from "./savings-setup";
 import { keepBankLabel } from "../lib/readable-names";
 import ConflictValue from "./conflict-value";
@@ -131,7 +131,9 @@ import { PrivacyShade } from "./account-security-ui";
 import { faceIdOffered, platformBiometricsAvailable, takePasswordSignIn } from "./face-id";
 import { authClient } from "../lib/auth-client";
 import MonthReviewSheet from "./month-review-sheet";
-import { monthReview } from "../lib/month-review";
+import MonthPointSheet, { ofMonth } from "./month-point";
+import { nextPoint, pointKey } from "../lib/month-point";
+import { monthName, monthReview } from "../lib/month-review";
 import RecurringPage from "./recurring-page";
 import GoalEditor from "./goal-editor";
 import RuleEditor from "./rule-editor";
@@ -223,6 +225,7 @@ const modalTitles: Record<
   "catch-up": "Repartir de mon vrai solde",
   "face-id": "La prochaine fois, entrez avec Face ID ?",
   "month-review": "Bilan",
+  "month-point": "Votre point du mois",
   actions: "Ajouter",
   transfer: "Enregistrer un virement",
   contribution: "Faire grandir votre projet",
@@ -261,6 +264,8 @@ function windowTitle(modal: Modal, accounts: Account[], rules: Rule[], goals: Go
       return goals.find((g) => g.id === modal.goalId)?.name ?? "L’objectif";
     case "rule-actions":
       return rules.find((r) => r.id === modal.ruleId)?.label ?? "La récurrence";
+    case "month-point":
+      return `Point ${ofMonth(modal.month)}`;
     case "confirm":
       return modal.title;
     default:
@@ -399,7 +404,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const importReturn =
     modal?.type === "import" && modal.returnTo && importContextAccount
       ? ({ type: modal.returnTo, accountId: importContextAccount } as const)
-      : null;
+      : modal?.type === "import" && modal.pointMonth
+        ? ({ type: "month-point", month: modal.pointMonth, step: 2 } as const)
+        : null;
   const retainActiveImportDraft = useCallback(
     (draft: ImportDraft | null) => {
       if (!importContextAccount) {
@@ -1662,6 +1669,13 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       onReminders={() => navigate("settings", "reminder")}
     />
   );
+  const updatePrice = (change: PriceChange) =>
+    void save(
+      acceptPriceChange(b, change, today),
+      `${change.rule.label} passe à ${money(-change.to)} pour les prochaines dates.`,
+    );
+  const dismissPrice = (change: PriceChange) =>
+    void save(dismissCheck(b, change.key), "C’est noté, cette carte ne reviendra pas.");
   const capturing = modal?.type === "transaction" && !modal.item;
   const notice = toast ? (
     <BudgetNotice
@@ -1971,16 +1985,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 onBridge={() => open({ type: "savings-bridge" })}
                 onPurchase={() => open({ type: "purchase" })}
                 onCatchUp={() => open({ type: "catch-up" })}
-                onReview={(month) => open({ type: "month-review", month })}
-                onPriceUpdate={(change) =>
-                  void save(
-                    acceptPriceChange(b, change, today),
-                    `${change.rule.label} passe à ${money(-change.to)} pour les prochaines dates.`,
-                  )
-                }
-                onPriceDismiss={(change) =>
-                  void save(dismissCheck(b, change.key), "C’est noté, cette carte ne reviendra pas.")
-                }
+                onPoint={(month) => open({ type: "month-point", month, step: 1 })}
+                onPriceUpdate={updatePrice}
+                onPriceDismiss={dismissPrice}
                 onPostpone={(item, date) =>
                   void save(
                     postponeExpense(b, item, date),
@@ -2628,7 +2635,11 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                     saving={busy}
                     m={m}
                     save={save}
-                    onDone={() => setModal(null)}
+                    onDone={() =>
+                      modal.pointMonth
+                        ? open({ type: "month-point", month: modal.pointMonth, step: 2 })
+                        : setModal(null)
+                    }
                     onSettings={() => open({ type: "past-recurrences" })}
                   />
                 )}
@@ -2747,6 +2758,42 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                         await save(
                           recordSavingsBridge(b, bridge, amount, bridge.by, remind, uid),
                           `Virement de ${money(amount, false)} depuis le ${bridge.source.name} enregistré · pensez à le faire à votre banque.`,
+                        )
+                      )
+                        setModal(null);
+                    }}
+                  />
+                )}
+                {modal.type === "month-point" && (
+                  <MonthPointSheet
+                    budget={b}
+                    today={today}
+                    month={modal.month}
+                    step={modal.step}
+                    onStep={(step) => setModal({ ...modal, step })}
+                    hidden={hidden}
+                    busy={busy}
+                    checks={
+                      <BudgetChecks
+                        budget={b}
+                        today={today}
+                        busy={busy}
+                        m={m}
+                        save={save}
+                        limit={20}
+                        onStatement={() => open({ type: "not-on-statement", pointMonth: modal.month })}
+                      />
+                    }
+                    onImport={(accountId) => open({ type: "import", accountId, pointMonth: modal.month })}
+                    onPriceUpdate={updatePrice}
+                    onPriceDismiss={dismissPrice}
+                    onFullReview={() => open({ type: "month-review", month: modal.month })}
+                    onDone={async () => {
+                      const name = monthName(modal.month);
+                      if (
+                        await save(
+                          dismissCheck(b, pointKey(modal.month)),
+                          `${name.charAt(0).toUpperCase() + name.slice(1)} est à jour. Prochain point le 1er ${monthName(nextPoint(today).slice(0, 7))}.`,
                         )
                       )
                         setModal(null);
@@ -3103,6 +3150,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 )}
                 {modal.type === "import" && (
                   <BankImport
+                    inPoint={!!modal.pointMonth}
                     onView={(accountId, month) => {
                       setAccountFilter(accountId);
                       setTypeFilter("all");
@@ -3110,8 +3158,14 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                       navigate("transactions");
                       setModal(null);
                     }}
-                    onBack={importReturn ? () => open(importReturn) : undefined}
-                    onReviewStatement={() => open({ type: "not-on-statement" })}
+                    onBack={
+                      modal.pointMonth
+                        ? () => open({ type: "month-point", month: modal.pointMonth!, step: 1 })
+                        : importReturn
+                          ? () => open(importReturn)
+                          : undefined
+                    }
+                    onReviewStatement={() => open({ type: "not-on-statement", pointMonth: modal.pointMonth })}
                     initialAccountId={modal.accountId}
                     initialDraft={
                       importContextAccount ? (comparisonImports[importContextAccount] ?? null) : importDraft

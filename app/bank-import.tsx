@@ -42,6 +42,8 @@ type Props = {
   onBack?: () => void;
   /** After the import: open « Pas sur votre relevé » when Pécule added operations the statement does not show. */
   onReviewStatement?: () => void;
+  /** Opened from the month's point, which goes on after the import. */
+  inPoint?: boolean;
   initialDraft: ImportDraft | null;
   initialAccountId?: string;
   onDraftChange: (draft: ImportDraft | null) => void;
@@ -71,6 +73,7 @@ export default function BankImport({
   onView,
   onBack,
   onReviewStatement,
+  inPoint = false,
 }: Props) {
   const [result, setResult] = useState<{
     added: number;
@@ -229,11 +232,15 @@ export default function BankImport({
       <SaveOutcome
         title="Import enregistré"
         description={`Le relevé a été pris en compte pour ${result.account}.`}
-        action="Voir les opérations"
-        onDone={() => onView(result.accountId, result.month)}
+        action={inPoint ? "Continuer le point" : "Voir les opérations"}
+        onDone={inPoint ? onDone : () => onView(result.accountId, result.month)}
         secondary={
-          <button type="button" className="text-button full-width" onClick={onDone}>
-            {onBack ? "Revenir à la comparaison" : "Fermer le bilan"}
+          <button
+            type="button"
+            className="text-button full-width"
+            onClick={inPoint ? () => onView(result.accountId, result.month) : onDone}
+          >
+            {inPoint ? "Voir les opérations" : onBack ? "Revenir à la comparaison" : "Fermer le bilan"}
           </button>
         }
       >
@@ -333,7 +340,7 @@ export default function BankImport({
       )}
       {onBack && (
         <button type="button" className="text-button" disabled={saving || reading} onClick={onBack}>
-          Revenir à la comparaison
+          {inPoint ? "Revenir au point" : "Revenir à la comparaison"}
         </button>
       )}
       <p className="form-intro">
