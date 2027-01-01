@@ -79,6 +79,7 @@ jobs:
           JS
           npm run test:e2e:face-id
           npm run test:e2e:securite
+          npm run test:e2e:ouverture
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -86,6 +87,7 @@ jobs:
           path: |
             outputs/face-id/
             outputs/securite/
+            outputs/ouverture/
   interface:
     runs-on: ubuntu-latest
     steps:
@@ -136,12 +138,16 @@ jobs:
           npm run test:e2e:hausses
           npm run test:e2e:repeter
           npm run test:e2e:recherche-instantanee
+          npm run test:e2e:habitudes
+          npm run test:e2e:reprise
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: interface-test-evidence
           path: |
             outputs/mobile-viewport/
+            outputs/habitudes/
+            outputs/reprise/
             outputs/desktop-reflow/
             outputs/financial-editors/
             outputs/design-finish/

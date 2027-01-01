@@ -15,6 +15,9 @@ import { PrivacyShutter, GoalIllustration, NavigationIndicator } from "./signatu
 import BudgetAlerts from "./budget-alerts";
 import MonthAssist, { type BridgeOwed } from "./month-assist";
 import type { PriceChange } from "../lib/price-change";
+import { PauseCard } from "./catch-up";
+import { pause as pauseOf } from "../lib/catch-up";
+import FiguresPill from "./figures-pill";
 import HomeHero from "./home-hero";
 import RecurrenceWeek from "./recurrence-week";
 import HomeTiles from "./home-tiles";
@@ -62,6 +65,8 @@ type Props = {
   online: boolean;
   saving: boolean;
   loadError: boolean;
+  /** Since when the figures shown date, until the fresh ones arrive (« Ouvrir avec mes derniers chiffres »). */
+  staleSince: string | null;
   onWalletAccount: (a: Account) => void;
   onAccountForecast: (a: Account) => void;
   onTransfer: () => void;
@@ -82,6 +87,8 @@ type Props = {
   onGoals: () => void;
   onPlan: () => void;
   onSearch: () => void;
+  /** After a pause: « Donner mon vrai solde ». */
+  onCatchUp: () => void;
   onPaydaySavings: (plan: PaydayPlan | null, owed: BridgeOwed | null) => void;
   onBridge: () => void;
   onReview: (month: string) => void;
@@ -517,7 +524,8 @@ export default function ClarteDashboard(p: Props) {
       </AnimatedDetails>
     ),
   };
-  const hero = hasCurrent && !p.loadError && (
+  const pause = !p.loadError && !p.staleSince && p.online ? pauseOf(b, p.today) : undefined;
+  const hero = hasCurrent && (!p.loadError || p.staleSince) && (
     <HomeHero
       recent={p.freshSave?.amount ?? null}
       available={o.available}
@@ -531,6 +539,7 @@ export default function ClarteDashboard(p: Props) {
       savedCents={b.goals.reduce((sum, g) => sum + g.saved, 0)}
       budgetKey={`${b.name}|${b.goals.map((g) => g.id).join(",")}`}
       onOpen={p.onCalculate}
+      pausedFor={pause?.label}
     />
   );
   // « Et si j'achète… ? »: the purchase simulator, at the foot of the card that says what is left to spend.
@@ -544,12 +553,18 @@ export default function ClarteDashboard(p: Props) {
       </button>
     </div>
   );
+  const figures = <FiguresPill since={p.staleSince} failed={p.loadError || !p.online} />;
+  const pauseCard = pause && (
+    <PauseCard budget={b} today={p.today} busy={p.saving} onBalance={p.onCatchUp} onImport={p.onImport} />
+  );
   const shown = visibleBlocks(b.settings.homeLayout, urgent);
   if (compact)
     return (
       <div className="clarte-dashboard wallet-dashboard home-tiles-layout">
         {header}
+        {figures}
         {heroWithSimulator}
+        {pauseCard}
         {shown.map((id) => (
           <HomeBlockFrame key={id} onLongPress={p.onEditHome}>
             {blocks[id]}
@@ -567,7 +582,9 @@ export default function ClarteDashboard(p: Props) {
       {header}
       <div className="wallet-home-grid">
         <div className="wallet-home-accounts">
+          {figures}
           {heroWithSimulator}
+          {pauseCard}
           {accounts}
           {shown.includes("conseils") && blocks.conseils}
           {shown.includes("verifications") && blocks.verifications}

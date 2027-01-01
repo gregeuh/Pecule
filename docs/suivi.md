@@ -2,7 +2,7 @@
 
 Fiche de reprise : ce qui est fait, ce qui est en cours, ce qui vient ensuite. À lire avant de reprendre le travail, à mettre à jour à la fin.
 
-Dernière mise à jour : 14 décembre 2026.
+Dernière mise à jour : 1er janvier 2027.
 
 ## Fait récemment (en ligne)
 
@@ -127,14 +127,23 @@ Dernière mise à jour : 14 décembre 2026.
   - Restent en dur, volontairement : ombres (43), reflets blancs translucides des segments et boutons, cochon de l’accueil, couleurs des icônes de catégories et d’objectifs, aperçus des thèmes clair/sombre dans Réglages, bouton rouge `.danger`, interrupteur iPhone, impression du bilan, et `app/reference.css`.
   - Captures : 64 captures (40 écrans de l’app + connexion, mot de passe oublié, compte supprimé, détail d’un compte, recherche, message après enregistrement ; clair et sombre ; 390 et 1440 px) identiques au pixel.
 
-## En cours
-
-- Retours de la vidéo « Qui copier pour designer ton app ? » (maquettes https://claude.ai/artifact/YPgmoLHGwHY62gkC6XzkEW, les quatre demandées le 14 décembre), en attente de relecture :
+- PR 81 : retours de la vidéo « Qui copier pour designer ton app ? » (maquettes https://claude.ai/artifact/YPgmoLHGwHY62gkC6XzkEW, les quatre demandées le 14 décembre) :
   - Recherche et filtres (Airbnb) : rangée de catégories à toucher sous la recherche des Opérations (les plus utilisées du mois d’abord), nombre et total des opérations de la catégorie. La fenêtre Filtres ajoute des tuiles de catégories (plusieurs possibles), des barres des montants avec Minimum / Maximum, et son bouton dit « Voir N opérations » pendant qu’on choisit ; « Tout effacer » remplace « Réinitialiser les filtres ». Logique dans `lib/operation-filter.ts` (`OperationFilterValues` gagne `categories`, `min`, `max`).
   - Premier lancement (Duolingo) : la création du budget montre une barre de progression, Pécule qui pose une question par étape, des choix à toucher pour la date de paie, et le disponible estimé en grand à la fin. Les champs et l’enregistrement ne changent pas.
   - Accueil calme (Muji, Pentagram, Linear) : sur iPhone, « Ce qu’il vous reste » sans carte, euros en `--text-display` (60 px, nouveau jeton) et centimes en `--text-title` (`AnimatedAmount split`, `lib/split-amount.ts`) ; les quatre tuiles deviennent quatre lignes fines (Mes comptes, Encore à payer, Dépensé en …, Épargne). Les classes `home-tile-*` restent pour les tests.
   - Micro-interactions (Framer, Apple) : après « Enregistrer l’opération », le bouton passe au vert « Enregistrée » une demi-seconde, la ligne ajoutée s’allume sur l’accueil et dans Opérations, et la pastille de l’accueil dit « −4,80 € à l’instant » pendant 6 s. Rien de tout ça si les animations sont réduites.
   - Styles dans `app/inspirations.css` (chargé en dernier). Le test de design accepte maintenant les boutons d’une rangée qui défile sur le côté.
+
+## En cours
+
+- « Plus simple et plus rapide » (maquettes https://claude.ai/artifact/75uVVKg3Gpat2iHkBGATrc, go pour tout le 1er janvier), en attente de relecture :
+  - Ajouter : « Vos habitudes » en haut de la fenêtre (favoris, puis libellés notés au moins deux fois en quatre mois, `lib/habits.ts`, `app/quick-habits.tsx`). Un toucher, puis seulement le montant, déjà rempli si les trois dernières fois coûtaient pareil ; « Changer le compte, la date… » montre tous les champs. Sur iPhone, le clavier attend qu’on ait choisi. Le volet du formulaire devient « Saisie en une phrase et favoris ».
+  - Reprendre : après 10 jours sans rien noter à la main (`lib/catch-up.ts`), l’accueil le dit et propose « Donner mon vrai solde » (`app/catch-up.tsx`). L’écart devient une ligne « Dépenses non notées » datée du jour, moins les gros achats dont on se souvient. Un compte alimenté par des relevés renvoie vers l’import, pour ne rien compter deux fois. « Plus tard » : une semaine, sur l’appareil.
+  - Ouvrir : les derniers chiffres (copie du budget dans IndexedDB, clé `snapshot` du magasin `config`, sans changer la version de la base) s’affichent pendant que le serveur répond, avec leur date si cela dure plus de 400 ms (`app/figures-pill.tsx`). `BudgetSync.seed` les traite comme un onglet resté ouvert : une version plus récente du serveur gagne toujours. Effacés à la déconnexion et si le réglage « Ouverture » est coupé. Le verrou Face ID est décidé dès le premier affichage.
+  - Corrigé au passage : ouvrir par un raccourci (`/?raccourci=depense`, widget, icône) laissait la démonstration à la place du budget ; « Simuler » passait à la ligne dans la fenêtre d’ajout.
+  - Mesure (local, iPhone simulé, réseau mobile et processeur ralentis) : montant affiché en environ 1,9 s quel que soit le serveur, contre 2,2 s, 2,6 s et 3,5 s quand le budget met 0,1 s, 0,6 s et 1,5 s à répondre.
+  - Tests `npm run test:e2e:habitudes`, `test:e2e:reprise` (job `interface`) et `test:e2e:ouverture` (job `face-id`, compte jetable).
+  - Reste à dessiner avant de construire : un seul rendez-vous par mois, puis fenêtre d’ajout et accueil allégés.
 
 ## Pas encore construit
 

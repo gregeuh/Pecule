@@ -1,4 +1,4 @@
-import type { Transaction, CategoryRule } from "./budget";
+import type { Budget, Transaction, CategoryRule } from "./budget";
 import type { Favorite } from "./capture";
 export type OfflineProfile = {
   userId: string;
@@ -126,10 +126,48 @@ export async function deactivateOfflineProfile() {
     const t = db.transaction("config", "readwrite");
     t.objectStore("config").put(token, "generation");
     t.objectStore("config").delete("active");
+    t.objectStore("config").delete("snapshot");
     t.oncomplete = () => resolve();
     t.onerror = t.onabort = () => reject(new Error("Impossible de verrouiller la saisie locale."));
   });
   notify();
+}
+
+/** The last figures confirmed by the server, kept on this device to open without waiting. */
+export type BudgetSnapshot = { userId: string; budget: Budget; revision: number; savedAt: string };
+/** Only for the account that is signed in, and never after a sign-out. */
+export async function readBudgetSnapshot(userId: string): Promise<BudgetSnapshot | undefined> {
+  const token = offlinePreparationToken();
+  if (token === undefined) return undefined;
+  const [snapshot, generation] = await Promise.all([
+    read<BudgetSnapshot>("config", "snapshot"),
+    read<string>("config", "generation"),
+  ]);
+  return snapshot?.userId === userId && (generation ?? "0") === token ? snapshot : undefined;
+}
+export async function keepBudgetSnapshot(snapshot: BudgetSnapshot, token: string | undefined) {
+  if (token === undefined || token !== offlinePreparationToken()) return;
+  const db = await database();
+  await new Promise<void>((resolve, reject) => {
+    const t = db.transaction("config", "readwrite"),
+      config = t.objectStore("config"),
+      r = config.get("generation");
+    // A sign-out in between changes the generation: nothing is written after it.
+    r.onsuccess = () => {
+      if ((r.result ?? "0") === token) config.put(snapshot, "snapshot");
+    };
+    t.oncomplete = () => resolve();
+    t.onerror = t.onabort = () => reject(new Error("Les derniers chiffres n’ont pas pu être gardés."));
+  });
+}
+export async function forgetBudgetSnapshot() {
+  const db = await database();
+  await new Promise<void>((resolve, reject) => {
+    const t = db.transaction("config", "readwrite");
+    t.objectStore("config").delete("snapshot");
+    t.oncomplete = () => resolve();
+    t.onerror = t.onabort = () => reject(new Error("Les derniers chiffres n’ont pas pu être effacés."));
+  });
 }
 
 export async function pendingOperations(userId: string): Promise<PendingOperation[]> {

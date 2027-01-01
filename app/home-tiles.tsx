@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { accountBalance, parseDate, shiftDate, type Budget } from "../lib/budget";
 import { goalProgress } from "../lib/budget-presentation";
 import { recurrenceMonthSummary, recurrencesBetween } from "../lib/recurrence-calendar";
+import { isUnrecorded } from "../lib/catch-up";
 import { monthChange, savingsAccounts } from "../lib/savings";
 
 type Props = {
@@ -41,6 +42,13 @@ export default function HomeTiles(p: Props) {
           (t) => t.amount > 0 && t.category === "Salaire",
         )
       : undefined;
+  const unrecorded = b.transactions.reduce(
+    (sum, t) =>
+      t.amount < 0 && isUnrecorded(t) && t.date.startsWith(p.today.slice(0, 7)) && t.date <= p.today
+        ? sum - t.amount
+        : sum,
+    0,
+  );
   const goals = b.goals.filter((g) => g.target > 0).slice(0, 2);
   const nextCharges = next.filter((t) => t.amount < 0).slice(0, 2);
   const day = (date: string) => parseDate(date).getDate();
@@ -92,7 +100,9 @@ export default function HomeTiles(p: Props) {
         <span className="home-row-text">
           <span className="home-tile-title">Dépensé en {month}</span>
           <small className="home-row-detail">
-            {salary ? (
+            {unrecorded > 0 ? (
+              <>Dont {p.m(unrecorded)} non notés</>
+            ) : salary ? (
               <>
                 Salaire attendu{" "}
                 {parseDate(salary.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" })}

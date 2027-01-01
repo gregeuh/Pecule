@@ -1,5 +1,8 @@
 "use client";
 import type { Modal } from "./budget-modal";
+import CatchUpSheet from "./catch-up";
+import { pause } from "../lib/catch-up";
+import { opensWithLast } from "../lib/open-last";
 import OperationEditor from "./operation-editor";
 import AccountEditor from "./account-editor";
 import TransferEditor from "./transfer-editor";
@@ -85,6 +88,8 @@ import {
   removePendingOperations,
   deactivateOfflineProfile,
   offlinePreparationToken,
+  forgetBudgetSnapshot,
+  readBudgetSnapshot,
 } from "../lib/offline-store";
 import PendingOperations from "./pending-operations";
 import { useModalViewport } from "./use-modal-viewport";
@@ -213,6 +218,7 @@ const modalTitles: Record<
   "savings-setup": "Ranger dans le livret",
   "savings-bridge": "Combler le mois",
   purchase: "Et si j’achète… ?",
+  "catch-up": "Repartir de mon vrai solde",
   "face-id": "La prochaine fois, entrez avec Face ID ?",
   "month-review": "Bilan",
   actions: "Ajouter",
@@ -233,7 +239,11 @@ function windowTitle(modal: Modal, accounts: Account[], rules: Rule[], goals: Go
     case "favorite":
       return modal.item ? "Modifier le favori" : "Créer un favori";
     case "transaction":
-      return modal.item ? "Le détail de l’opération" : "Ajouter une opération";
+      return modal.item
+        ? "Le détail de l’opération"
+        : modal.favoriteId && modal.initialLabel
+          ? modal.initialLabel
+          : "Ajouter une opération";
     case "account":
       return modal.item ? "Modifier le compte" : "Un nouveau compte";
     case "rule":
@@ -302,6 +312,13 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const [demo, setDemoState] = useState(true),
     [hasBudget, setHasBudget] = useState(false),
     [loaded, setLoaded] = useState(!user);
+  /** When the figures on screen were last confirmed, while they come from this device and not from the server yet. */
+  const [staleSince, setStaleSince] = useState<string | null>(null);
+  const staleRef = useRef(false);
+  const markStale = useCallback((savedAt: string | null) => {
+    staleRef.current = !!savedAt;
+    setStaleSince(savedAt);
+  }, []);
   const [launchFromBoot] = useState(!loaded);
   const demoScope = useRef(true);
   const setDemo = useCallback(
@@ -443,8 +460,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       setDemo(false);
       setHasBudget(true);
       setLoadError(false);
+      markStale(null);
     },
-    [setDemo],
+    [setDemo, markStale],
   );
   const offlineSessionError = useCallback(() => {
     setSessionExpired(true);
@@ -469,6 +487,14 @@ function BudgetAppContent({ user }: BudgetAppProps) {
   const load = useCallback(
     async (quiet = false) => {
       if (!user) return;
+      /** The budget no longer exists, or the session was refused: the last figures must go. */
+      const dropStale = () => {
+        if (!staleRef.current) return;
+        void forgetBudgetSnapshot().catch(() => {});
+        setBudget(demoBudget(todayISO()));
+        setDemo(true);
+        setHasBudget(false);
+      };
       if (conflictRef.current || (quiet && modalOpen.current)) return;
       try {
         const token = offlinePreparationToken(),
@@ -479,13 +505,16 @@ function BudgetAppContent({ user }: BudgetAppProps) {
           setDemo(false);
           setHasBudget(true);
           void prepareOffline(result.budget, token);
-        }
+        } else dropStale();
+        markStale(null);
         setSessionExpired(false);
         setLoadError(false);
       } catch (e) {
         setLoadError(true);
         if (e instanceof BudgetRequestError && e.status === 401) {
           setSessionExpired(true);
+          dropStale();
+          markStale(null);
           await deactivateOfflineProfile().catch(() => {});
         }
         if (!quiet) setToast(e instanceof Error ? e.message : "Impossible de charger les données.");
@@ -504,10 +533,24 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       setLoadError,
       setLoaded,
       prepareOffline,
+      markStale,
     ],
   );
+  /** « Ouvrir avec mes derniers chiffres »: shown at once, while the first answer of the server is on its way. */
+  const openWithLast = useCallback(async () => {
+    if (!user?.id || !opensWithLast()) return;
+    const last = await readBudgetSnapshot(user.id).catch(() => undefined);
+    const checked = last && budgetSchema.safeParse(last.budget);
+    if (!checked?.success || !sync.seed(checked.data, last!.revision)) return;
+    setBudget(materialize(checked.data));
+    setDemo(false);
+    setHasBudget(true);
+    markStale(last!.savedAt);
+    setLoaded(true);
+  }, [user, sync, setDemo, markStale]);
   useEffect(() => {
     const initialLoad = requestAnimationFrame(() => {
+      void openWithLast();
       void load();
     });
     const on = () => {
@@ -528,7 +571,14 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       window.removeEventListener("online", on);
       window.removeEventListener("beforeinstallprompt", prompt);
     };
-  }, [load]);
+  }, [load, openWithLast]);
+  // Opening a sheet sets aside the answer on its way: ask again as soon as it closes.
+  const sheetWasOpen = useRef(false);
+  useEffect(() => {
+    const closed = sheetWasOpen.current && !modal;
+    sheetWasOpen.current = !!modal;
+    if (closed && staleRef.current && online && !saveLock.current) void load(true);
+  }, [modal, online, load]);
   useEffect(() => {
     if (demo || modal || !online) return;
     const refresh = () => {
@@ -574,6 +624,12 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       // once someone is already typing in another field of the same dialog.
       const active = document.activeElement;
       if (dialog && active && dialog.contains(active) && active.matches("input,select,textarea")) return;
+      // Habits come first on a phone: no keyboard until an amount is needed.
+      const habit = dialog?.querySelector<HTMLElement>(".quick-habits button");
+      if (habit && matchMedia("(max-width: 760px)").matches && habit.getClientRects().length) {
+        if (!dialog?.contains(active)) habit.focus({ preventScroll: true });
+        return;
+      }
       (
         dialog?.querySelector<HTMLElement>(
           ".capture-amount input,input:not([type=radio]):not([type=checkbox]),select,textarea",
@@ -692,6 +748,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, demo, hasBudget, user?.id, modal]);
   const captureAction = useEffectEvent((action: "add" | "review" | "income" | "search") => {
+    if (!loaded) return;
     if (action === "review") open({ type: "review" });
     else if (action === "search") open({ type: "search" });
     else if (!b.accounts.length) open({ type: "account" });
@@ -722,6 +779,11 @@ function BudgetAppContent({ user }: BudgetAppProps) {
       captureAction(search ? "search" : "add");
     };
     window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  // Only once the budget is there: a sheet opened earlier set aside the first answer, and the demonstration stayed.
+  useEffect(() => {
+    if (!loaded) return;
     const initial = requestAnimationFrame(() => {
       const params = new URLSearchParams(location.search);
       const shortcut = params.get("raccourci");
@@ -734,11 +796,8 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         history.replaceState(null, "", url.pathname + url.search + url.hash);
       }
     });
-    return () => {
-      cancelAnimationFrame(initial);
-      window.removeEventListener("keydown", key);
-    };
-  }, []);
+    return () => cancelAnimationFrame(initial);
+  }, [loaded]);
   function openFavorite(favorite: Favorite, context?: { accountId: string; date: string }) {
     const source = modal?.type === "transaction" ? modal : undefined;
     const preferred = b.accounts.some((a) => a.id === favorite.accountId)
@@ -923,6 +982,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         }
         if (draftKey) drafts?.clear(draftKey);
         void prepareOffline(saved, preparationToken);
+        markStale(null);
         setBudget(saved);
         setDemo(false);
         setHasBudget(true);
@@ -1011,7 +1071,9 @@ function BudgetAppContent({ user }: BudgetAppProps) {
     setSaving(true);
     setError("");
     try {
+      const token = offlinePreparationToken();
       await sync.save(materialize(validated.data, today));
+      void prepareOffline(materialize(validated.data, today), token);
       setBudget(materialize(validated.data, today));
       setDemo(false);
       setHasBudget(true);
@@ -1023,6 +1085,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
         setToast(conflict.message, true, feedback.kind, feedback.receipt);
       }
       setLoadError(false);
+      markStale(null);
       if (pendingDraftKey.current) drafts?.clear(pendingDraftKey.current);
       pendingDraftKey.current = undefined;
       conflictRef.current = false;
@@ -1890,6 +1953,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 }}
                 onBridge={() => open({ type: "savings-bridge" })}
                 onPurchase={() => open({ type: "purchase" })}
+                onCatchUp={() => open({ type: "catch-up" })}
                 onReview={(month) => open({ type: "month-review", month })}
                 onPriceUpdate={(change) =>
                   void save(
@@ -1914,6 +1978,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                 online={online}
                 saving={busy}
                 loadError={loadError}
+                staleSince={demo ? null : staleSince}
                 onWalletAccount={(a) => open({ type: "wallet-account", accountId: a.id })}
                 onAccountForecast={(a) => open({ type: "account-forecast", accountId: a.id })}
                 onTransfer={() => open({ type: "transfer" })}
@@ -2070,6 +2135,7 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                   setSettingsView(next);
                 }}
                 onExploreDemo={() => {
+                  markStale(null);
                   setBudget(demoBudget(today));
                   setDemo(true);
                   navigate("overview");
@@ -2606,6 +2672,20 @@ function BudgetAppContent({ user }: BudgetAppProps) {
                       setModal(null);
                       if (message) setToast(message, true);
                     }}
+                  />
+                )}
+                {modal.type === "catch-up" && (
+                  <CatchUpSheet
+                    budget={b}
+                    today={today}
+                    pause={pause(b, today)}
+                    hidden={hidden}
+                    saving={busy}
+                    serverError={error}
+                    makeId={uid}
+                    save={save}
+                    onImport={(accountId) => open({ type: "import", accountId })}
+                    onDone={() => setModal(null)}
                   />
                 )}
                 {modal.type === "purchase" && (
