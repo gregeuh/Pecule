@@ -144,11 +144,3 @@ export function monthReview(budget: Budget, month: string) {
   } as const;
 }
 export type MonthReview = ReturnType<typeof monthReview>;
-
-/** Du 1er au 7 du mois, l'accueil propose le bilan du mois qui vient de finir (s'il a des dépenses). */
-export function reviewToOffer(budget: Budget, today: string) {
-  if (Number(today.slice(8)) > 7) return null;
-  const month = previousMonthOf(today.slice(0, 7));
-  const review = monthReview(budget, month);
-  return review.count > 0 ? review : null;
-}

@@ -24,6 +24,7 @@ import HomeTiles from "./home-tiles";
 import HomeBlockFrame from "./home-block-frame";
 import { visibleBlocks, type HomeBlock } from "../lib/home-layout";
 import { tightPeriod } from "../lib/month-assist";
+import { pointToOffer } from "../lib/month-point";
 import type { PaydayPlan } from "../lib/month-assist";
 import { getAvailableSignal } from "../lib/available-signal";
 import {
@@ -91,7 +92,7 @@ type Props = {
   onCatchUp: () => void;
   onPaydaySavings: (plan: PaydayPlan | null, owed: BridgeOwed | null) => void;
   onBridge: () => void;
-  onReview: (month: string) => void;
+  onPoint: (month: string) => void;
   onPriceUpdate: (change: PriceChange) => void;
   onPriceDismiss: (change: PriceChange) => void;
   onPostpone: (item: Transaction, date: string) => void;
@@ -455,6 +456,8 @@ export default function ClarteDashboard(p: Props) {
     </div>
   );
   const urgent = !p.hidden && !p.loadError && tightPeriod(b, p.today)?.tone === "negative";
+  const shown = visibleBlocks(b.settings.homeLayout, urgent);
+  const point = p.hidden || p.loadError || !shown.includes("conseils") ? null : pointToOffer(b, p.today);
   const blocks: Record<HomeBlock, ReactNode> = {
     conseils: !p.loadError && (
       <MonthAssist
@@ -465,7 +468,8 @@ export default function ClarteDashboard(p: Props) {
         onPaydaySavings={p.onPaydaySavings}
         onPostpone={p.onPostpone}
         onBridge={p.onBridge}
-        onReview={p.onReview}
+        point={point}
+        onPoint={p.onPoint}
         onPriceUpdate={p.onPriceUpdate}
         onPriceDismiss={p.onPriceDismiss}
       />
@@ -473,7 +477,8 @@ export default function ClarteDashboard(p: Props) {
     alertes: !p.loadError && (
       <BudgetAlerts budget={b} today={p.today} hidden={p.hidden} onOperations={p.onTransactions} />
     ),
-    verifications: !p.loadError && !p.hidden && p.checks,
+    // While the month's point is offered, it holds the checks too: one card instead of several.
+    verifications: !p.loadError && !p.hidden && !point && p.checks,
     tuiles: (
       <HomeTiles
         budget={b}
@@ -557,7 +562,6 @@ export default function ClarteDashboard(p: Props) {
   const pauseCard = pause && (
     <PauseCard budget={b} today={p.today} busy={p.saving} onBalance={p.onCatchUp} onImport={p.onImport} />
   );
-  const shown = visibleBlocks(b.settings.homeLayout, urgent);
   if (compact)
     return (
       <div className="clarte-dashboard wallet-dashboard home-tiles-layout">

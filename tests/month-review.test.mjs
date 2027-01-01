@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { emptyBudget } from "../lib/budget.ts";
-import { monthReview, reviewToOffer } from "../lib/month-review.ts";
+import { monthReview } from "../lib/month-review.ts";
 
 let n = 0;
 const tx = (date, label, amount, category, extra = {}) => ({ id: `t${n++}`, label, amount, date, accountId: "c", category, note: "", ...extra });
@@ -48,11 +48,4 @@ test("a tight month: the account went below zero; the advice is a small cushion"
   assert(r.lowest.amount < 0);
   assert.equal(r.causes.biggest.label, "Réparation de la voiture");
   assert.equal(r.advice.kind, "cushion");
-});
-
-test("offered on the home from the 1st to the 7th only", () => {
-  const b = base();
-  assert.equal(reviewToOffer(b, "2026-12-03").month, "2026-11");
-  assert.equal(reviewToOffer(b, "2026-12-08"), null);
-  assert.equal(reviewToOffer(emptyBudget("QA"), "2026-12-01"), null, "nothing to review");
 });
