@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
-import { chromiumOptions, openOperationComposer, waitForWallet } from "./ui-helpers.mjs";
+import { chromiumOptions, openOperationComposer, waitForWallet, revealMerchantOptions } from "./ui-helpers.mjs";
 
 /**
  * « Répéter » dans l'ajout d'une opération (maquettes https://claude.ai/artifact/35N9cJEYBmjGxdd5bWFAGk): « Non » by
@@ -51,6 +51,7 @@ try {
 
     // « Non » by default: nothing repeats unless asked.
     await openOperationComposer(page);
+    await revealMerchantOptions(page);
     assert.equal(await repeat.getByRole("radio", { name: "Non", exact: true }).isChecked(), true);
     assert.equal(await dialog.locator(".repeat-next").count(), 0);
     const date = await dialog.locator("input[name=date]").inputValue();
@@ -93,6 +94,7 @@ try {
 
     // « Autre… » every 2 months, saved as such; the next capture starts on « Non » again.
     await openOperationComposer(page);
+    await revealMerchantOptions(page);
     assert.equal(await repeat.getByRole("radio", { name: "Non", exact: true }).isChecked(), true);
     await dialog.locator("input[name=amount]").fill("30");
     await dialog.locator("input[name=label]").fill("QA Coiffeur");

@@ -39,6 +39,8 @@ try {
       assert(group.x + group.width < add.x && dock.y + dock.height <= 900 - 8, "the bar sits low, 8 px from the bottom (PR 47 and 48)");
       const dockElement = page.locator('.mobile-dock');
       const scrollTo = async y => { await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), y); };
+      // The default home is short: give the page room to scroll, whatever it holds.
+      await page.addStyleTag({ content: '#main-content { min-height: 2400px; }' });
       await scrollTo(350);
       await page.waitForFunction(() => document.querySelector('.mobile-dock').dataset.compact === 'true');
       const compact = await dockElement.boundingBox();

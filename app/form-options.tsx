@@ -10,7 +10,7 @@ export default function FormOptions({
   initialOpen = false,
   variant = "optional",
 }: {
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   initialOpen?: boolean;
   variant?: "optional" | "merchant";

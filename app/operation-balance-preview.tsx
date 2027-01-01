@@ -1,20 +1,12 @@
 "use client";
 import { textAmount } from "./download-file";
-import { useContext, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { ArrowRight, Wallet, CircleAlert } from "lucide-react";
-import { money, shortDate, type Budget } from "../lib/budget";
+import { longDate, money, shiftDate, shortDate, type Budget } from "../lib/budget";
 import { operationBalancePreview, type OperationBalanceDraft } from "../lib/operation-balance-preview";
 import { FormDraftValues } from "./form-drafts";
 
-export default function OperationBalancePreview({
-  budget,
-  today,
-  hidden,
-  accountId,
-  amount,
-  date,
-  direction,
-}: {
+type Props = {
   budget: Budget;
   today: string;
   hidden: boolean;
@@ -22,10 +14,17 @@ export default function OperationBalancePreview({
   amount?: number;
   date: string;
   direction: string;
-}) {
-  const saved = useContext(FormDraftValues),
-    surface = useRef<HTMLElement>(null);
-  const [draft, setDraft] = useState<OperationBalanceDraft>(() => ({
+};
+type Draft = OperationBalanceDraft & { repeat: string };
+
+/** What the surrounding form holds right now, its restored draft included. */
+function useOperationDraft(
+  surface: RefObject<HTMLElement | null>,
+  { accountId, amount, date, direction }: Pick<Props, "accountId" | "amount" | "date" | "direction">,
+) {
+  const saved = useContext(FormDraftValues);
+  const [draft, setDraft] = useState<Draft>(() => ({
+    repeat: saved?.repeat?.[0] ?? "none",
     accountId: saved?.account?.[0] ?? accountId,
     amount: saved?.amount?.[0] ?? (amount === undefined ? "" : textAmount(amount)),
     date: saved?.date?.[0] ?? date,
@@ -44,13 +43,10 @@ export default function OperationBalancePreview({
         amount: value("amount"),
         date: value("date"),
         direction: form.querySelector<HTMLInputElement>('input[name="direction"]:checked')?.value ?? "",
+        repeat: form.querySelector<HTMLInputElement>('input[name="repeat"]:checked')?.value ?? "none",
       };
       setDraft((previous) =>
-        Object.keys(next).every(
-          (key) => previous[key as keyof OperationBalanceDraft] === next[key as keyof OperationBalanceDraft],
-        )
-          ? previous
-          : next,
+        Object.keys(next).every((key) => previous[key as keyof Draft] === next[key as keyof Draft]) ? previous : next,
       );
     };
     // The parent restores native controls in its layout effect; read after that commit.
@@ -65,7 +61,40 @@ export default function OperationBalancePreview({
       form.removeEventListener("change", sync);
       form.removeEventListener("reset", reset);
     };
-  }, []);
+  }, [surface]);
+  return draft;
+}
+
+/** « Compte du quotidien · Aujourd’hui »: what the folded options hold, and the warning they would otherwise hide. */
+export function OperationContextSummary({ budget, today, hidden, ...initial }: Props) {
+  const surface = useRef<HTMLSpanElement>(null),
+    draft = useOperationDraft(surface, initial);
+  const { account, after } = operationBalancePreview(budget, draft, today);
+  const day =
+    draft.date === today
+      ? "Aujourd’hui"
+      : draft.date === shiftDate(today, -1)
+        ? "Hier"
+        : /^\d{4}-\d{2}-\d{2}$/.test(draft.date)
+          ? longDate(draft.date)
+          : "Date à choisir";
+  return (
+    <span className="options-summary" ref={surface}>
+      <strong>Plus d’options</strong>
+      <small>{[account?.name, day, draft.repeat !== "none" && "Se répète"].filter(Boolean).join(" · ")}</small>
+      {!hidden && after !== null && after < 0 && (
+        <small className="options-summary-warning">
+          <CircleAlert size={14} aria-hidden="true" />
+          Ce compte passerait à {money(after)}
+        </small>
+      )}
+    </span>
+  );
+}
+
+export default function OperationBalancePreview({ budget, today, hidden, ...initial }: Props) {
+  const surface = useRef<HTMLElement>(null),
+    draft = useOperationDraft(surface, initial);
   const preview = operationBalancePreview(budget, draft, today),
     negative = !hidden && preview.after !== null && preview.after < 0;
   const format = (value: number) => (hidden ? "•••• €" : money(value));

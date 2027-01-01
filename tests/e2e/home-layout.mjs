@@ -48,7 +48,7 @@ try {
                     : "autre",
           ),
       );
-    assert.deepEqual((await order()).filter((x) => x !== "autre"), ["tuiles", "operations", "previsions", "saisie"]);
+    assert.deepEqual((await order()).filter((x) => x !== "autre"), ["tuiles", "operations"]);
 
     // « Mon accueil »: operations up, forecasts removed, then saved.
     await page.getByRole("button", { name: "Modifier l’accueil" }).click();
@@ -56,8 +56,10 @@ try {
     await editor.waitFor();
     assert.deepEqual(await axe(page), [], `${theme} editor: accessibility`);
     await editor.getByRole("button", { name: "Monter « Dernières opérations »" }).click();
-    await editor.getByRole("button", { name: "Retirer « Prévisions et calcul »" }).click();
-    await editor.locator(".home-layout-hidden").getByRole("button", { name: "Prévisions et calcul" }).waitFor();
+    await editor.getByRole("button", { name: "Retirer « Conseils du mois »" }).click();
+    await editor.locator(".home-layout-hidden").getByRole("button", { name: "Conseils du mois" }).waitFor();
+    // The two blocks left out of the default home come back on request.
+    await editor.locator(".home-layout-hidden").getByRole("button", { name: "Ma saisie et mes favoris" }).click();
     await page.screenshot({ path: `${output}/${theme}-editeur.png` });
     await editor.getByRole("button", { name: "Terminé" }).click();
     await editor.waitFor({ state: "detached" });
@@ -68,7 +70,24 @@ try {
     await editor.getByRole("button", { name: "Revenir à l’accueil par défaut" }).click();
     await editor.getByRole("button", { name: "Terminé" }).click();
     await editor.waitFor({ state: "detached" });
-    assert.deepEqual((await order()).filter((x) => x !== "autre"), ["tuiles", "operations", "previsions", "saisie"]);
+    assert.deepEqual((await order()).filter((x) => x !== "autre"), ["tuiles", "operations"]);
+
+    // What left the home is one tap away: forecasts behind « Ce qu'il vous reste », the review in Opérations.
+    await page.locator(".home-hero").first().click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByText("Prévisions de mes comptes", { exact: true }).click();
+    await sheet.getByRole("list", { name: "Soldes et prévisions des comptes" }).waitFor();
+    assert.deepEqual(await axe(page), [], `${theme} forecasts: accessibility`);
+    await page.screenshot({ path: `${output}/${theme}-previsions.png` });
+    await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "hidden" });
+    const tabs = page.getByRole("navigation", { name: "Navigation mobile" });
+    await tabs.getByRole("button", { name: "Opérations" }).click();
+    await page.getByText("Ma saisie et mes favoris", { exact: true }).click();
+    await page.getByRole("region", { name: "Votre saisie quotidienne" }).waitFor();
+    assert.deepEqual(await axe(page), [], `${theme} review in Opérations: accessibility`);
+    await page.screenshot({ path: `${output}/${theme}-operations.png` });
+    await tabs.getByRole("button", { name: "Accueil" }).click();
 
     // A big card folds to one line and stays folded.
     await page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("button", { name: "Budget" }).click();
@@ -97,7 +116,7 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow");
     assert.deepEqual(errors, []);
     await context.close();
-    console.log(`PASS 390 ${theme}: move, remove, put back, default home, folded card remembered, axe`);
+    console.log(`PASS 390 ${theme}: forecasts and review elsewhere, move, remove, put back, default home, folded card remembered, axe`);
   }
 } finally {
   await browser.close();

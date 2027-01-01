@@ -83,6 +83,7 @@ async function run(width, theme) {
   assert.equal(await amount.inputValue(), "4,80");
   await dialog.getByRole("button", { name: "Changer le compte, la date…" }).click();
   await dialog.locator("input[name=date]").waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("name")), "account");
   assert.equal(await dialog.locator("input[name=label]").inputValue(), "Café");
   assert.equal(await dialog.locator(".habit-summary").count(), 0);
   await page.keyboard.press("Escape");
@@ -91,6 +92,21 @@ async function run(width, theme) {
   await habits.getByRole("button", { name: /^Courses/ }).click();
   await dialog.getByRole("button", { name: "Une autre dépense" }).click();
   await habits.waitFor();
+
+  // Amount, name and category first; the rest waits in one fold, which says what it holds.
+  const fold = dialog.locator(".merchant-options");
+  assert.equal(await dialog.locator("input[name=date]").isVisible(), false);
+  assert.match(await fold.locator(":scope > summary").innerText(), /Plus d’options\s+.+ · Aujourd’hui/);
+  await dialog.locator("input[name=amount]").fill("99999");
+  await fold.getByText(/passerait à −/).waitFor();
+  await page.screenshot({ path: `${output}/${width}-${theme}-3-allege.png` });
+  await dialog.locator("input[name=amount]").fill("8");
+  assert.equal(await fold.getByText(/passerait à/).count(), 0);
+  await fold.locator(":scope > summary").click();
+  await dialog.locator("select[name=account]").waitFor();
+  await dialog.getByRole("button", { name: "Simuler un achat" }).waitFor();
+  assert.deepEqual(await axe(page), [], `${width} ${theme} options: accessibility`);
+  await page.screenshot({ path: `${output}/${width}-${theme}-4-options.png` });
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
     false,

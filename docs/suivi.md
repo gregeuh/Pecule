@@ -134,16 +134,20 @@ Dernière mise à jour : 1er janvier 2027.
   - Micro-interactions (Framer, Apple) : après « Enregistrer l’opération », le bouton passe au vert « Enregistrée » une demi-seconde, la ligne ajoutée s’allume sur l’accueil et dans Opérations, et la pastille de l’accueil dit « −4,80 € à l’instant » pendant 6 s. Rien de tout ça si les animations sont réduites.
   - Styles dans `app/inspirations.css` (chargé en dernier). Le test de design accepte maintenant les boutons d’une rangée qui défile sur le côté.
 
-## En cours
-
-- « Plus simple et plus rapide » (maquettes https://claude.ai/artifact/75uVVKg3Gpat2iHkBGATrc, go pour tout le 1er janvier), en attente de relecture :
+- PR 82 : « Plus simple et plus rapide », idées 1 à 3 (maquettes https://claude.ai/artifact/75uVVKg3Gpat2iHkBGATrc, go pour tout le 1er janvier) :
   - Ajouter : « Vos habitudes » en haut de la fenêtre (favoris, puis libellés notés au moins deux fois en quatre mois, `lib/habits.ts`, `app/quick-habits.tsx`). Un toucher, puis seulement le montant, déjà rempli si les trois dernières fois coûtaient pareil ; « Changer le compte, la date… » montre tous les champs. Sur iPhone, le clavier attend qu’on ait choisi. Le volet du formulaire devient « Saisie en une phrase et favoris ».
   - Reprendre : après 10 jours sans rien noter à la main (`lib/catch-up.ts`), l’accueil le dit et propose « Donner mon vrai solde » (`app/catch-up.tsx`). L’écart devient une ligne « Dépenses non notées » datée du jour, moins les gros achats dont on se souvient. Un compte alimenté par des relevés renvoie vers l’import, pour ne rien compter deux fois. « Plus tard » : une semaine, sur l’appareil.
   - Ouvrir : les derniers chiffres (copie du budget dans IndexedDB, clé `snapshot` du magasin `config`, sans changer la version de la base) s’affichent pendant que le serveur répond, avec leur date si cela dure plus de 400 ms (`app/figures-pill.tsx`). `BudgetSync.seed` les traite comme un onglet resté ouvert : une version plus récente du serveur gagne toujours. Effacés à la déconnexion et si le réglage « Ouverture » est coupé. Le verrou Face ID est décidé dès le premier affichage.
   - Corrigé au passage : ouvrir par un raccourci (`/?raccourci=depense`, widget, icône) laissait la démonstration à la place du budget ; « Simuler » passait à la ligne dans la fenêtre d’ajout.
   - Mesure (local, iPhone simulé, réseau mobile et processeur ralentis) : montant affiché en environ 1,9 s quel que soit le serveur, contre 2,2 s, 2,6 s et 3,5 s quand le budget met 0,1 s, 0,6 s et 1,5 s à répondre.
   - Tests `npm run test:e2e:habitudes`, `test:e2e:reprise` (job `interface`) et `test:e2e:ouverture` (job `face-id`, compte jetable).
-  - Reste à dessiner avant de construire : un seul rendez-vous par mois, puis fenêtre d’ajout et accueil allégés.
+  - Les idées 4 (un seul point par mois) et 5 (ajout et accueil allégés) ont chacune leur PR.
+
+## En cours
+
+- « Ajout et accueil allégés » (idée 5 des mêmes maquettes), en attente de relecture :
+  - Fenêtre d’ajout : type, habitudes, montant, libellé et catégories ; tout le reste (compte, date, répétition, aperçu du solde, phrase et favoris, logo, note, « Autre chose », « Simuler un achat ») dans un seul volet « Plus d’options ». Le volet fermé dit le compte, la date et si l’opération se répète, et prévient si le compte passerait sous zéro (`OperationContextSummary`). Les champs restent montés : rien ne change à l’enregistrement ni aux brouillons.
+  - Accueil : `previsions` et `saisie` ne sont plus affichés par défaut (`DEFAULT_HOME_LAYOUT.hidden`). On les retrouve en touchant « Ce qu’il vous reste » (volet « Prévisions de mes comptes ») et dans Opérations (« Ma saisie et mes favoris »), ou on les remet avec « Modifier l’accueil ». Un accueil déjà arrangé n’est pas modifié.
 
 ## Pas encore construit
 

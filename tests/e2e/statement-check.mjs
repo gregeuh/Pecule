@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { chromiumOptions, waitForWallet } from "./ui-helpers.mjs";
+import { chromiumOptions, waitForWallet, revealMerchantOptions } from "./ui-helpers.mjs";
 
 /**
  * Opérations absentes du relevé: a recurrence Pécule counted by itself and that the imported statement does not show
@@ -68,7 +68,7 @@ try {
     await writeFile(csv, `Date;Libellé;Montant\n${fr(2)};CARREFOUR CITY;-32,40\n${fr(day)};COIFFEUR;-28,00\n`);
     await page.locator(mobile ? ".mobile-add" : ".floating-action-trigger").click();
     if (mobile)
-      await page.getByRole("navigation", { name: "Ajouter autre chose" }).getByRole("button", { name: "Import CSV" }).click();
+      {await revealMerchantOptions(page);await page.getByRole("navigation", { name: "Ajouter autre chose" }).getByRole("button", { name: "Import CSV" }).click();}
     else await page.getByRole("button", { name: /Un import CSV/ }).click();
     await dialog.locator("input[type=file]").setInputFiles(csv);
     await page.locator("select[name=bank-balance-mode]").selectOption("new");
